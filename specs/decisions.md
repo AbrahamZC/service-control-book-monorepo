@@ -1,17 +1,21 @@
 # Registro de decisiones
 
-**Estado** — Registro inicial. Las decisiones confirmadas provienen de las instrucciones del proyecto. Las propuestas de arquitectura podrán refinarse al revisar los documentos.
+Las decisiones siguientes guían el [plan estable](implementation-plan.md). Conservar el historial y referenciar la decisión anterior cuando una nueva la sustituya.
 
 ## Confirmado
 
 | ID | Decisión | Efecto |
 | --- | --- | --- |
 | D-01 | Monorepo, SDD como método principal y Vibe Coding para iteraciones simples | Las especificaciones y tareas se versionan junto a las aplicaciones. |
-| D-02 | React, TypeScript y Tailwind CSS con sistema de diseño | Los parámetros visuales se incorporarán desde Figma cuando los comparta el usuario. |
+| D-02 | React, TypeScript y Tailwind CSS con sistema de diseño | Los valores de Figma ya inspeccionados y los ajustes propios se distinguen en [sistema de diseño](design-system.md). |
 | D-03 | Node.js y PostgreSQL | El backend consulta la base alojada en Supabase. |
-| D-04 | Vercel para la web, Render para la API y Supabase para PostgreSQL | Se gestionarán por MCP, con intervención manual solo cuando sea imprescindible. |
+| D-04 | Vercel para la web, Render para la API y Supabase para PostgreSQL | La estrategia inicial de MCP se ajustó en D-07. |
 | D-05 | Google Workspace corporativo | Queda por concretar el dominio. |
 | D-06 | El usuario difiere SCB-05 y excluye el límite de 20 días del Req 01. | La publicación es independiente de n8n y no tiene un plazo impuesto. El mecanismo de notificación queda abierto. |
+| D-07 | El entorno institucional de SCB queda separado del MCP personal de Supabase. | Se comprobó el acceso desde la web mediante la API en Render y PostgreSQL con TLS. Se mantienen los despliegues por Git y las migraciones versionadas. |
+| D-08 | El 14/12/2026 se separó la preparación técnica del desarrollo funcional a solicitud del usuario. | El plan anterior agrupaba acceso y navegación e incluía la publicación al final. La infraestructura ya funciona. El desarrollo comienza con componentes, continúa con navegación y mantiene los datos simulados separados del CRUD real. Cambiar la secuencia únicamente por necesidad justificada. |
+
+| D-09 | Decisión técnica de etapa 1. Usar controles web nativos cuando cubran la interacción, Lucide para iconos y un catálogo propio disponible solo en desarrollo. | Se evita una segunda biblioteca de estilos. El formulario centraliza etiqueta, ayuda y error. Los valores complementarios se documentan aparte de Figma. |
 
 ## Preguntas abiertas
 

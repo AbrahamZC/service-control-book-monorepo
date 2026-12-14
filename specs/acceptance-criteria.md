@@ -1,6 +1,6 @@
 # Criterios de aceptación
 
-**Estado** — Escenarios iniciales para validar en la revisión. Aún no se han ejecutado.
+Los resultados de ejecución se registran en [tareas](tasks.md) y sus fichas. Un escenario describe el comportamiento esperado.
 
 | ID | Requisito | Condición y acción | Resultado observable |
 | --- | --- | --- | --- |
@@ -16,6 +16,13 @@
 | CA-10 | SCB-06 | Se accede al dominio provisional. | Se puede acceder con una cuenta autorizada y consultar servicios desde la web publicada. |
 | CA-11 | SCB-06 | Se consulta la API con y sin conexión a PostgreSQL. | /health responde 200 incluso sin base. /health/db devuelve 200 solo tras una consulta exitosa y 503 si falta conexión o falla. Ninguna respuesta expone credenciales. |
 | CA-12 | SCB-06 | Se pulsa Comprobar conexión desde el origen autorizado. | Se muestra el progreso y luego cada resultado por separado. Un 503 de la base conserva el éxito de la API. Se permite reintentar. |
+| CA-13 | SCB-02 y SCB-03 | Se comparan tokens y controles del catálogo con el [sistema de diseño](design-system.md). | El campo mide 40 px y su borde cambia sin mover el contenido. Las acciones principales miden 48 px. Un botón ocupado o deshabilitado impide el doble envío. |
+| CA-14 | SCB-03 y SCB-04 | Se editan campos y se busca una opción con teclado. | Hay etiqueta accesible, foco visible, contador y error asociado cuando corresponde. Las flechas y Enter seleccionan, Escape cierra. El importe se presenta en MXN y puede editarse sin perder centavos. |
+| CA-15 | SCB-02 y SCB-03 | Se recorre una tabla y se abren avisos, paneles y diálogos. | La paginación respeta sus límites. Escape cierra la superficie modal, el foco regresa al origen y los avisos se pueden descartar. |
+| CA-16 | SCB-02 y SCB-06 | Se compara el catálogo en móvil y escritorio y se compila para producción. | La página se ajusta al ancho, las tablas tienen desplazamiento propio y los ejemplos se excluyen del paquete productivo. |
+| CA-17 | SCB-01, SCB-03 y SCB-04 | Se reconstruye el esquema en una base de prueba y se repite la carga inicial. | Las referencias son válidas, no se duplican registros y los datos ficticios permanecen aislados de producción. |
+| CA-18 | SCB-03 | Se recorren alta, consulta y edición con datos simulados. | Se visualizan las cuatro secciones, se conserva la edición al cambiar de sección y la consulta impide cambios. |
+| CA-19 | SCB-03 y SCB-04 | Se guarda un servicio con una sección inválida y después con todas las secciones válidas. | El error evita escrituras parciales. En el segundo intento los totales recalculados por la API corresponden a los ejemplos aprobados. |
 
 CA-08 y CA-09 quedan diferidos con SCB-05 según D-06. La edición en CA-05 se verifica por la persistencia de los cambios.
 

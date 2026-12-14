@@ -1,13 +1,13 @@
 # Integraciones y despliegue
 
-**Estado** — Plan de integración. Los entornos y las credenciales quedan fuera de esta etapa.
+**Estado** — Portada, API y conexión a PostgreSQL comprobadas en la etapa 0. Autenticación corporativa pendiente. n8n diferido.
 
 ## Integraciones durante el uso
 
 | Servicio | Uso | Pendiente |
 | --- | --- | --- |
 | Google Workspace · SCB-01 | Autenticar al usuario. La API verifica la identidad y la pertenencia al dominio autorizado antes de dar acceso. | Dominio exacto, sesión, autologin y experiencia cuando se requiere interacción |
-| Supabase · SCB-03 y SCB-04 | PostgreSQL gestionado. La API accede a la base de datos. | Conexión por entorno, migraciones y datos iniciales |
+| Supabase · SCB-03 y SCB-04 | PostgreSQL gestionado. La API accede a la base de datos. | Migraciones y datos iniciales en la etapa 3 |
 | n8n · SCB-05 | Enviar correo a Genaro y al colaborador tras una creación confirmada. | Destinatarios, contenido, activación del flujo, tratamiento de fallos y duplicados |
 
 ## n8n (diferido por D-06)
@@ -25,14 +25,14 @@ En Render usar la rama `develop`, raíz `apps/api`, compilación `npm ci --inclu
 
 Guardar DATABASE_URL solo en el entorno privado de la API. Usar la URI de Session pooler de Supabase con la contraseña codificada como componente de URL. El cliente verifica el certificado TLS. No se requieren claves de la Data API. Validar con GET /health/db antes de habilitar operaciones de negocio. No se necesitan migraciones para SELECT 1.
 
-La plantilla local está en `.local/mcp/config.toml`. Codex lee la configuración del proyecto desde `.codex/config.toml` en la raíz del monorepo de confianza. Ambas ubicaciones se excluyen de Git. Usar los nombres `scb_vercel`, `scb_render` y `scb_supabase`. Activar cada servidor al identificar su destino y autorizarlo. La configuración del repositorio y los permisos concedidos en cada plataforma tienen alcances distintos.
+En Render se configuró `NODE_EXTRA_CA_CERTS` con la ruta del certificado de Supabase y `CORS_ORIGIN` con el origen exacto de la web. En Vercel, `VITE_API_URL` identifica la URL pública de la API. Cada aplicación incluye un archivo `.env.example`. Mantener las credenciales privadas en el servidor.
 
-| Plataforma | Recurso previsto | Método acordado |
+| Plataforma | Recurso | Método |
 | --- | --- | --- |
-| Vercel | Importar la raíz del repositorio (`./`). [vercel.json](../vercel.json) instala y compila en `apps/web` y publica solo `apps/web/dist`. | MCP |
-| Render | Servicio Node.js con raíz en `apps/api` | MCP |
-| Supabase | Proyecto PostgreSQL | MCP |
+| Vercel | Raíz del repositorio (`./`). [vercel.json](../vercel.json) instala y compila en `apps/web` y publica solo `apps/web/dist`. | Git |
+| Render | Servicio Node.js con raíz en `apps/api` | Git |
+| Supabase | PostgreSQL del proyecto institucional SCB | Conexión del backend y migraciones SQL versionadas |
 
-MCP se utilizará para aprovisionar y configurar los recursos. La aplicación funcionará con sus conexiones normales a la API, PostgreSQL y los proveedores. Las acciones manuales se reservarán para casos imprescindibles, por ejemplo autorizar una cuenta u obtener una clave.
+La configuración local de MCP es opcional y está excluida de Git. No usar el conector personal de Supabase para operar sobre SCB (D-07).
 
 Antes de publicar se verificarán la URL de la API para la web, los orígenes permitidos, los retornos de Google y la configuración privada del servidor. Las claves de administración y de MCP quedan fuera de la aplicación y del repositorio.

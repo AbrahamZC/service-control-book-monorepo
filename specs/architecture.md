@@ -1,12 +1,12 @@
 # Arquitectura del SCB
 
-**Estado** — Estructura inicial definida. Los detalles de implementación se revisarán al cerrar los requisitos.
+**Estado** — Arquitectura base del [plan de implementación](implementation-plan.md). Los contratos funcionales pendientes se concretan antes de la tarea que los utiliza.
 
 ## Un repositorio, dos aplicaciones
 
 La web React consume una API HTTP con JSON. Un solo proceso Node.js sirve la API y concentra la lógica del negocio. PostgreSQL en Supabase es la base de datos. n8n se ocupa del envío de correos.
 
-| Unidad | Carpeta raíz de despliegue | Plataforma | Responsabilidad |
+| Unidad | Carpeta de aplicación | Plataforma | Responsabilidad |
 | --- | --- | --- | --- |
 | Web | `apps/web` | Vercel | Navegación, formularios, validación de interfaz y presentación |
 | API | `apps/api` | Render | Sesión, permisos, validaciones definitivas, cálculos, persistencia e integraciones |
@@ -24,8 +24,9 @@ Rutas relativas a `apps/web/src/`.
 | `features/home/` | Pantalla de Inicio |
 | `features/services/` | Listado, formulario, secciones, estado y llamadas específicas de servicios |
 | `api/` | Cliente HTTP común, configuración de conexión y manejo de errores de transporte |
-| `design-system/tokens/` | Variables semánticas y su futura integración con Tailwind |
+| `design-system/tokens/` | Variables semánticas y tema de Tailwind |
 | `design-system/components/` | Controles visuales reutilizables, independientes del negocio |
+| `design-system/catalog/` | Ejemplos interactivos locales, importados solo en desarrollo |
 
 Un campo de fecha reutilizable pertenece al sistema de diseño. El conjunto de fechas de los cinco hitos y la matriz Plan/Real pertenecen a Servicios. Las secciones comparten el mismo formulario para alta y edición cuando corresponda.
 
@@ -54,4 +55,4 @@ El código se agrupa por funcionalidad. Cada módulo mantiene cerca sus rutas, r
 
 ## Límites de esta etapa
 
-No se han seleccionado herramientas de compilación, enrutamiento, formularios, acceso a datos ni gestión de sesiones. Se resolverán al implementar cada parte. La política de despliegue mediante MCP está en [integraciones](integrations.md).
+La web se compila con Vite y TypeScript. La API de salud usa HTTP de Node.js y el cliente `postgres`. La etapa 1 no requiere enrutador de aplicación ni autenticación. Las herramientas adicionales se evaluarán en la etapa correspondiente. Consultar [integraciones](integrations.md) para el despliegue.

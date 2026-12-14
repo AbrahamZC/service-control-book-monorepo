@@ -1,13 +1,25 @@
-# Plan de implementación
+# Plan de implementación del SCB
 
-**Estado** — Orden propuesto. La única etapa iniciada es la preparación. El seguimiento de acciones concretas queda en [tareas](tasks.md).
+**Línea base · 14/12/2026 · D-08**. El orden de entrega se mantiene estable. El [índice de tareas](tasks.md) contiene el avance. Cada enlace de etapa abre su lista verificable. Un cambio de alcance solicitado o una restricción técnica que obligue a modificar este plan se documenta primero en [decisiones](decisions.md) con motivo e impacto.
 
-| Etapa | Alcance | Comprobación prevista |
+| Etapa | Entrega y dependencias | Cómo se comprueba |
 | --- | --- | --- |
-| 0. Preparación | Revisar fuentes, alcance, reglas, arquitectura, diseño, datos, contratos e integraciones | Cada requisito tiene un criterio y se distinguen las decisiones pendientes. |
-| 1. Base y acceso | Preparar las dos aplicaciones, conectar PostgreSQL, incorporar los primeros tokens y resolver acceso y navegación | CA-01 a CA-03 |
-| 2. Servicios | Incorporar datos iniciales, listado, alta, consulta, edición y eliminación con información básica | CA-04 a CA-06 para los campos iniciales |
-| 3. Formulario completo | Integrar planificación, equipo, costos y bitácora en el mismo flujo | Repetir CA-04 a CA-06 para todas las secciones y completar CA-07 con las reglas acordadas. |
-| 4. Publicación | Configurar entornos por MCP y comprobar el recorrido completo en el dominio provisional | CA-10 y repetición de los escenarios críticos |
+| 0. Preparación e infraestructura | Fuentes, SDD, monorepo, web, API y PostgreSQL con TLS. | CA-11 y CA-12. La portada publicada consulta los dos endpoints. |
+| [1. Sistema de diseño](tasks/01-design-system.md) | Tokens de GAPSI, controles reutilizables y catálogo interactivo local. Conservar la comprobación de salud. | CA-13 a CA-16. Componentes operables con teclado, ejemplos adaptables y catálogo excluido de producción. |
+| [2. Layout y navegación](tasks/02-layout-navigation.md) | Construir la estructura de aplicación sobre la etapa 1. Separar las áreas pública y privada, incorporar rutas, menú y cabecera. | CA-03. Recorrer destinos y verificar opciones inactivas. |
+| [3. Base de datos](tasks/03-database.md) | Acordar el modelo de acceso y servicios. Crear esquema completo, relaciones, migraciones, datos iniciales y de prueba. | CA-17. Reconstruir una base de prueba y validar restricciones, relaciones y datos. |
+| [4. Autenticación](tasks/04-authentication.md) | Integrar Workspace con usuarios, sesión y rutas protegidas sobre las etapas 2 y 3. | CA-01 y CA-02. Ingreso, restauración, denegación y cierre. |
+| [5. Interfaces y formularios](tasks/05-interfaces.md) | Con los componentes y rutas de 1 y 2, montar Inicio, lista y cuatro secciones con datos simulados aislados. | CA-18. Recorrer creación, consulta y edición sin persistir datos de prueba en producción. |
+| [6. Backend y CRUD](tasks/06-backend-crud.md) | Implementar consultas auxiliares y operaciones transaccionales sobre el esquema de 3 y la protección de 4. | CA-04 a CA-07, CA-19. Pruebas directas de API, permisos y cálculos. |
+| [7. Integración](tasks/07-integration.md) | Conectar 4, 5 y 6. Sustituir las fuentes simuladas por consultas reales. | CA-04 a CA-07 desde el navegador, con lectura tras recargar y manejo de fallos. |
+| [8. Pruebas y refinamiento](tasks/08-testing.md) | Regresión, accesibilidad, revisión visual y verificación del recorrido publicado. | CA-10 y todos los criterios vigentes. Conservar evidencia y limitaciones. |
+| [9. Automatización n8n](tasks/09-n8n.md) | Diferida por D-06. Retomar solo por indicación del usuario tras integrar el alta. | CA-08 y CA-09 cuando se reactive SCB-05. |
 
-Los códigos CA se definen en [criterios de aceptación](acceptance-criteria.md). SCB-05 y sus pruebas CA-08 y CA-09 quedan para una etapa posterior según [D-06](decisions.md).
+## Ejecución
+
+1. Revisar el requisito y los [criterios de aceptación](acceptance-criteria.md) de la tarea. Resolver las preguntas que cambien su comportamiento antes de implementarla. Las demás siguen abiertas.
+2. Actualizar primero la especificación afectada. Implementar y probar el cambio en la misma etapa. Los refinamientos visuales simples conservan el contrato aprobado.
+3. Anotar resultado, comprobación y pendientes en la ficha de etapa. Las pruebas locales, la validación remota y la aprobación de diseño son evidencias distintas.
+4. Publicar incrementalmente cuando corresponda. La infraestructura de la etapa 0 se reutiliza durante el desarrollo. La etapa 8 verifica el producto integrado.
+
+Las rutas, tablas y librerías propuestas en las fichas orientan la revisión de cada etapa. Cualquier decisión abierta mantiene su identificador P en el registro. El calendario, las tarifas y el número de eventos de bitácora se acuerdan antes de fijar el esquema relacionado.

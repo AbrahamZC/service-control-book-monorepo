@@ -1,12 +1,14 @@
 # Service Control Book · GAPSI
 
-Aplicación web para registrar servicios de GAPSI, asignar responsables y equipos, comparar planificación y ejecución, y conservar evidencias. Al crear un servicio se notificará por correo mediante n8n.
+Aplicación web para registrar servicios de GAPSI, asignar responsables y equipos, comparar planificación y ejecución, y conservar evidencias. La notificación por correo mediante n8n queda diferida.
 
-**Etapa actual** — Portada provisional para verificar el despliegue de la web. Funciona sin API, credenciales ni base de datos. El acceso corporativo y el CRUD quedan para las siguientes etapas.
+El [plan de implementación](specs/implementation-plan.md) define el orden de las entregas. Consulta [tareas](specs/tasks.md) para ver la etapa activa, las comprobaciones y las decisiones pendientes. La portada permite comprobar la API y PostgreSQL.
 
 ## Ejecución de la web
 
 Desde `apps/web`, con Node.js 22.18 o compatible, ejecutar `npm ci --include=dev` y `npm run dev`. Para comprobar la compilación de producción, ejecutar `npm run build` y después `npm run preview`.
+
+Para revisar el [sistema de diseño](specs/design-system.md), abrir la ruta `/dev/design-system` en la dirección local que imprime Vite. Los ejemplos funcionan sin credenciales ni backend. La comprobación de salud de la portada usa `VITE_API_URL` y requiere que la API permita el origen de la web.
 
 En Vercel seleccionar Vite y la raíz del repositorio (`./`). El archivo [vercel.json](vercel.json) configura la instalación, la compilación y la salida en `apps/web/dist`.
 

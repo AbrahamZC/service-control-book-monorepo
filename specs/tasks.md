@@ -1,27 +1,28 @@
 # Tareas del SCB
 
-**Etapa actual** — Despliegue inicial de la portada y revisión documental.
+**Etapa activa · 1. Sistema de diseño.** Consultar la primera casilla pendiente en la ficha correspondiente. El [plan](implementation-plan.md) fija las entregas y sus criterios. Los cambios de estado se registran aquí y en las fichas.
 
-## Despliegue inicial · SCB-06
+| Etapa | Estado | Requisitos | Decisiones relacionadas |
+| --- | --- | --- | --- |
+| 0. Preparación e infraestructura | Completada | SCB-06 | D-01 a D-08 |
+| [1. Sistema de diseño](tasks/01-design-system.md) | En curso | SCB-01 a SCB-04, SCB-06 | D-02, D-09 |
+| [2. Layout y navegación](tasks/02-layout-navigation.md) | Pendiente | SCB-01 y SCB-02 | P-01, P-02 |
+| [3. Base de datos](tasks/03-database.md) | Pendiente | SCB-01, SCB-03 y SCB-04 | P-02 a P-08 |
+| [4. Autenticación](tasks/04-authentication.md) | Pendiente | SCB-01 y SCB-02 | P-02 |
+| [5. Interfaces](tasks/05-interfaces.md) | Pendiente | SCB-02 a SCB-04 | P-01 a P-07 |
+| [6. Backend y CRUD](tasks/06-backend-crud.md) | Pendiente | SCB-01, SCB-03 y SCB-04 | P-03 a P-08 |
+| [7. Integración](tasks/07-integration.md) | Pendiente | SCB-01 a SCB-04 | D-07 |
+| [8. Pruebas](tasks/08-testing.md) | Pendiente | SCB-01 a SCB-04, SCB-06 | P-01 |
+| [9. n8n](tasks/09-n8n.md) | Diferida | SCB-05 | D-06, P-09 |
 
-- [x] T-API · CA-11 verificado. Render respondió con estado ok en /health y /health/db tras configurar el certificado.
-- [ ] T-HEALTH · SCB-06. Comprobar desde Vercel que el botón consulta ambos endpoints y muestra resultados independientes (CA-12).
+## Evidencias de la etapa 0
 
-- [ ] T-WEB · Compilar React con Vite desde la raíz del monorepo y servir la portada de SCB sin API ni credenciales. Verificar el resultado local y la URL de Vercel antes de cerrar.
-  - Verificado localmente con Node 22.18, instalación limpia con npm ci, comprobación TypeScript y build de producción. Falta validar el despliegue remoto.
+- [x] T-00 · Estructura, [fuentes](sources/) y especificaciones versionadas.
+- [x] T-WEB · Instalación y compilación de producción. La portada en Vercel mostró el botón de comprobación.
+- [x] T-API · CA-11. Se observó el error de certificado en Render y, tras configurar la CA, ambas rutas respondieron con estado ok. Las pruebas del servidor cubren el 503 sin base.
+- [x] T-HEALTH · CA-12. Desde Vercel se pulsó el botón, se vio el progreso y luego «Conectado» para API y PostgreSQL. Se conserva la comprobación de fallo parcial en las pruebas de la etapa 1.
+- [x] T-10 · Sustituir el orden inicial por el plan D-08 y distribuir el trabajo por etapas.
 
-## Revisión documental
+## Continuidad de la revisión
 
-- [x] T-00 · Preparar la estructura del monorepo, conservar las tres fuentes y enlazar los borradores desde el [README](../README.md).
-- [ ] T-01 · Concretar el alcance móvil y las referencias de GAPSI en [requerimientos](requirements.md) al responder P-01.
-- [ ] T-02 · Revisar [funcionalidad](functional-spec.md) de Inicio, acceso y CRUD (SCB-01 a SCB-04, P-02 y P-03).
-- [ ] T-03 · Acordar [reglas](business-rules.md) de campos, calendario, costos y bitácora con ejemplos (SCB-03 y SCB-04, P-04 a P-07).
-- [ ] T-04 · Revisar [arquitectura](architecture.md), límites de cada aplicación y despliegue independiente (SCB-01 a SCB-06).
-- [ ] T-05 · Validar [modelo de datos](data-model.md), relaciones y datos iniciales (SCB-03 y SCB-04, P-08).
-- [ ] T-06 · Precisar [contratos de API](api-contracts.md), validaciones y errores (SCB-01 a SCB-05).
-- [ ] T-07 · Revisar el [sistema de diseño](design-system.md) para SCB-01 a SCB-04. Se extrajeron estilos de Componentes y Home. Quedan variantes, adaptación móvil y aprobación de los valores para SCB.
-- [ ] T-08 · Revisar [integraciones](integrations.md), acceso corporativo y publicación (SCB-01 y SCB-06). SCB-05 y P-09 quedan diferidos por D-06.
-- [ ] T-09 · Completar y validar [criterios de aceptación](acceptance-criteria.md) para SCB-01 a SCB-06.
-- [ ] T-10 · Revisar el [plan de implementación](implementation-plan.md) y desglosar la primera entrega en tareas verificables.
-
-Actualizar [decisiones](decisions.md) durante cada revisión. Para las futuras tareas de implementación, indicar requisito, resultado esperado, criterio de aceptación y evidencia de verificación.
+Las revisiones anteriores se absorben en sus tareas de desarrollo. T-01 y T-02 corresponden a alcance, navegación e interfaces. T-03 y T-05 al modelo y las reglas. T-04 y T-06 a arquitectura y contratos. T-07 al sistema de diseño. T-08 a integraciones y T-09 a los criterios de cada entrega. Conservar los matices de las [preguntas abiertas](decisions.md) al resolverlas.

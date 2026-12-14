@@ -87,12 +87,17 @@ El mínimo de 3 caracteres y el contador de 25 pertenecen a la creación de usua
 | Shadow/md-center | 0 | 0 | 15 | 0 | #151515 al 12 % |
 | Shadow / sm | 0 | 2 | 2 | 0 | #181A36 al 16 % |
 
-## Pendiente de revisión
+## Criterios de implementación de la etapa 1
 
-- El botón primario declara 87 px arriba y abajo con alto fijo de 48 px. Se propone centrar el contenido verticalmente y conservar el alto de 48 px.
-- Verificar legibilidad y contraste de mensajes rojos, ayudas y botones deshabilitados antes de aprobar los tokens.
-- Faltan por verificar variantes de puntero, solo lectura, foco de teclado, menú contraído, estados de éxito y advertencia, calendario, diálogos y pie de página. No se ha confirmado una escala de adaptación móvil. Los anchos de escritorio son referencias de composición.
+El [catálogo](../apps/web/src/design-system/catalog/) permite probar las variantes en `/dev/design-system` con Vite en desarrollo. El código de ejemplo queda fuera del build de producción. Los controles se consumen desde [components](../apps/web/src/design-system/components/). Las reglas de servicio se validan en la funcionalidad correspondiente. Las muestras locales no definen longitudes o importes de negocio.
 
-## Primeros componentes candidatos
+### Ajustes propios del SCB · D-09
 
-Campo de texto, selector, campo de fecha, botón y contenedor de campo con etiqueta, ayuda y error. Se incorporarán conforme los necesiten las pantallas. Al revisarlos se comprobarán el foco visible, la navegación por teclado y la asociación de mensajes con su campo.
+- Los tamaños 12, 14, 16, 18, 20 y 32 px se convierten a rem con base de 16 px. Roboto en pesos 300, 400 y 600, con Arial y sans-serif de respaldo. Usar el tema para colores, radios, espaciado, alturas, iconos y sombras. Espaciado base de 4 px y excepciones medidas de 3 y 10 px.
+- El botón primario de Figma declara 87 px arriba y abajo con alto fijo de 48 px. Se centra verticalmente el contenido con altura mínima 48 px, permitiendo texto largo. El primario inactivo conserva el relleno al 33 %. Las acciones de icono tienen nombre accesible.
+- Mantener rojo puro para el trazo de error. Usar rojo oscuro en los textos de error para mejorar la lectura sobre blanco. No comunicar estados solo por color. Un campo inválido conserva la ayuda asociada y antepone el error al contador. El foco de teclado lleva un indicador visible.
+- La búsqueda de opciones se opera por teclado y ratón. La fecha usa el selector del navegador. El importe admite centavos y presenta MXN al salir del campo. No calcular costos ni alterar las reglas monetarias del negocio desde los controles.
+- Punto de partida móvil. A partir de 640 px se pueden combinar columnas y desde 1024 px se habilita la composición amplia. Probar a 360 y 1280 px. Usar 16, 20 y 24 px para iconos. Los paneles laterales se limitan a 432 px o al ancho disponible.
+- Las variantes de puntero, solo lectura, avisos de éxito y advertencia, modal, paginación y adaptación son propuestas del SCB. La especificación de navegación se concreta en la etapa 2.
+
+Seguimiento y verificaciones en [DS-01 a DS-07](tasks/01-design-system.md).
