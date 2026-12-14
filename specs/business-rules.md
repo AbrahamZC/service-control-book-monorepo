@@ -1,6 +1,6 @@
 # Reglas de negocio
 
-**Estado** — Borrador de SCB-03 y SCB-04. Se distingue lo indicado en las [fuentes](requirements.md) de las hipótesis de cálculo.
+**Estado** — Reglas de las [fuentes](requirements.md) y [decisiones de la etapa 3](decisions.md).
 
 ## Reglas documentadas
 
@@ -13,13 +13,15 @@
 | RN-05 | Definiciones, Desarrollos, SIT, UAT y GoLive son los cinco hitos fijos. Cada uno tiene inicio y fin. |
 | RN-06 | Las ocupaciones admiten horas enteras de 1 a 24 o un código INC, COM, VAC, AUS o FES. |
 | RN-07 | La matriz distingue Plan y Real y muestra costos por integrante y totales para ambos. |
-| RN-08 | Cada evento estático de bitácora contempla fecha y dos enlaces de evidencia. La lista definitiva sigue abierta. |
+| RN-08 | Bitácora de 15 eventos del catálogo. DEV precede a SOL y Checklist Infra queda excluido. Una entrada por evento y servicio, con fecha y dos enlaces de evidencia. |
+| RN-09 | Para crear un servicio bastan nombre y tipo. El ID de negocio es opcional y único. La baja lógica conserva la información y el ID. |
+| RN-10 | Cada responsable tiene fecha de asignación. Una persona puede asumir varios roles y perfiles en el mismo servicio. |
+| RN-11 | Una celda corresponde a un día, una asignación y una modalidad. La ausencia de fila representa una celda sin llenar. Un día festivo en el calendario no genera una ocupación automáticamente. |
+| RN-12 | El costo por modalidad es la suma de horas por la tarifa fijada al asignar a cada integrante. INC, COM, VAC, AUS y FES aportan cero. El presupuesto de Planificado es independiente del costo calculado. |
+| RN-13 | El acceso requiere una identidad corporativa válida vinculada a una persona de Staff. |
 
-## Para validar en la revisión
+## Ejemplo verificable
 
-- ¿Las longitudes son máximas o exactas? ¿Qué campos son obligatorios, únicos o editables? ¿Los enlaces deben pertenecer a Drive?
-- ¿Qué expresa la fecha de participación? ¿Puede una persona ocupar más de un rol o perfil?
-- ¿Cómo se delimitan los periodos del equipo? ¿Se admiten celdas vacías, solapamientos o fechas fuera de los hitos?
-- Como hipótesis, el costo por fila sería la suma de horas computables por la tarifa del perfil. Falta decidir cómo tratar los códigos especiales y los cambios de tarifa, y si el presupuesto es independiente del costo planificado del equipo.
+Para Android a 17 MXN/h, 8 horas de Plan, 6 de Real y VAC en otra celda producen 136 MXN en Plan y 102 MXN en Real. Si el perfil pasa a 20 MXN/h, esa asignación conserva los importes. Un presupuesto de 1 000 MXN permanece en 1 000 MXN.
 
-Registrar las respuestas que afecten al modelo o al formulario en [decisiones](decisions.md).
+Las longitudes de RN-03 y los dígitos de RN-04 se interpretan como máximos. Para las cuestiones pendientes consultar [decisiones](decisions.md).

@@ -4,12 +4,12 @@ Los resultados de ejecución se registran en [tareas](tasks.md) y sus fichas. Un
 
 | ID | Requisito | Condición y acción | Resultado observable |
 | --- | --- | --- | --- |
-| CA-01 | SCB-01 | Una persona con identidad corporativa válida entra al SCB. | Accede al área autenticada y ve su nombre en la cabecera. |
-| CA-02 | SCB-01 | Se intenta acceder con una cuenta de un dominio ajeno. | Se deniega el acceso a los datos de servicios. |
+| CA-01 | SCB-01 | Una persona de Staff con identidad corporativa válida entra al SCB. | Accede al área autenticada y ve su nombre en la cabecera. |
+| CA-02 | SCB-01 | Se intenta acceder con una cuenta de un dominio ajeno o sin registro de Staff. | Se deniega el acceso a los datos de servicios. |
 | CA-03 | SCB-02 | El usuario contrae y expande el menú y abre Administración. | Ve el logo de GAPSI, puede navegar a Inicio y Gestión de Servicios y reconoce el destino activo. Las cuatro opciones inactivas se muestran sin abrir módulos. |
 | CA-04 | SCB-03 | Se crea un servicio con datos válidos y se vuelve a consultar. | Se encuentra el servicio en el listado y el detalle conserva los datos registrados. |
 | CA-05 | SCB-03 | Se modifica un servicio y se abre de nuevo. | El mismo registro refleja los cambios y mantiene la información no modificada. |
-| CA-06 | SCB-03 | Se elimina un servicio según la política acordada. | Deja de aparecer en el listado de servicios vigentes. |
+| CA-06 | SCB-03 | Se da de baja un servicio. | Deja de aparecer en los servicios vigentes y conserva sus relaciones e ID. |
 | CA-07 | SCB-04 | Se registra una ocupación de 1, 24 o VAC y después se intenta registrar 25. | Se aceptan los valores permitidos y se rechaza 25. |
 | CA-08 | SCB-05 | Se confirma un alta y luego se edita el servicio. | Genaro y el colaborador reciben el aviso correspondiente al alta. La edición no genera otro aviso. |
 | CA-09 | SCB-05 | La creación falla antes de persistir el servicio. | No se envía un aviso de alta. |
@@ -25,6 +25,11 @@ Los resultados de ejecución se registran en [tareas](tasks.md) y sus fichas. Un
 | CA-19 | SCB-03 y SCB-04 | Se guarda un servicio con una sección inválida y después con todas las secciones válidas. | El error evita escrituras parciales. En el segundo intento los totales recalculados por la API corresponden a los ejemplos aprobados. |
 | CA-20 | SCB-01, SCB-02 y SCB-06 | Se recorren las [rutas](functional-spec.md) con enlaces, URL directa, recarga e historial. | Cambian el título y el contenido. El acceso público carece de menú. Una ruta desconocida permite volver a Inicio. En la etapa 2 no se inicia sesión ni se solicitan datos de servicios. |
 | CA-21 | SCB-02 | Se usa el menú con teclado a 360 y 1280 px. Se cambia el ancho con el panel abierto. | El panel móvil admite Escape, devuelve el foco al cerrar y se retira en escritorio. Al navegar se enfoca el contenido sin desbordamiento horizontal. |
+| CA-22 | SCB-01 y SCB-04 | Se intenta leer información privada con un rol de cliente. Se registra una identidad duplicada o una sesión con vencimiento anterior a su creación. | El cliente carece de acceso y ambas escrituras se rechazan. La base solo guarda la huella de la sesión. |
+| CA-23 | SCB-03 y SCB-04 | Se insertan códigos de otro grupo, referencias inexistentes, ocupaciones inválidas e intervalos invertidos. | PostgreSQL rechaza cada fila. Plan y Real pueden coexistir para el mismo integrante y periodo. Se distinguen AUT y PRO por grupo. |
+| CA-24 | SCB-03 y SCB-04 | Se instala en una base vacía, se repite la instalación y se interrumpe a mitad de una transacción de prueba. | La instalación es repetible, un fallo revierte la transacción y se puede reintentar. Solo el ensayo de demostración crea diez servicios con datos ficticios. |
+| CA-25 | SCB-03 y SCB-04 | Se guarda con nombre y tipo, se completa el equipo y se cambia la tarifa de un perfil. | Se admite el alta parcial, se rechaza un ID repetido y se conserva el ejemplo de 136 y 102 MXN de [RN-12](business-rules.md). |
+| CA-26 | SCB-01 y SCB-04 | Se comprueban las altas sin Staff y los catálogos. | Una identidad sin Staff falla. Hay 15 eventos con DEV antes de SOL, 29 valores de ocupación y dos festivos distintos del 04/07/2026 en las muestras. |
 
 CA-08 y CA-09 quedan diferidos con SCB-05 según D-06. La edición en CA-05 se verifica por la persistencia de los cambios.
 

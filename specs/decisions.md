@@ -16,19 +16,29 @@ Las decisiones siguientes guían el [plan estable](implementation-plan.md). Cons
 | D-08 | El 14/12/2026 se separó la preparación técnica del desarrollo funcional a solicitud del usuario. | El plan anterior agrupaba acceso y navegación e incluía la publicación al final. La infraestructura ya funciona. El desarrollo comienza con componentes, continúa con navegación y mantiene los datos simulados separados del CRUD real. Cambiar la secuencia únicamente por necesidad justificada. |
 | D-09 | Decisión técnica de etapa 1. Usar controles web nativos cuando cubran la interacción, Lucide para iconos y un catálogo propio disponible solo en desarrollo. | Se evita una segunda biblioteca de estilos. El formulario centraliza etiqueta, ayuda y error. Los valores complementarios se documentan aparte de Figma. |
 | D-10 | Etapa 2. Usar React Router en modo declarativo con historial del navegador, layouts anidados y reescritura de Vercel hacia `/index.html`. Incorporar el [logo entregado](../apps/web/src/assets/logo-gapsi.png). | Las rutas admiten navegación y recarga directa. Los destinos muestran la estructura provisional. Siguen abiertas P-01 y P-02 sobre alcance móvil, contenido definitivo de Inicio y acceso. |
+| D-11 | Etapa 3. Mantener las tablas del SCB en el esquema privado `scb` de PostgreSQL y las migraciones SQL en la API. Ensayar el mismo SQL con PGlite en memoria y conservar la demostración en una base local separada. | La instalación base solo contiene estructura y catálogos estables. El despliegue de la API y las consultas de salud siguen sin ejecutar migraciones. |
+| D-12 | El 14/12/2026 el usuario decidió dejar pendiente la instalación institucional de la etapa 3. | DB-05 permanece abierta. La comprobación local es independiente. La migración remota requerirá una ejecución explícita con credenciales de migración separadas de las de la API y verificación en el proyecto correcto. |
+
+## Decisiones de negocio de la etapa 3 · 14/12/2026
+
+| ID | Acuerdo con el usuario | Consecuencia |
+| --- | --- | --- |
+| P-02 y P-08 | Solo se admite acceso de personas de Staff. | La cuenta de Google requiere una referencia única a Staff. El dominio por sí solo es insuficiente. |
+| P-03 | Solo nombre y tipo obligatorios para crear. Se permite completar después y se aplica baja lógica. | Se conservan las relaciones, el ID y las evidencias. |
+| P-04 | ID de negocio único cuando existe. Una persona puede tener varios roles y perfiles. La fecha del responsable corresponde a su asignación. | Se distingue el ID del formulario de la clave interna. |
+| P-05 y P-06 | Una celda por día y modalidad Plan o Real. Tarifa fija por asignación. Códigos especiales sin costo y presupuesto independiente. | Las tarifas nuevas no modifican asignaciones anteriores. |
+| P-07 | Prevalecen los 15 eventos del catálogo. Se excluye Checklist Infra. DEV ocupa la posición 8 y SOL la 9. | Así se resuelve la discrepancia con las 16 filas del formulario. Las fuentes se conservan. |
+| P-08 | Conservar ambos festivos del 04/07/2026 en los ejemplos. | Se distinguen por fecha y descripción. Los vínculos de prueba entre Staff, partner y tipo de empleado son ficticios. |
 
 ## Preguntas abiertas
 
 | ID | Pregunta | Documento afectado |
 | --- | --- | --- |
 | P-01 | ¿Basta una web adaptable? ¿Qué IR e instrumentos de GAPSI aplican? | [Alcance](requirements.md) |
-| P-02 | ¿Qué muestra Inicio? ¿Qué dominio, cuentas y permisos se admiten? | [Funcional](functional-spec.md) |
-| P-03 | ¿Qué se exige para guardar? ¿Cambian las secciones según tipo de servicio? ¿Cómo se elimina? | [Funcional](functional-spec.md) |
-| P-04 | ¿Qué representa la fecha de cada responsable? ¿Qué identificadores son únicos? | [Reglas](business-rules.md) |
-| P-05 | ¿Cada celda representa un día? ¿Qué fechas se muestran y cómo influyen los festivos? | [Reglas](business-rules.md) |
-| P-06 | ¿Cómo se calculan Plan y Real, los códigos especiales y las tarifas históricas? ¿El presupuesto es independiente? | [Reglas](business-rules.md) |
-| P-07 | El catálogo y el encabezado indican 15 eventos, pero el formulario enumera 16. ¿Se incluye Checklist Infra y en qué orden van DEV y SOL? | [Modelo](data-model.md) |
-| P-08 | ¿Cómo completar Staff y Partners, relacionar tipos de empleado y tratar los dos festivos del mismo día? | [Modelo](data-model.md) |
+| P-02 | ¿Qué dominio corporativo, permisos y plazos de sesión se usarán para Staff? ¿Qué contenido definitivo tendrá Inicio? | [Funcional](functional-spec.md) |
+| P-03 | ¿Cambian las secciones según el tipo de servicio? ¿Los enlaces deben ser de Drive? | [Funcional](functional-spec.md) |
+| P-05 | ¿Qué rango mostrará el calendario y cómo se indicarán los días festivos? | [Reglas](business-rules.md) |
+| P-08 | ¿Qué datos reales de Staff, partners y perfiles se autorizará cargar? | [Modelo](data-model.md) |
 | P-09 | Diferida por D-06. ¿Quién es el colaborador destinatario? ¿Cómo se configurará y activará n8n? ¿Qué ocurre si falla el envío? | [Integraciones](integrations.md) |
 
 Al resolver una pregunta, conservar su ID, registrar la respuesta y el motivo, y actualizar la especificación y los criterios afectados.

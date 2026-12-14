@@ -16,6 +16,20 @@ Para ejecutar las pruebas de [navegación](apps/web/tests/navigation.spec.ts) y 
 
 En Vercel seleccionar Vite y la raíz del repositorio (`./`). El archivo [vercel.json](vercel.json) configura la instalación, la compilación y la salida en `apps/web/dist`.
 
+## API y base de datos local
+
+Desde [apps/api](apps/api/) con Node.js 22, instalar con `npm ci --include=dev`. Las pruebas y la demostración local usan PostgreSQL con PGlite. Funcionan sin credenciales de Supabase.
+
+| Comando | Resultado |
+| --- | --- |
+| `npm test` | Compila TypeScript y ejecuta las pruebas de salud y de base de datos. |
+| `npm run db:test` | Prueba las migraciones, los permisos y los datos en memoria. |
+| `npm run db:demo` | Crea o abre una base local excluida de Git, carga diez servicios ficticios y muestra el resumen. Se puede repetir. |
+| `npm run db:sql` | Genera `dist/scb-install.sql` con esquema, permisos y catálogos. Excluye las muestras. |
+| `npm run build` y `npm start` | Inicia la API de salud con la [configuración de servidor](specs/integrations.md). El arranque no migra la base. |
+
+La [ficha de la etapa 3](specs/tasks/03-database.md) distingue la verificación local de la instalación institucional pendiente. El acceso y el CRUD se integrarán en sus etapas.
+
 ## Mapa del monorepo
 
 | Carpeta | Contenido | Destino previsto |

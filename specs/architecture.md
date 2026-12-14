@@ -46,6 +46,8 @@ Rutas relativas a `apps/api/`.
 
 El código se agrupa por funcionalidad. Cada módulo mantiene cerca sus rutas, reglas y consultas. Se separan en archivos cuando la complejidad lo justifique. Las pruebas se ubicarán junto al comportamiento que verifican.
 
+La etapa 3 utiliza SQL nativo de PostgreSQL en el esquema `scb`. El servidor trabaja con nombres calificados y mantiene las credenciales fuera del cliente. Las migraciones se ejecutan de forma explícita y transaccional, independientemente del arranque de Render. Las pruebas de la API usan PostgreSQL en memoria mediante PGlite, como dependencia de desarrollo. Véanse el [modelo](data-model.md) y la [ficha de pruebas](tasks/03-database.md).
+
 ## Recorrido de un alta
 
 1. La web solicita los datos de apoyo a la API y presenta el formulario.

@@ -2,14 +2,23 @@
   "name": "scb-api",
   "private": true,
   "type": "module",
-  "engines": { "node": "22.x" },
+  "engines": {
+    "node": "22.x"
+  },
   "scripts": {
     "build": "tsc",
     "start": "node dist/server.js",
-    "test": "npm run build && node --test test/health.test.js"
+    "test": "npm run build && node --test test/health.test.js test/database.test.js",
+    "db:test": "npm run build && node --test test/database.test.js",
+    "db:demo": "npm run build && node db/demo.js",
+    "db:sql": "npm run build && node dist/db/install.js export",
+    "db:migrate": "npm run build && node dist/db/install.js apply"
   },
-  "dependencies": { "postgres": "3.4.7" },
+  "dependencies": {
+    "postgres": "3.4.7"
+  },
   "devDependencies": {
+    "@electric-sql/pglite": "0.5.8",
     "@types/node": "22.20.5",
     "typescript": "6.0.3"
   }

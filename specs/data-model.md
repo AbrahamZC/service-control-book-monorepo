@@ -1,33 +1,38 @@
 # Modelo de datos
 
-**Estado** — Borrador conceptual. La persistencia será PostgreSQL en Supabase. Los nombres de tablas nuevas, sus claves y las restricciones se revisarán antes de preparar migraciones.
+**Etapa 3 · 14/12/2026.** Se aplican los [acuerdos P-02 a P-08](decisions.md), las [reglas RN-01 a RN-13](business-rules.md) y las [fuentes originales](sources/). Las decisiones de implementación se detallan aquí para revisión. Los objetos de aplicación pertenecen al esquema privado `scb`.
 
-## Entidades suministradas · SCB-04
+## Identidad y datos de apoyo
 
-Ver [Tablas](sources/02-tablas.txt) para los campos y ejemplos.
-
-| Entidad | Uso |
+| Tabla | Clave y reglas |
 | --- | --- |
-| CATALOGS | Tipos de servicio, participación, bitácora, ocupación y empleado |
-| PARTNERS | Empresas vinculadas a los colaboradores |
-| STAFF | Personas seleccionables como responsables e integrantes |
-| PROFILES | Perfiles y tarifas por hora en MXN |
-| FESTIVOS | Fechas y descripciones de días festivos |
+| `catalogs` | ID interno y combinaciones únicas de grupo con código y con posición. Las relaciones tipadas impiden usar el AUT de participación como evento o el PRO de empleado como evento. |
+| `partners` | Identificador interno, nombre único y contacto opcional. |
+| `profiles` | Código del perfil, nombre y tarifa vigente por hora en MXN. |
+| `staff` | Nombres y apellidos. Partner, tipo de empleado, género, teléfono, nacimiento y correo opcionales. El correo, cuando existe, es único sin distinguir mayúsculas. Indicador de actividad. |
+| `holidays` | Fecha y descripción únicas en conjunto. El 4 de julio de 2026 conserva las dos celebraciones de ejemplo. |
+| `users` | Una identidad Google por persona de Staff. Tanto el identificador estable `sub` como la referencia obligatoria a Staff son únicos. El nombre se obtiene de Staff. |
+| `sessions` | Varias sesiones por usuario. Clave de 32 bytes para la huella SHA-256, creación, caducidad y revocación opcional. Se indexan usuario y caducidad. |
 
-## Relaciones propuestas · SCB-03
+En la etapa 4 la API verificará la identidad de Google, el dominio corporativo y la coincidencia con Staff activo antes de vincular la cuenta. Staff sin correo queda pendiente de vinculación. La API deberá comprobar actividad, caducidad y revocación antes de autorizar. El esquema no implementa el inicio de sesión ni almacena contraseñas o tokens de Google.
 
-| Concepto | Relación |
+## Servicios y sus cuatro secciones
+
+| Tabla | Relación e integridad |
 | --- | --- |
-| Servicio | Agrupa información básica y planificación. Distinguir la clave interna del ID visible del formulario. |
-| Participación | Vincula servicio, persona, tipo de participación y fecha. |
-| Hito | Pertenece a un servicio y conserva un intervalo por tipo de hito. |
-| Asignación | Une un servicio, un colaborador y un perfil para el equipo. |
-| Ocupación | Corresponde a una asignación, un periodo y una modalidad Plan o Real. Su valor representa horas o un código especial. |
-| Entrada de bitácora | Vincula servicio y evento con su fecha y evidencias. |
+| `services` | UUID interno. Nombre no vacío y tipo obligatorios. Se admiten nulos en anexo, ID de negocio, carpeta, liga de estatus, presupuesto y esfuerzo. El ID es único incluso después de la baja. Se indexan servicios vigentes por fecha. |
+| `service_participants` | Una fila por servicio, persona y rol, con fecha de asignación. Se admiten varios roles por colaborador y varias personas por rol. |
+| `service_milestones` | Una fila por servicio e hito. Definiciones, Desarrollos, SIT, UAT y GoLive. Se pueden completar las fechas en momentos distintos. Si existen ambas, fin no puede preceder al inicio. |
+| `team_assignments` | Un identificador por combinación de servicio, colaborador y perfil. La tarifa se copia del perfil al asignar. Es inmutable para el rol de la API. |
+| `occupations` | Clave por asignación, fecha y modalidad PLAN o REAL. Un solo valor del catálogo de ocupación por celda. Los valores numéricos se representan con los códigos de texto 1 a 24. |
+| `service_log` | Una entrada por servicio y evento. Se pueden completar parcialmente la fecha y los dos enlaces. La interfaz obtiene el orden de los 15 eventos desde el catálogo. |
 
-## Puntos de revisión
+Los identificadores de negocio y anexos se interpretan como alfanuméricos con un máximo de 100 caracteres. Se conserva la diferencia entre mayúsculas y minúsculas en el ID. Las longitudes de carpeta y estatus son 200 y 100. Los importes usan `numeric(15,2)` y el esfuerzo planificado admite de 0 a 9999 horas enteras. Se comprueba el formato final de enlaces en la API cuando se concrete P-03.
 
-- Los códigos AUT y PRO se repiten entre tipos. Se propone distinguir las entradas por tipo y llave.
-- STAFF carece de referencia al tipo de empleado. Tampoco se define la relación entre Staff y la identidad de Google Workspace.
-- Los ejemplos de Staff y Partners están incompletos. Dos festividades comparten el 04/07/2026. No inferir una restricción de fecha única.
-- El periodo de ocupación, las tarifas históricas y la política de eliminación dependen de [decisiones de negocio](decisions.md).
+Las filas de detalle pueden faltar en un servicio incompleto. Las relaciones usan claves foráneas y se indexan para búsquedas por servicio, persona y perfil. Una baja asigna `deleted_at` y conserva el detalle. Los totales se calculan en la API según RN-12 en la etapa 6.
+
+## Instalación y permisos
+
+Las migraciones SQL de la API se registran en `scb.schema_migrations` con versión, huella y fecha. La instalación es transaccional. El rol de grupo `scb_api` carece de login y recibe solo los permisos de aplicación. El esquema queda fuera de la Data API, sin permisos para clientes públicos. Las políticas de fila permiten el acceso del backend según sus privilegios. La autenticación individual se validará en la API. La cuenta propietaria de migración se mantiene separada del rol de ejecución.
+
+La instalación base contiene 55 opciones de referencia. El conjunto de prueba carga 4 partners, 7 perfiles, 4 personas ficticias, 2 festivos y 10 servicios en una base aislada. Ningún ejemplo concede acceso en el proyecto institucional.

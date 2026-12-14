@@ -10,6 +10,7 @@ coverage/
 # Configuración local
 /.codex/
 /.local/mcp/
+/apps/api/.local/scb-demo/
 .env
 .env.*
 !.env.example

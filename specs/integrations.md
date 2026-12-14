@@ -6,8 +6,8 @@
 
 | Servicio | Uso | Pendiente |
 | --- | --- | --- |
-| Google Workspace · SCB-01 | Autenticar al usuario. La API verifica la identidad y la pertenencia al dominio autorizado antes de dar acceso. | Dominio exacto, sesión, autologin y experiencia cuando se requiere interacción |
-| Supabase · SCB-03 y SCB-04 | PostgreSQL gestionado. La API accede a la base de datos. | Migraciones y datos iniciales en la etapa 3 |
+| Google Workspace · SCB-01 | La API comprueba la identidad corporativa y el vínculo con Staff activo. | Dominio exacto, sesión, autologin y experiencia cuando se requiere interacción |
+| Supabase · SCB-03 y SCB-04 | PostgreSQL gestionado. La API accede a la base de datos. | Instalación institucional y verificación de DB-05 aplazadas por D-12 |
 | n8n · SCB-05 | Enviar correo a Genaro y al colaborador tras una creación confirmada. | Destinatarios, contenido, activación del flujo, tratamiento de fallos y duplicados |
 
 ## n8n (diferido por D-06)
@@ -34,5 +34,13 @@ En Render se configuró `NODE_EXTRA_CA_CERTS` con la ruta del certificado de Sup
 | Supabase | PostgreSQL del proyecto institucional SCB | Conexión del backend y migraciones SQL versionadas |
 
 La configuración local de MCP es opcional y está excluida de Git. No usar el conector personal de Supabase para operar sobre SCB (D-07).
+
+### Base de datos de la etapa 3
+
+Las [pruebas y muestras](tasks/03-database.md) usan PGlite. La prueba crea una base en memoria y la demostración utiliza un directorio local excluido de Git. Ninguna de las dos usa una conexión remota.
+
+La instalación institucional queda pendiente por [D-12](decisions.md). Cuando se retome DB-05, el destino es SCB (`ejpbgsxeyaffcdijrtkz`). Se usará una cuenta de migración con permiso para crear el esquema y el grupo sin login `scb_api`. La ejecución explícita desde la API requiere `SCB_MIGRATION_URL` en el entorno privado del proceso y TLS verificado. La URL de ejecución de Render (`DATABASE_URL`) queda separada. También se podrá revisar el SQL generado para el editor del proyecto.
+
+Antes de habilitar las operaciones de negocio, comprobar la versión aplicada, los permisos y las 55 opciones de catálogo. Mantener `scb` fuera de los esquemas expuestos por la Data API y vincular una cuenta de ejecución de privilegios mínimos a `scb_api`. La comprobación de salud solo ejecuta `SELECT 1`.
 
 Antes de publicar se verificarán la URL de la API para la web, los orígenes permitidos, los retornos de Google y la configuración privada del servidor. Las claves de administración y de MCP quedan fuera de la aplicación y del repositorio.
