@@ -1,4 +1,5 @@
 import { createRoot } from 'react-dom/client'
+import { HealthCheck } from './features/home/HealthCheck'
 import './design-system/tokens/theme.css'
 
 function App() {
@@ -12,7 +13,7 @@ function App() {
         <section className="rounded-lg bg-white p-6 shadow-panel sm:p-10">
           <p className="text-sm font-semibold text-primary">En preparación</p>
           <h1 className="mt-2 text-[32px] leading-[1.3] font-semibold">Service Control Book</h1>
-          <p className="mt-4">Próximamente podrás registrar y consultar los servicios de GAPSI desde aquí.</p>
+          <HealthCheck />
         </section>
       </main>
     </div>

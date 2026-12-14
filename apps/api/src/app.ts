@@ -14,7 +14,8 @@ async function checkDatabase(check: () => Promise<boolean>) {
   }
 }
 
-export function createApp(check: () => Promise<boolean>) {
+export function createApp(check: () => Promise<boolean>, origin = process.env.CORS_ORIGIN) {
+  const allowed = origin?.trim().replace(/\/+$/, '')
   return createServer(async (req, res) => {
     const path = req.url?.split('?')[0]
     function respond(code: number, status: string) {
@@ -22,6 +23,10 @@ export function createApp(check: () => Promise<boolean>) {
       res.end(JSON.stringify({ status }))
     }
     if (path !== '/health' && path !== '/health/db') return respond(404, 'not_found')
+    res.setHeader('Vary', 'Origin')
+    if (allowed && req.headers.origin === allowed) {
+      res.setHeader('Access-Control-Allow-Origin', allowed)
+    }
     if (req.method !== 'GET' && req.method !== 'HEAD') {
       res.setHeader('Allow', 'GET, HEAD')
       return respond(405, 'method_not_allowed')

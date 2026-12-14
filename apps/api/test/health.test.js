@@ -3,16 +3,27 @@ import test from 'node:test'
 import { createApp } from '../dist/app.js'
 import { databaseProbe } from '../dist/db/health.js'
 
-function client(check) {
-  const server = createApp(check)
-  return (url, method = 'GET') => new Promise(resolve => {
-    server.emit('request', { url, method }, {
-      setHeader() {},
+function client(check, allowed = '') {
+  const server = createApp(check, allowed)
+  return (url, method = 'GET', origin) => new Promise(resolve => {
+    const headers = new Headers()
+    server.emit('request', { url, method, headers: { origin } }, {
+      setHeader(name, value) { headers.set(name, value) },
       writeHead(status) { this.status = status },
-      end(body) { resolve(new Response(body, { status: this.status })) },
+      end(body) { resolve(new Response(body, { status: this.status, headers })) },
     })
   })
 }
+
+test('CORS solo permite el origen configurado, incluido el 503 de la base', async () => {
+  const origin = 'https://scb.example'
+  const request = client(async () => false, origin + '/')
+  for (const path of ['/health', '/health/db']) {
+    const header = 'Access-Control-Allow-Origin'
+    assert.equal((await request(path, 'GET', origin)).headers.get(header), origin)
+    assert.equal((await request(path, 'GET', origin + '.other')).headers.get(header), null)
+  }
+})
 
 test('una contraseña mal codificada se diagnostica sin exponer la URI', async t => {
   const log = t.mock.method(console, 'error', () => {})
