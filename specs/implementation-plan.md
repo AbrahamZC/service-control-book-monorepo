@@ -1,6 +1,6 @@
 # Plan de implementación del SCB
 
-**Línea base · 14/12/2026 · D-08**. El orden de entrega se mantiene estable. El [índice de tareas](tasks.md) contiene el avance. Cada enlace de etapa abre su lista verificable. Un cambio de alcance solicitado o una restricción técnica que obligue a modificar este plan se documenta primero en [decisiones](decisions.md) con motivo e impacto.
+**Línea base · 14/12/2026 · D-08 y [ajuste D-17](decisions.md)**. El usuario pidió probar las pantallas sobre la base ya instalada. Las etapas 5 a 7 se trabajan juntas, con controles independientes para la interfaz, la API y la integración. El [índice de tareas](tasks.md) contiene el avance. Un cambio de alcance solicitado o una restricción técnica que obligue a modificar este plan se documenta primero en decisiones con motivo e impacto.
 
 | Etapa | Entrega y dependencias | Cómo se comprueba |
 | --- | --- | --- |
@@ -9,9 +9,9 @@
 | [2. Layout y navegación](tasks/02-layout-navigation.md) | Construir la estructura de aplicación sobre la etapa 1. Separar las áreas pública y privada, incorporar rutas, menú y cabecera. | CA-03. Recorrer destinos y verificar opciones inactivas. |
 | [3. Base de datos](tasks/03-database.md) | Acordar el modelo de acceso y servicios. Crear esquema completo, relaciones, migraciones, datos iniciales y de prueba. | CA-17. Reconstruir una base de prueba y validar restricciones, relaciones y datos. |
 | [4. Autenticación](tasks/04-authentication.md) | Integrar Workspace con usuarios, sesión y rutas protegidas sobre las etapas 2 y 3. | CA-01 y CA-02. Ingreso, restauración, denegación y cierre. |
-| [5. Interfaces y formularios](tasks/05-interfaces.md) | Con los componentes y rutas de 1 y 2, montar Inicio, lista y cuatro secciones con datos simulados aislados. | CA-18. Recorrer creación, consulta y edición sin persistir datos de prueba en producción. |
-| [6. Backend y CRUD](tasks/06-backend-crud.md) | Implementar consultas auxiliares y operaciones transaccionales sobre el esquema de 3 y la protección de 4. | CA-04 a CA-07, CA-19. Pruebas directas de API, permisos y cálculos. |
-| [7. Integración](tasks/07-integration.md) | Conectar 4, 5 y 6. Sustituir las fuentes simuladas por consultas reales. | CA-04 a CA-07 desde el navegador, con lectura tras recargar y manejo de fallos. |
+| [5. Interfaces y formularios](tasks/05-interfaces.md) | Mantener Inicio y construir el listado paginado y las cuatro pestañas con datos de la API. | CA-18 y CA-33 a CA-36. Recorrer alta, consulta, edición y baja desde la web. |
+| [6. Backend y CRUD](tasks/06-backend-crud.md) | En paralelo con 5, implementar consultas auxiliares y operaciones transaccionales sobre el esquema de 3 y la protección de 4. | CA-04 a CA-07, CA-19. Pruebas directas de API, permisos y cálculos. |
+| [7. Integración](tasks/07-integration.md) | Conectar sesión, web y API a `scb_demo` en la misma entrega, respetando la instalación existente. | CA-04 a CA-07 y CA-37 desde el navegador, con lectura tras recargar y manejo de fallos. Distinguir el ensayo local de la prueba publicada. |
 | [8. Pruebas y refinamiento](tasks/08-testing.md) | Regresión, accesibilidad, revisión visual y verificación del recorrido publicado. | CA-10 y todos los criterios vigentes. Conservar evidencia y limitaciones. |
 | [9. Automatización n8n](tasks/09-n8n.md) | Diferida por D-06. Retomar solo por indicación del usuario tras integrar el alta. | CA-08 y CA-09 cuando se reactive SCB-05. |
 

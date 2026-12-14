@@ -25,7 +25,7 @@
 
 - Staff, Perfiles, Catálogos y Días festivos figuran en el menú sin funciones de mantenimiento. Administración permite desplegar las dos últimas opciones.
 - React en Vercel cubre la entrega web. Se propone una interfaz adaptable a móvil. Falta aclarar si el alcance original exige otra entrega móvil.
-- El contenido de Inicio, los estados del servicio y los permisos detallados no están especificados. Un dashboard con métricas queda como posibilidad.
+- Se mantiene Inicio con bienvenida, acceso a Servicios y comprobación de conexión. El listado combina paginación y filtros por persona y periodo. Los permisos sobre la base institucional siguen pendientes.
 - El desarrollo y los refinamientos se delegan a IA. Se usará SDD para los cambios funcionales y Vibe Coding para iteraciones simples. Queda por identificar qué instrumentos del Framework de GAPSI e IR aplican.
 
 Las decisiones pendientes se revisan en [decisiones](decisions.md). Los resultados verificables se detallan en [criterios de aceptación](acceptance-criteria.md).

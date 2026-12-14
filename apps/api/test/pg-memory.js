@@ -25,10 +25,11 @@ export class PgMemoryStream extends Duplex {
   _final(done) { this.push(null); done() }
 }
 
-export async function install(db) {
+export async function install(db, beforeMigration) {
   await db.exec('create schema scb_demo; set search_path = scb_demo;')
   const directory = new URL('../db/migrations/', import.meta.url)
   for (const name of readdirSync(directory, { withFileTypes: true }).filter(f => f.isDirectory()).map(f => f.name).sort()) {
+    await beforeMigration?.(name)
     await db.exec(readFileSync(new URL(name + '/migration.sql', directory), 'utf8'))
   }
 }

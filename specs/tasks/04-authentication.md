@@ -5,9 +5,14 @@ SCB-01 y SCB-02 · [CA-01, CA-02 y CA-30 a CA-32](../acceptance-criteria.md) · 
 - [x] AUTH-01 · Google Workspace con cliente web, dominio autorizado y Staff activo previo. La sesión de siete días se revoca al salir. Las cuentas de DB-07 pueden entrar sin servicios. Los permisos de operaciones de negocio corresponden a API-01.
 - [x] AUTH-02 · Implementar los [contratos](../api-contracts.md) de ingreso, consulta y cierre. Verificar identidad y dominio en la API, vincular solo a Staff activo y proteger cada ruta privada.
 - [x] AUTH-03 · Integrar Google, restauración, cabecera, guardas de navegación, vencimiento y cierre. Verificar el flujo local.
-- [ ] AUTH-04 · Comprobar la integración publicada.
+- [x] AUTH-04 · Integración publicada aceptada por el usuario el 14/12/2026.
   - [x] Cubrir con pruebas identidad válida sin servicios, ausencia o baja de Staff, dominio ausente o distinto, sesión vencida, acceso directo y cierre efectivo.
-  - [ ] Validar la cuenta real en Vercel, restauración, expiración y cierre con Render y Supabase.
+  - [x] Verificar la sesión corporativa activa en Vercel, el acceso directo a Servicios y la restauración al recargar.
+  - Cierre explícito, denegación y vencimiento cubiertos localmente. El usuario confirmó la etapa completa. No se registró por separado la ejecución remota de estos tres escenarios. Repetirlos en la regresión de la etapa 8.
+
+## Evidencia en Vercel · 14/12/2026
+
+Tras publicar el código de `c44343b`, se observó Inicio con la sesión del usuario de prueba, el nombre de Staff y la opción de cierre en la cabecera. En otra pestaña se abrió [Gestión de Servicios](https://service-control-book-monorepo-izyx-ebon.vercel.app/services) y se recargó. En ambos casos se recuperaron la ruta y el nombre sin pedir credenciales. Se conservó la sesión del usuario. No se inspeccionaron los valores de Render ni se observó qué modalidad de ingreso de Google se usó.
 
 ## Evidencia local · 14/12/2026
 

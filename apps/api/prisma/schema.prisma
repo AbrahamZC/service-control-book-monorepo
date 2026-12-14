@@ -63,6 +63,7 @@ model Staff {
   user           User?
   participations ServiceParticipant[]
   assignments    TeamAssignment[]
+  createdServices Service[]
 
   @@index([partnerId], map: "staff_partner_idx")
   @@index([employeeType], map: "staff_employee_type_idx")
@@ -115,6 +116,8 @@ model Service {
   plannedHours Int?                 @map("planned_hours") @db.SmallInt
   createdAt    DateTime             @default(now()) @map("created_at") @db.Timestamptz(6)
   deletedAt    DateTime?            @map("deleted_at") @db.Timestamptz(6)
+  createdBy    String?              @map("created_by") @db.Uuid
+  creator      Staff?               @relation(fields: [createdBy], references: [id], onDelete: NoAction, onUpdate: NoAction)
   type         Catalog?             @relation(fields: [serviceKind, serviceType], references: [kind, code], onDelete: NoAction, onUpdate: NoAction)
   participants ServiceParticipant[]
   milestones   ServiceMilestone[]

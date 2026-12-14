@@ -1,32 +1,22 @@
 import type { IncomingMessage, ServerResponse } from 'node:http'
 import type { JWTVerifyGetKey } from 'jose'
+import { readJson, RequestError } from '../../http.js'
+import { serviceRequest } from '../services/routes.js'
 import { AuthError, domain, googleIdentity } from './google.js'
 import { currentSession, hash, lifetime, revokeSession, secret, startSession, type Database } from './sessions.js'
 
 export type AuthConfig = {
   database: () => Database
+  schema?: string
   clientId?: string
   allowedDomain?: string
   keys?: JWTVerifyGetKey
 }
 
 async function credential(req: IncomingMessage) {
-  if (req.headers['content-type']?.split(';')[0].trim().toLowerCase() !== 'application/json') {
-    throw new AuthError(415, 'unsupported_media_type')
-  }
-  const limit = 16 * 1024
-  if (Number(req.headers['content-length']) > limit) throw new AuthError(413, 'payload_too_large')
-  const chunks = []
-  let bytes = 0
-  for await (const chunk of req) {
-    bytes += chunk.length
-    if (bytes > limit) throw new AuthError(413, 'payload_too_large')
-    chunks.push(chunk)
-  }
-  try {
-    const body = JSON.parse(Buffer.concat(chunks).toString('utf8'))
-    if (typeof body?.credential === 'string' && body.credential) return body.credential as string
-  } catch { /* El cliente recibe el mismo error sin incluir el cuerpo. */ }
+  const body = await readJson(req, 16 * 1024)
+  if (body && typeof body === 'object' && 'credential' in body
+    && typeof body.credential === 'string' && body.credential) return body.credential
   throw new AuthError(400, 'invalid_request')
 }
 
@@ -86,7 +76,7 @@ export async function apiRequest(req: IncomingMessage, res: ServerResponse, path
       return send(200, result.session)
     }
 
-    // Las rutas privadas de negocio pasarán por esta misma comprobación.
+    // Comprobar el Staff y la sesión antes de buscar cualquier recurso privado.
     const session = token ? await currentSession(config.database(), token) : null
     if (!session) {
       if (path !== '/api/auth/me') return send(401, { status: 'unauthenticated' })
@@ -95,11 +85,12 @@ export async function apiRequest(req: IncomingMessage, res: ServerResponse, path
       return send(401, { status: 'unauthenticated', nonce: hash(challenge).toString('base64url'), clientId })
     }
     if (path === '/api/auth/me') return send(200, session)
-    send(404, { status: 'not_found' })
+    await serviceRequest(req, path, config.database(), config.schema, session.user.staffId, send)
   } catch (error) {
+    if (error instanceof RequestError) return send(error.code, { status: error.status, field: error.field })
     if (error instanceof AuthError) return send(error.code, { status: error.status })
     const code = (error as { code?: unknown })?.code
-    console.error('[auth]', typeof code === 'string' && /^P\d{4}$/.test(code) ? code : 'unavailable')
+    console.error('[api]', typeof code === 'string' && /^P\d{4}$/.test(code) ? code : 'unavailable')
     send(503, { status: 'unavailable' })
   }
 }

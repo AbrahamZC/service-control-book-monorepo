@@ -58,6 +58,8 @@ La etapa 3 incorpora Prisma Client con el adaptador `@prisma/adapter-pg`. El esq
 
 ## Límites de esta etapa
 
-La web se compila con Vite y TypeScript. La API de salud usa HTTP de Node.js y Prisma Client. La etapa 1 usa Lucide para los iconos y [Playwright](../apps/web/tests/) para verificar la interacción del catálogo y la portada.
+La web se compila con Vite y TypeScript. La API de salud usa HTTP de Node.js y Prisma Client. Se usa Lucide para los iconos y [Playwright](../apps/web/tests/) para verificar los recorridos.
+
+Desde D-16 el enrutador de datos de React Router permite interceptar la salida de un borrador. La web comparte el transporte de [peticiones privadas](../apps/web/src/api/http.ts) entre sesión y Servicios. Las rutas de [Servicios](../apps/api/src/modules/services/) se ejecutan tras validar la sesión. La API comprueba los permisos sobre los registros actuales y guarda las cuatro secciones en una transacción. Los datos de apoyo se agrupan en [una consulta HTTP](../apps/api/src/modules/lookups/lookups.ts). Las pruebas de integración unen la compilación web y el listener de Node con una base aislada.
 
 React Router separa la zona pública de las vistas de Inicio y Servicios en [app](../apps/web/src/app/). El proveedor de sesión comprueba la identidad antes de montar las páginas privadas. La web usa Google Identity Services y envía la credencial al [módulo de autenticación](../apps/api/src/modules/auth/). La API verifica la firma con `jose` y consulta Staff y la sesión con Prisma. Vite y Vercel reenvían `/api` a la API para mantener la cookie bajo el origen de la web. Consultar [integraciones](integrations.md) para el despliegue.

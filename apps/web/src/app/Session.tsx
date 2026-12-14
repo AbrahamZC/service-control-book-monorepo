@@ -24,7 +24,7 @@ type SessionActions = {
   state: State
   retry: () => void
   enter: (session: Session) => void
-  leave: () => Promise<void>
+  leave: (onSuccess?: () => void) => Promise<void>
   signedOut: boolean
 }
 
@@ -87,16 +87,18 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     setState({ kind: 'active', session })
   }
 
-  async function leave() {
+  async function leave(onSuccess?: () => void) {
     await signOut()
+    onSuccess?.()
     revision.current++
     // Solo se guarda la preferencia para evitar One Tap al salir, nunca una credencial.
     rememberLogout(true)
     try { disableAutomaticLogin() } finally { window.location.replace('/login') }
   }
 
+  const retry = useCallback(() => void check(true), [check])
   return (
-    <Context.Provider value={{ state, signedOut, enter, leave, retry: () => void check(true) }}>
+    <Context.Provider value={{ state, signedOut, enter, leave, retry }}>
       {children}
     </Context.Provider>
   )

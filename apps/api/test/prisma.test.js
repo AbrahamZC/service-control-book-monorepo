@@ -1,10 +1,27 @@
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import { migrationUrl, parseCommand } from '../db/target.js'
 import { PgMemoryStream, install } from './pg-memory.js'
 import { PGlite } from '@electric-sql/pglite'
 import { createDatabase } from '../dist/db/client.js'
 import { seedDemo } from '../prisma/seed-demo.js'
+
+test('CA-40 · la migración 005 conserva los servicios previos, sus datos y sus asignaciones', async t => {
+  const db = await PGlite.create()
+  t.after(() => db.close())
+  await install(db, async name => {
+    if (name !== '005_service_creator') return
+    await db.exec("set scb.demo = 'prisma'")
+    await db.exec(readFileSync(new URL('../db/seeds/demo.sql', import.meta.url), 'utf8'))
+    await db.exec("update services set name = 'Cambio anterior' where business_id = 'SCBDEMO01'")
+  })
+  const result = await db.query(`select count(*)::int as services, count(created_by)::int as creators,
+    (select count(*)::int from team_assignments) as assignments,
+    (select count(*)::int from occupations) as occupations,
+    (select name from services where business_id = 'SCBDEMO01') as edited from services`)
+  assert.deepEqual(result.rows, [{ services: 10, creators: 0, assignments: 54, occupations: 216, edited: 'Cambio anterior' }])
+})
 
 test('CA-27 y CA-29 · Prisma repite la demo y agrega Staff sin modificar servicios ni cuentas', async t => {
   const db = await PGlite.create()

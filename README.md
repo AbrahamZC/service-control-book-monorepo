@@ -8,7 +8,24 @@ El [plan de implementación](specs/implementation-plan.md) define el orden de la
 
 Desde `apps/web`, con Node.js 22.18 o compatible, ejecutar `npm ci --include=dev` y `npm run dev`. Para comprobar la compilación de producción, ejecutar `npm run build` y después `npm run preview`.
 
-Inicio y Servicios requieren una cuenta de Google Workspace de `grupoasesores.com.mx` registrada previamente en Staff activo. Se puede entrar sin tener servicios. En móvil se abre el menú con el botón de la cabecera. Las [rutas de Servicios](specs/functional-spec.md) siguen siendo provisionales.
+Inicio y Servicios requieren una cuenta de Google Workspace de `grupoasesores.com.mx` registrada previamente en Staff activo. Se puede entrar sin tener servicios. En móvil se abre el menú con el botón de la cabecera.
+
+### Probar Gestión de Servicios sobre la base existente
+
+Las [etapas 5 a 7](specs/implementation-plan.md) usan `scb_demo` y las rutas privadas de la API. Si ya se instaló la base antes de la etapa 5, ejecutar desde la raíz del repositorio con la configuración de migración existente.
+
+```powershell
+npm --prefix apps/api run db:migrate
+npm --prefix apps/api run db:status
+```
+
+La [migración 005](apps/api/db/migrations/005_service_creator/migration.sql) agrega el creador del servicio. Conserva los registros anteriores y deja su creador vacío. No se necesita ejecutar `db:up`, `db:seed` ni `db:reset` para actualizar la base. Publicar la API en Render con `SCB_SCHEMA=scb_demo` y la web en Vercel desde Git. Se mantienen las variables de la etapa 4.
+
+1. Abrir [Gestión de Servicios](https://service-control-book-monorepo-izyx-ebon.vercel.app/services). Al ingresar, se filtra por la persona actual y por hoy ±3 meses. Pulsar **Limpiar filtros** para consultar los registros anteriores.
+2. Abrir un registro del listado o usar su enlace directo. Solo pueden editar y dar de baja quienes lo crearon, sus responsables o su equipo.
+3. Elegir **Nuevo servicio**, ingresar nombre y tipo y pulsar **Crear servicio**. Al recargar se deben conservar los datos. Para que otro colaborador pueda editarlo, asignarlo como responsable con fecha o incorporarlo al equipo con un perfil.
+4. En **Equipo** probar 8 horas de Plan, 6 de Real y VAC con perfil Android a 17 MXN/h. Se esperan $136.00 y $102.00 MXN. La matriz muestra tres meses y los totales abarcan el servicio completo.
+5. Para probar la baja, usar el servicio creado en el paso 3 y confirmar en el listado. El registro y su ID se conservan en la base.
 
 ### Probar el acceso
 
@@ -18,7 +35,7 @@ En local, añadir `GOOGLE_CLIENT_ID` al `.env` de `apps/api` junto a la conexió
 
 En desarrollo, abrir **Sistema de diseño** al final del menú o ir a `/dev/design-system`. El [catálogo](specs/design-system.md) funciona sin credenciales ni backend. El botón «Ir a Inicio» permite volver a la aplicación. Para comprobar la conexión, la web debe tener `VITE_API_URL` y la API debe admitir su origen. Consultar [integraciones](specs/integrations.md).
 
-Para ejecutar las pruebas de [navegación](apps/web/tests/navigation.spec.ts) y [componentes](apps/web/tests/design-system.spec.ts), usar `npm test` desde `apps/web`. Playwright usa Chrome en Windows. En otros sistemas se puede instalar el navegador con `npx playwright install chromium`. Se compilan las variantes con y sin catálogo en memoria y se simulan las respuestas de la API.
+Para ejecutar la suite completa desde la raíz, usar `npm --prefix apps/api test` y luego `npm --prefix apps/web test -- --workers=2`. Las [pruebas de Servicios](apps/web/tests/services.spec.ts) requieren la compilación de la API y se omiten si no existe. Usan el listener HTTP real con Prisma y PostgreSQL en memoria. Las pruebas de autenticación simulan Google. Playwright usa Chrome en Windows. En otros sistemas se puede instalar el navegador con `npx playwright install chromium`.
 
 En Vercel seleccionar Vite y la raíz del repositorio (`./`). El archivo [vercel.json](vercel.json) configura la instalación, la compilación y la salida en `apps/web/dist`.
 
@@ -46,7 +63,7 @@ Desde la raíz del monorepo se puede ejecutar directamente `npm --prefix apps/ap
 | `npm run db:studio -- --local` | Abre el servidor local de Studio para PGlite. Seguir la URL de la terminal y detener con Ctrl+C antes de volver a abrir la base. |
 | `npm run db:reset -- --confirm-local` | Elimina y reconstruye exclusivamente la demostración local de PGlite. Se pierden sus cambios. |
 | `npm run db:sql` | Exporta SQL para revisar el ensayo local. El historial de Supabase se mantiene con Prisma Migrate. |
-| `npm run build` y `npm start` | Compilan e inician la API de salud y autenticación con las variables del entorno. El arranque no aplica migraciones. |
+| `npm run build` y `npm start` | Compilan e inician la API de salud, autenticación y Servicios con las variables del entorno. El arranque no aplica migraciones. |
 
 ### Staff de prueba
 
@@ -54,7 +71,7 @@ En el equipo de desarrollo, `apps/api/.local/staff-demo.json` puede contener una
 
 Para añadirlos a una demo ya instalada en Supabase, ejecutar `npm --prefix apps/api run db:staff` desde la raíz. Revisar `activosDePrueba` e `inactivos`. Los registros existentes conservan su nombre y estado. Las cargas completas con `db:up`, `db:seed` y la demostración local con `db:demo` también incluyen la lista cuando existe. El alta en Staff no genera usuarios, sesiones ni asignaciones.
 
-La [etapa 3](specs/tasks/03-database.md) mantiene pendiente la instalación institucional en `scb`. Los datos de prueba no se muestran todavía en la web.
+La [etapa 3](specs/tasks/03-database.md) mantiene pendiente la instalación institucional en `scb`. Los permisos de Servicios de D-18 se aplican solo a `scb_demo`.
 
 ## Mapa del monorepo
 

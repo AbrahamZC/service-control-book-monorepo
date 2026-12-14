@@ -18,7 +18,7 @@ La API exige sesión para las demás rutas de `/api` antes de buscar el recurso.
 
 ## Operaciones de negocio
 
-**Estado** — Inventario de operaciones para revisión. La comunicación prevista es HTTP con JSON. Rutas, métodos, esquemas y códigos de respuesta se concretarán al validar los flujos.
+**D-17 y D-18 · SCB-03 y SCB-04.** Todos estos endpoints requieren sesión de Staff activo. Las escrituras exigen el origen autorizado. Se habilitan en `scb_demo`. El esquema institucional queda bloqueado hasta definir sus permisos. La consulta y el alta están disponibles para todo Staff activo. La edición y baja exigen RN-17. El listado y detalle devuelven `canManage`, que se vuelve a comprobar en cada escritura.
 
 | Requisito | Operación | Resultado esperado |
 | --- | --- | --- |
@@ -29,4 +29,22 @@ La API exige sesión para las demás rutas de `/api` antes de buscar el recurso.
 | SCB-03 | Dar de baja un servicio | Baja lógica que conserva su ID, sus relaciones y sus evidencias |
 | SCB-04 | Consultar datos de apoyo | Opciones que requiere el formulario, sin exponer campos de Staff innecesarios |
 
-Para cada operación se documentarán los permisos, la entrada, la respuesta, las validaciones y los errores que la interfaz deba mostrar. La entrega del evento a n8n se define por separado en [integraciones](integrations.md).
+| Método y ruta | Resultado |
+| --- | --- |
+| GET `/api/lookups` | `staff` con ID y nombre, `profiles` con código, etiqueta y tarifa, `holidays` con fecha y descripción, `serviceTypes`, `roles`, `events` y `occupations` ordenados. Las opciones se expresan como `value` y `label`. |
+| GET `/api/services?page=1` | `items`, `page`, `pageSize` y `total`. Cinco vigentes por página en orden de creación descendente y desempate por UUID. Cada resumen incluye `id`, `name`, `businessId`, `type`, `typeLabel`, `budget`, `effort` y `teamSize`. |
+| GET `/api/services/:id` | Objeto de las cuatro secciones, con UUID interno y costos Plan y Real por integrante y totales, calculados en el servidor en MXN. |
+| POST `/api/services` | JSON con nombre y tipo como mínimo. 201 con `id` del nuevo servicio. |
+| PUT `/api/services/:id` | Reemplazo del formulario con los cuatro arreglos de detalle. 200 con `id`. Las asignaciones que permanecen conservan su tarifa e identidad. |
+| DELETE `/api/services/:id` | 204 tras asignar la fecha de baja. La consulta posterior devuelve 404. |
+
+El listado permite `staff` repetido con UUID de Staff, `from` y `to` en formato ISO de fecha. Los parámetros ausentes dejan el filtro libre. La web envía por defecto el Staff actual y hoy ±3 meses. Aplicar RN-18 antes de paginar. La fecha de creación se interpreta en el calendario de Ciudad de México.
+
+### Formulario
+
+- `name` y `type` son obligatorios. `businessId`, `annex`, `folder`, `status`, `budget` y `effort` son cadenas opcionales. Un vacío representa ausencia. Los importes de presupuesto y costos se transmiten en decimal sin símbolo. El esfuerzo se expresa en horas enteras.
+- `participants` agrupa `staff` (UUID), `role` y `date`. `milestones` contiene `name`, `start` y `end`. Las fechas usan `AAAA-MM-DD`.
+- `team` contiene `staff` y `profile` con `days.Plan` y `days.Real` como mapas de fecha a código de ocupación. Se omiten celdas vacías. Ignorar tarifas y costos recibidos del navegador. La respuesta incorpora `rate` y `costs` por integrante y `totals` para todo el servicio.
+- `log` contiene `code`, `date`, `email` y `video`. Los dos últimos representan las ligas de evidencia. Se completan los cinco hitos y los quince eventos vacíos al consultar.
+
+Validar antes de confirmar la transacción según [reglas](business-rules.md). Los errores incluyen `status` y, en validación, el identificador de campo `field` cuando corresponda. Usar 400 para solicitud o página inválida, 401 para sesión vencida, 403 para permiso u origen, 404 para registro ausente o de baja, 409 para ID duplicado, 422 para campos y relaciones inválidos, 503 para indisponibilidad. No devolver excepciones internas. Verificar CA-04 a CA-07, CA-19 y CA-33 a CA-37. La entrega del evento a n8n sigue diferida.

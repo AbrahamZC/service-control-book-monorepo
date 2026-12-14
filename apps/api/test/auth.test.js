@@ -128,7 +128,7 @@ test('CA-01, CA-02 y CA-30 a CA-32 · Google, Staff y sesiones con las migracion
     assert.deepEqual(Object.keys(response.body.user).sort(), ['id', 'name', 'staffId'])
     assert.equal(JSON.stringify(response.body).includes(token), false)
     assert.deepEqual((await web.me()).body, response.body)
-    assert.equal((await web.request('services')).code, 404)
+    assert.equal((await web.request('services')).code, 403)
     assert.equal((await login(browser(server), { sub: 'otro' })).code, 403)
     assert.equal((await login(browser(server), { email: 'pruebaxuno@' + domain })).code, 403)
     assert.equal(await db.user.count(), 1)

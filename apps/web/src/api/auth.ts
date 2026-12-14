@@ -1,3 +1,5 @@
+import { apiFetch } from './http'
+
 export type Session = {
   user: { id: string; staffId: string; name: string }
   expiresAt: string
@@ -5,16 +7,6 @@ export type Session = {
 export type Challenge = { clientId: string; nonce: string }
 
 export class AccessError extends Error {}
-
-async function request(endpoint: string, body?: object) {
-  return fetch('/api/auth/' + endpoint, {
-    method: body ? 'POST' : 'GET',
-    credentials: 'same-origin',
-    cache: 'no-store',
-    signal: AbortSignal.timeout(90000),
-    ...(body && { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }),
-  })
-}
 
 function readSession(data: Session) {
   if (!data?.user?.name || !data.user.id || !data.user.staffId || !Number.isFinite(Date.parse(data.expiresAt))) {
@@ -24,7 +16,7 @@ function readSession(data: Session) {
 }
 
 export async function inspectSession() {
-  const response = await request('me')
+  const response = await apiFetch('auth/me', 'GET')
   const data = await response.json()
   if (response.ok) return { kind: 'active' as const, session: readSession(data) }
   if (response.status === 401 && data.nonce && data.clientId) {
@@ -37,7 +29,7 @@ export async function inspectSession() {
 }
 
 export async function signIn(credential: string) {
-  const response = await request('google', { credential })
+  const response = await apiFetch('auth/google', 'POST', { credential })
   const data = await response.json()
   if (response.ok) return readSession(data)
   if (data.status === 'access_denied') {
@@ -49,6 +41,6 @@ export async function signIn(credential: string) {
 }
 
 export async function signOut() {
-  const response = await request('logout', {})
+  const response = await apiFetch('auth/logout', 'POST', {})
   if (response.status !== 204) throw new Error('Cierre de sesión sin confirmar')
 }

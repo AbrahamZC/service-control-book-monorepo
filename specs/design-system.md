@@ -69,7 +69,7 @@ Medidas en px. El panel de ejemplo mide 432 de ancho con 24 de margen interno po
 
 Al salir del campo sin alcanzar el mínimo de caracteres se muestra el error con la ayuda correspondiente. En el ejemplo se habilita la acción principal al completar las entradas y selecciones. Al enviar se validan los datos en el servidor. Si hay varios errores del servidor se presenta el primero y se avanza al siguiente tras corregirlo.
 
-El mínimo de 3 caracteres y el contador de 25 pertenecen a la creación de usuarios de referencia. Los límites y el guardado parcial de Servicios se resolverán en [reglas de negocio](business-rules.md). El tratamiento secuencial de errores queda sujeto a revisión para el SCB.
+El mínimo de 3 caracteres y el contador de 25 pertenecen a la creación de usuarios de referencia. Los límites y el guardado parcial de Servicios se detallan en [reglas de negocio](business-rules.md).
 
 ## Escritorio · Flujos / Home
 
@@ -114,3 +114,11 @@ Seguimiento y verificaciones en [DS-01 a DS-07](tasks/01-design-system.md).
 La cabecera azul de 64 px muestra el [logo de GAPSI](../apps/web/src/assets/logo-gapsi.png) en blanco, sin alterar la proporción de la imagen. El título de la aplicación se abrevia a SCB en pantallas estrechas. La navegación de escritorio usa el ancho de referencia de 216 px y un indicador activo de 4 px.
 
 El modo contraído de 64 px, el panel izquierdo móvil de hasta 288 px y la ilustración de bienvenida son propuestas del SCB. El panel de formularios mantiene su posición a la derecha y el ancho de 432 px. El catálogo se abre desde el menú de desarrollo y queda excluido de producción.
+
+## Gestión de Servicios · Etapa 5
+
+La tabla, las fechas, la moneda, los controles de selección, las alertas y los diálogos reutilizan los componentes de la etapa 1. Las siguientes adaptaciones son propias del SCB.
+
+- El listado pasa de tabla a filas apiladas en móvil. El selector de personas usa casillas dentro de un diálogo y permite dejar la selección vacía.
+- Las cuatro pestañas usan el azul de selección y dos filas en móvil. Admiten flechas, Inicio y Fin. El guardado lleva al primer campo inválido de cualquier pestaña.
+- La matriz tiene desplazamiento propio, columna de modalidad fija, días festivos marcados con asterisco y descripción, y costos en MXN. El ancho mínimo de una celda es de 48 px.

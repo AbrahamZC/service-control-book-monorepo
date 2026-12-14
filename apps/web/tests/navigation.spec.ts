@@ -46,7 +46,14 @@ test('CA-03 · marca, opciones activas, teclado y menú contraído', async ({ pa
   await expect(page).toHaveURL('/')
 })
 
-test('CA-20 · rutas de Servicios, recarga e historial sin consultas de negocio', async ({ page }) => {
+test('CA-20 · rutas de Servicios, recarga e historial con lecturas autenticadas', async ({ page }) => {
+  const catalog = { serviceTypes: [], roles: [], events: [], occupations: [], staff: [], profiles: [], holidays: [] }
+  await page.route('**/api/lookups', route => route.fulfill({ json: catalog }))
+  await page.route('**/api/services?*', route => route.fulfill({ json: { items: [], total: 0, page: 1, pageSize: 5 } }))
+  await page.route('**/api/services/SCB-024', route => route.fulfill({ json: {
+    id: 'SCB-024', name: 'Referencia', businessId: 'SCB-024', canManage: true,
+    type: 'PRY', participants: [], milestones: [], team: [], log: [], annex: '', status: '', folder: '',
+  } }))
   const apiRequests: string[] = []
   page.on('request', req => {
     if (['fetch', 'xhr'].includes(req.resourceType())) apiRequests.push(req.url())
@@ -75,7 +82,9 @@ test('CA-20 · rutas de Servicios, recarga e historial sin consultas de negocio'
   await page.getByRole('link', { name: 'Volver al detalle' }).click()
   await expect(page).toHaveURL('/services/SCB-024')
   expect(apiRequests.length).toBeGreaterThan(0)
-  expect(apiRequests.every(url => url === 'https://scb.test/api/auth/me')).toBe(true)
+  expect(apiRequests).toContain('https://scb.test/api/auth/me')
+  expect(apiRequests).toContain('https://scb.test/api/services/SCB-024')
+  expect(apiRequests.every(url => url.startsWith('https://scb.test/api/'))).toBe(true)
 })
 
 test('CA-20 · sesión activa, rutas desconocidas y retorno al inicio', async ({ page }) => {

@@ -1,6 +1,6 @@
 # Tareas del SCB
 
-**[4. Autenticación](tasks/04-authentication.md) · Implementada y verificada en pruebas locales.** Falta comprobar Google Workspace desde Vercel con la API de Render y el Staff de DB-07 en `scb_demo`. DB-05 sigue abierta por la instalación institucional en `scb`, aplazada según [D-12](decisions.md).
+**[Etapas 5 a 7](implementation-plan.md) · Implementadas y probadas localmente.** Quedan la migración 005 en `scb_demo` y la comprobación [INT-05](tasks/07-integration.md) en la aplicación publicada. El usuario confirmó la etapa 4. DB-05 sigue abierta por la instalación institucional en `scb`, aplazada según [D-12](decisions.md).
 
 | Etapa | Estado | Requisitos | Decisiones relacionadas |
 | --- | --- | --- | --- |
@@ -8,10 +8,10 @@
 | [1. Sistema de diseño](tasks/01-design-system.md) | Completada | SCB-01 a SCB-04, SCB-06 | D-02, D-09 |
 | [2. Layout y navegación](tasks/02-layout-navigation.md) | Completada | SCB-01, SCB-02 y SCB-06 | D-10, P-01, P-02 |
 | [3. Base de datos](tasks/03-database.md) | Demostración confirmada en Supabase · DB-05 pendiente | SCB-01, SCB-03 y SCB-04 | D-11 a D-13, P-02 a P-08 |
-| [4. Autenticación](tasks/04-authentication.md) | Verificada en local · Prueba publicada pendiente | SCB-01 y SCB-02 | D-05, D-14, D-15 y P-02 |
-| [5. Interfaces](tasks/05-interfaces.md) | Pendiente | SCB-02 a SCB-04 | P-01 a P-07 |
-| [6. Backend y CRUD](tasks/06-backend-crud.md) | Pendiente | SCB-01, SCB-03 y SCB-04 | P-03 a P-08 |
-| [7. Integración](tasks/07-integration.md) | Pendiente | SCB-01 a SCB-04 | D-07 |
+| [4. Autenticación](tasks/04-authentication.md) | Completada y aceptada por el usuario | SCB-01 y SCB-02 | D-05, D-14, D-15 y P-02 |
+| [5. Interfaces](tasks/05-interfaces.md) | Completada localmente | SCB-02 a SCB-04 | D-16 a D-18, P-01 a P-07 |
+| [6. Backend y CRUD](tasks/06-backend-crud.md) | Completada localmente | SCB-01, SCB-03 y SCB-04 | D-17, D-18, P-02 a P-08 |
+| [7. Integración](tasks/07-integration.md) | Ensayo completo local · INT-05 pendiente | SCB-01 a SCB-04 | D-07, D-17, D-18 |
 | [8. Pruebas](tasks/08-testing.md) | Pendiente | SCB-01 a SCB-04, SCB-06 | P-01 |
 | [9. n8n](tasks/09-n8n.md) | Diferida | SCB-05 | D-06, P-09 |
 

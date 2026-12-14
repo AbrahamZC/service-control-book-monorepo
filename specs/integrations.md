@@ -1,12 +1,12 @@
 # Integraciones y despliegue
 
-**Estado** — Portada, API y conexión a PostgreSQL comprobadas en la etapa 0. Autenticación implementada con prueba corporativa publicada pendiente. n8n diferido.
+**Estado** — Portada, API y conexión a PostgreSQL comprobadas en la etapa 0. Sesión y recarga comprobadas en Vercel. Ver [AUTH-04](tasks/04-authentication.md). n8n diferido.
 
 ## Integraciones durante el uso
 
 | Servicio | Uso | Pendiente |
 | --- | --- | --- |
-| Google Workspace · SCB-01 | La API comprueba la pertenencia a `grupoasesores.com.mx` y el vínculo con Staff activo ([D-14](decisions.md)). | Ingreso real, autologin cuando Google lo permita, recarga y cierre en Vercel |
+| Google Workspace · SCB-01 | La API comprueba la pertenencia a `grupoasesores.com.mx` y el vínculo con Staff activo ([D-14](decisions.md)). | Regresión en la etapa 8 según [AUTH-04](tasks/04-authentication.md) |
 | Supabase · SCB-03 y SCB-04 | PostgreSQL gestionado. La API accede a la base de datos. | Instalación institucional y verificación de DB-05 aplazadas por D-12 |
 | n8n · SCB-05 | Enviar correo a Genaro y al colaborador tras una creación confirmada. | Destinatarios, contenido, activación del flujo, tratamiento de fallos y duplicados |
 
@@ -18,7 +18,7 @@ La opción elegida para la prueba es [Internal](https://support.google.com/cloud
 2. Exigir correo verificado y el dominio exacto `grupoasesores.com.mx` tanto en el correo como en el campo firmado `hd`. Si falta `hd` o difiere, denegar el acceso.
 3. En el primer ingreso, comprobar que el correo corresponde a una persona activa de Staff y vincular su cuenta mediante `sub`. En ingresos posteriores, verificar el vínculo y la actividad de la persona.
 
-Intentar el [inicio automático](https://developers.google.com/identity/gsi/web/guides/automatic-sign-in-sign-out) cuando Google lo permita y ofrecer el botón de acceso cuando requiera interacción. La prueba con una cuenta corporativa sigue pendiente.
+Intentar el [inicio automático](https://developers.google.com/identity/gsi/web/guides/automatic-sign-in-sign-out) cuando Google lo permita y ofrecer el botón de acceso cuando requiera interacción. El usuario confirmó la etapa 4. Se observó la sesión corporativa en Vercel sin identificar la modalidad de ingreso.
 
 Usar un [cliente OAuth web](https://developers.google.com/identity/gsi/web/guides/get-google-api-clientid) para identidad básica. Registrar como orígenes JavaScript `http://localhost`, `http://localhost:5173` y `https://service-control-book-monorepo-izyx-ebon.vercel.app`. La respuesta llega a JavaScript. No se usa un secreto de cliente ni se necesita una URI de redirección para este flujo.
 
@@ -30,6 +30,12 @@ Usar un [cliente OAuth web](https://developers.google.com/identity/gsi/web/guide
 | Web local | `npm run dev` en `apps/web` con `VITE_API_URL=http://localhost:10000` en `.env.local`. Puede obtener el identificador público de la API. |
 
 La API crea una sesión de siete días y guarda la huella SHA-256 de un valor aleatorio de 32 bytes. La cookie se limita al host con HttpOnly y SameSite=Lax. En HTTPS también usa Secure y el prefijo `__Host-`. Todas las rutas privadas usan `/api` en el origen de la web. [Vercel](https://vercel.com/docs/rewrites) reenvía estas peticiones al destino de [vercel.json](../vercel.json) antes de resolver la SPA. Al cambiar de servicio en Render, actualizar también ese destino. En desarrollo Vite usa `VITE_API_URL` para el reenvío.
+
+## Gestión de Servicios · Etapas 5 a 7
+
+La web usa `/api/lookups` y `/api/services` bajo el mismo origen de la sesión de SCB. El destino de Vercel y el proxy local se mantienen. No agregar variables de Supabase a la web. Los permisos de [D-18](decisions.md) se habilitan únicamente con `SCB_SCHEMA=scb_demo` en la API.
+
+Actualizar la base de prueba existente antes de publicar. Ejecutar `npm --prefix apps/api run db:migrate` seguido de `npm --prefix apps/api run db:status` desde la raíz. La versión `005_service_creator` permite guardar al creador de las nuevas altas. No requiere cargar ejemplos de nuevo. La comprobación de salud no garantiza que esté aplicada la migración. Publicar desde Git y ejecutar la [prueba de integración](tasks/07-integration.md).
 
 ## n8n (diferido por D-06)
 

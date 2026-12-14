@@ -14,20 +14,20 @@
 | `users` | Una identidad Google por persona de Staff. Tanto el identificador estable `sub` como la referencia obligatoria a Staff son únicos. El nombre se obtiene de Staff. |
 | `sessions` | Varias sesiones por usuario. Clave de 32 bytes para la huella SHA-256, creación, caducidad y revocación opcional. Se indexan usuario y caducidad. |
 
-En la etapa 4 la API verificará la identidad de Google, el dominio corporativo y la coincidencia con Staff activo antes de vincular la cuenta. Staff sin correo queda pendiente de vinculación. La API deberá comprobar actividad, caducidad y revocación antes de autorizar. El esquema no implementa el inicio de sesión ni almacena contraseñas o tokens de Google.
+La API verifica la identidad de Google, el dominio corporativo y la coincidencia con Staff activo antes de vincular la cuenta. Staff sin correo queda pendiente de vinculación. La API comprueba actividad, caducidad y revocación antes de autorizar. El esquema no almacena contraseñas ni tokens de Google.
 
 ## Servicios y sus cuatro secciones
 
 | Tabla | Relación e integridad |
 | --- | --- |
-| `services` | UUID interno. Nombre no vacío y tipo obligatorios. Se admiten nulos en anexo, ID de negocio, carpeta, liga de estatus, presupuesto y esfuerzo. El ID es único incluso después de la baja. Se indexan servicios vigentes por fecha. |
+| `services` | UUID interno. Nombre no vacío y tipo obligatorios. Se admiten nulos en anexo, ID de negocio, carpeta, liga de estatus, presupuesto y esfuerzo. El ID es único incluso después de la baja. Se indexan servicios vigentes por fecha. La migración 005 añade `created_by` con referencia a Staff. En registros previos queda vacío. La API siempre lo asigna en altas nuevas. |
 | `service_participants` | Una fila por servicio, persona y rol, con fecha de asignación. Se admiten varios roles por colaborador y varias personas por rol. |
 | `service_milestones` | Una fila por servicio e hito. Definiciones, Desarrollos, SIT, UAT y GoLive. Se pueden completar las fechas en momentos distintos. Si existen ambas, fin no puede preceder al inicio. |
 | `team_assignments` | Un identificador por combinación de servicio, colaborador y perfil. La tarifa se copia del perfil al asignar. Es inmutable para el rol de la API. |
 | `occupations` | Clave por asignación, fecha y modalidad PLAN o REAL. Un solo valor del catálogo de ocupación por celda. Los valores numéricos se representan con los códigos de texto 1 a 24. |
 | `service_log` | Una entrada por servicio y evento. Se pueden completar parcialmente la fecha y los dos enlaces. La interfaz obtiene el orden de los 15 eventos desde el catálogo. |
 
-Los identificadores de negocio y anexos se interpretan como alfanuméricos con un máximo de 100 caracteres. Se conserva la diferencia entre mayúsculas y minúsculas en el ID. Las longitudes de carpeta y estatus son 200 y 100. Los importes usan `numeric(15,2)` y el esfuerzo planificado admite de 0 a 9999 horas enteras. Se comprueba el formato final de enlaces en la API cuando se concrete P-03.
+Los identificadores de negocio y anexos se interpretan como alfanuméricos con un máximo de 100 caracteres. Se conserva la diferencia entre mayúsculas y minúsculas en el ID. Las longitudes de carpeta y estatus son 200 y 100. Los importes usan `numeric(15,2)` y el esfuerzo planificado admite de 0 a 9999 horas enteras. La API verifica enlaces HTTPS según P-03.
 
 Las filas de detalle pueden faltar en un servicio incompleto. Las relaciones usan claves foráneas y se indexan para búsquedas por servicio, persona y perfil. Una baja asigna `deleted_at` y conserva el detalle. Los totales se calculan en la API según RN-12 en la etapa 6.
 

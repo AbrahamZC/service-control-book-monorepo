@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link, Outlet, useLocation } from 'react-router'
 import { CircleUserRound, LogOut, Menu, PanelLeftClose, PanelLeftOpen } from 'lucide-react'
 import { Drawer, Spinner, Toast } from '../design-system/components'
@@ -6,14 +6,18 @@ import { useSession } from './Session'
 import logo from '../assets/logo-gapsi.png'
 import { Navigation } from './Navigation'
 
-function Account({ name }: { name: string }) {
+export type ExitGuard = { confirm: () => boolean; release: () => void }
+
+function Account({ name, guard }: { name: string; guard?: () => ExitGuard | null }) {
   const { leave } = useSession()
   const [busy, setBusy] = useState(false)
   const [failed, setFailed] = useState(false)
   async function logout() {
+    const pending = guard?.()
+    if (pending && !pending.confirm()) return
     setBusy(true)
     setFailed(false)
-    try { await leave() } catch { setFailed(true); setBusy(false) }
+    try { await leave(pending?.release) } catch { setFailed(true); setBusy(false) }
   }
   return (
     <div className="ml-auto flex min-w-0 items-center gap-2 text-sm font-semibold">
@@ -33,7 +37,7 @@ function Account({ name }: { name: string }) {
   )
 }
 
-function Header({ menu, userName }: { menu?: ReactNode; userName?: string }) {
+function Header({ menu, userName, guard }: { menu?: ReactNode; userName?: string; guard?: () => ExitGuard | null }) {
   return (
     <header className="sticky top-0 z-20 flex h-header items-center gap-2 bg-primary px-3 text-surface sm:gap-4 sm:pr-8">
       <a className="absolute left-3 -translate-y-24 rounded-control bg-surface p-2 text-primary focus:translate-y-0"
@@ -45,7 +49,7 @@ function Header({ menu, userName }: { menu?: ReactNode; userName?: string }) {
         <span className="hidden border-l border-white/50 pl-5 text-xl font-semibold sm:block">Service Control Book</span>
         <span className="border-l border-white/50 pl-3 font-semibold sm:hidden">SCB</span>
       </Link>
-      {userName && <Account name={userName} />}
+      {userName && <Account name={userName} guard={guard} />}
     </header>
   )
 }
@@ -88,6 +92,7 @@ function MobileNavigation() {
 }
 
 export function AppLayout({ userName }: { userName: string }) {
+  const exitGuard = useRef<ExitGuard | null>(null)
   const [compact, setCompact] = useState(false)
   const { pathname } = useLocation()
   const label = compact ? 'Expandir menú' : 'Contraer menú'
@@ -95,7 +100,7 @@ export function AppLayout({ userName }: { userName: string }) {
 
   return (
     <>
-      <Header userName={userName} menu={<>
+      <Header userName={userName} guard={() => exitGuard.current} menu={<>
         <button type="button" aria-label={label} title={label} aria-expanded={!compact}
           aria-controls="sidebar" className={control + ' hidden lg:grid'} onClick={() => setCompact(!compact)}>
           <SidebarIcon className="size-icon-lg" aria-hidden />
@@ -108,7 +113,7 @@ export function AppLayout({ userName }: { userName: string }) {
           <Navigation compact={compact} onExpand={() => setCompact(false)} />
         </aside>
         <main id="contenido" tabIndex={-1} className="mx-auto w-full min-w-0 max-w-[66rem] px-4 py-6 outline-none sm:p-8 lg:p-10">
-          <Outlet />
+          <Outlet context={exitGuard} />
         </main>
       </div>
     </>

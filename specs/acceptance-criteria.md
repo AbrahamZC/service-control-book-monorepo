@@ -21,7 +21,7 @@ Los resultados de ejecución se registran en [tareas](tasks.md) y sus fichas. Un
 | CA-15 | SCB-02 y SCB-03 | Se recorre una tabla y se abren avisos, paneles y diálogos. | La paginación respeta sus límites. Escape cierra la superficie modal, el foco regresa al origen y los avisos se pueden descartar. |
 | CA-16 | SCB-02 y SCB-06 | Se compara el catálogo en móvil y escritorio y se compila para producción. | La página se ajusta al ancho, las tablas tienen desplazamiento propio y los ejemplos se excluyen del paquete productivo. |
 | CA-17 | SCB-01, SCB-03 y SCB-04 | Se reconstruye el esquema en una base de prueba y se repite la carga inicial. | Las referencias son válidas, no se duplican registros y los datos ficticios permanecen aislados de producción. |
-| CA-18 | SCB-03 | Se recorren alta, consulta y edición con datos simulados. | Se visualizan las cuatro secciones, se conserva la edición al cambiar de sección y la consulta impide cambios. |
+| CA-18 | SCB-03 | Se recorren alta, consulta y edición con servicios de la API. | Se visualizan las cuatro pestañas, se conserva la edición al cambiar de sección y la consulta impide cambios. |
 | CA-19 | SCB-03 y SCB-04 | Se guarda un servicio con una sección inválida y después con todas las secciones válidas. | El error evita escrituras parciales. En el segundo intento los totales recalculados por la API corresponden a los ejemplos aprobados. |
 | CA-20 | SCB-01, SCB-02 y SCB-06 | Se recorren las [rutas](functional-spec.md) con enlaces, URL directa, recarga e historial. | Cambian el título y el contenido. El acceso público carece de menú. Una ruta desconocida permite volver a Inicio. En la etapa 2 no se inicia sesión ni se solicitan datos de servicios. |
 | CA-21 | SCB-02 | Se usa el menú con teclado a 360 y 1280 px. Se cambia el ancho con el panel abierto. | El panel móvil admite Escape, devuelve el foco al cerrar y se retira en escritorio. Al navegar se enfoca el contenido sin desbordamiento horizontal. |
@@ -36,6 +36,19 @@ Los resultados de ejecución se registran en [tareas](tasks.md) y sus fichas. Un
 | CA-30 | SCB-01 y SCB-02 | Se solicita una ruta privada con cero servicios y se ingresa desde Google con Staff activo. | El usuario vuelve a esa ruta, ve su nombre y conserva la sesión al recargar. El menú privado no se muestra mientras se valida la sesión. |
 | CA-31 | SCB-01 | Se prueba firma, emisor, audiencia, correo, dominio, desafío o vínculo inválidos y acceso directo sin sesión. | Se rechaza la petición sin exponer datos ni crear Staff, usuarios o sesiones indebidas. |
 | CA-32 | SCB-01 | Se cierra sesión, vence el plazo fijo de siete días o se desactiva a la persona. | La API rechaza la cookie anterior. Al cerrar se vuelve a la pantalla de acceso sin reingreso automático. El error de red permite reintento. |
+
+## Interfaces e integración de las etapas 5 a 7 · D-17
+
+| ID | Requisito | Condición y acción | Resultado observable |
+| --- | --- | --- | --- |
+| CA-33 | SCB-02 y SCB-03 | Abrir el listado con carga pendiente, error, registros y sin registros. Paginar y solicitar una baja. | Hay progreso, reintento y estado vacío. Cancelar conserva el servicio. Confirmar lo oculta y mantiene su ID reservado. |
+| CA-34 | SCB-03 | Crear con nombre y tipo, cambiar de sección, editar y salir con cambios. | Se valida el formulario completo, se identifica el campo incorrecto y el borrador se puede conservar o descartar. El detalle solo permite consultar. |
+| CA-35 | SCB-03 y SCB-04 | Probar responsables, perfiles, hitos y bitácora en un alta parcial. | Se admiten distintos roles y perfiles por persona, se impiden duplicados e intervalos invertidos y se conservan los dos enlaces de cada uno de los 15 eventos. |
+| CA-36 | SCB-03 y SCB-04 | Recorrer la matriz diaria con teclado y a 360 px. Reproducir RN-12. | Se distinguen Plan y Real, las celdas vacías y los códigos. El ejemplo devuelve $136.00 y $102.00 MXN sin cambiar el presupuesto. Solo la matriz se desplaza horizontalmente. |
+| CA-37 | SCB-01 y SCB-03 | Ingresar con Staff, consultar los registros existentes, crear uno nuevo, recargar, editarlo y darlo de baja. | Se conserva lo escrito tras la recarga. Un fallo de guardado mantiene el borrador. La web no incorpora datos simulados. Verificar por separado en el ensayo local y en el entorno publicado. |
+| CA-38 | SCB-03 | Abrir el listado, seleccionar varias personas, cambiar las fechas, quitar los filtros y consultar por enlace directo. | Se inicia con el usuario actual y hoy ±3 meses. Se combinan los filtros y al limpiarlos aparecen los vigentes. El enlace permite consultar con sesión. |
+| CA-39 | SCB-01 y SCB-03 | Intentar editar y dar de baja como creador, responsable, miembro del equipo y Staff ajeno al servicio. | Los tres primeros tienen permiso. El cuarto puede leer y recibe 403 si intenta escribir, aunque incluya su ID en el formulario. |
+| CA-40 | SCB-03 | Aplicar la migración 005 con registros previos y crear uno sin fechas. | No se inventan creadores anteriores. El alta figura para su creador por fecha de creación y se filtra por primer inicio o último fin cuando hay hitos fechados. |
 
 CA-08 y CA-09 quedan diferidos con SCB-05 según D-06. La edición en CA-05 se verifica por la persistencia de los cambios.
 

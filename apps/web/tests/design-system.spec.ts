@@ -171,6 +171,8 @@ test('CA-12 y CA-16 · producción sin catálogo, fallo parcial y reintento', as
   const code = [...production.values()].join('')
   expect(code).not.toContain(catalog)
   expect(code).not.toContain('Portal de proveedores')
+  expect(code).not.toContain('SCBDEMO01')
+  expect(code).not.toContain('Ana Ejemplo')
   expect(code).not.toContain('Restablecer ejemplos')
   await serve(page, production)
   let respond!: () => void

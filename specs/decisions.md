@@ -21,6 +21,7 @@ Las decisiones siguientes guían el [plan estable](implementation-plan.md). Cons
 | D-13 | El 14/12/2026 el usuario solicita Prisma en la etapa 3 para crear tablas y cargar datos también en PostgreSQL real. | Se integra Prisma Client en la API, Prisma Migrate para el despliegue y Prisma Studio para inspección. Se preservan las restricciones SQL y se separan explícitamente migración, carga ficticia y reconstrucción. El arranque y la compilación de Render no ejecutan estas operaciones. Se elige `scb_demo` para las pruebas en Supabase. Solo se permite reconstruir la copia local. D-12 sigue vigente para `scb`. |
 | D-14 | Etapa 4 · P-02. El usuario confirma Staff activo previamente registrado y sesión de siete días. Informa que creó el cliente siguiendo la opción Internal y configuró los entornos. | No crear Staff al entrar ni exigir servicios. Comprobar el dominio en la API independientemente de la audiencia de Google. Las pruebas reales de Google y la publicación son verificaciones independientes. Omitir el conector personal de Render para este proyecto. |
 | D-15 | Decisión técnica. Sesión opaca con vencimiento fijo y huella en PostgreSQL. Usar `/api` bajo el origen de la web mediante Vite y la reescritura de Vercel a Render. | La cookie queda fuera del alcance de JavaScript y funciona sin cookies de terceros. Verificar el origen de los POST y el desafío del navegador ligado al token de Google. Revocar al salir y evitar el reingreso automático tras el cierre. |
+| D-16 | Etapa 5 · Ajuste técnico de D-10 para UI-05. Usar el enrutador de datos de React Router con las rutas e historial actuales. | El bloqueo de navegación de formularios con cambios cubre también los botones Atrás y Adelante. Las recargas usan el aviso nativo. Se conserva la validación de sesión antes de montar Servicios. |
 
 ## Decisiones de negocio de la etapa 3 · 14/12/2026
 
@@ -33,14 +34,23 @@ Las decisiones siguientes guían el [plan estable](implementation-plan.md). Cons
 | P-07 | Prevalecen los 15 eventos del catálogo. Se excluye Checklist Infra. DEV ocupa la posición 8 y SOL la 9. | Así se resuelve la discrepancia con las 16 filas del formulario. Las fuentes se conservan. |
 | P-08 | Conservar ambos festivos del 04/07/2026 en los ejemplos. | Se distinguen por fecha y descripción. Los vínculos de prueba entre Staff, partner y tipo de empleado son ficticios. |
 
+## Acuerdos de la etapa 5 · 14/12/2026
+
+| ID | Acuerdo y motivo | Efecto |
+| --- | --- | --- |
+| D-17 | El usuario solicita aprovechar los registros de `scb_demo` y probar creación y eliminación sobre la base ya instalada. Autoriza ajustar el plan. Sustituye la simulación de D-08 en la aplicación. | Se adelantan el CRUD y la conexión de las etapas 6 y 7 para entregar un recorrido completo con la 5. Las tres fichas mantienen sus identificadores, verificaciones y pendientes. Solo los ensayos automatizados usan bases aisladas y respuestas de prueba. No se reinicia ni se vuelve a sembrar Supabase. D-12 sigue vigente para `scb`. |
+| P-02 | El usuario mantiene Inicio con bienvenida, acceso a Gestión de Servicios y prueba de conexión. Al revisar el acceso amplió la decisión inicial de solo paginar. | Dos filtros para el listado paginado. Personas con selección múltiple y usuario actual por defecto, y fechas desde tres meses antes hasta tres meses después de hoy. Se pueden quitar para consultar los demás servicios. El detalle admite un enlace directo con sesión. |
+| P-03 | Todos los tipos comparten las cuatro pestañas. Se admiten enlaces HTTPS de cualquier sitio. | Carpeta, estatus, correo y video admiten direcciones HTTPS. El usuario puede abrirlas desde la consulta. |
+| P-05 | El usuario elige tres meses consecutivos con desplazamiento horizontal y festivos destacados. | Cada día sigue siendo editable de manera independiente. Mostrar las dos celebraciones coincidentes. |
+| D-18 · P-02 | En `scb_demo` el usuario autoriza consultar y crear a todo Staff activo. Solo creador, responsables e integrantes del equipo pueden editar y dar de baja. | Las comprobaciones se hacen sobre las relaciones guardadas en la API. Se añade la migración 005 con el creador opcional para registros históricos. No se atribuyen los ejemplos a un usuario real. |
+| P-02 · Filtros | El filtro por persona incluye al creador, los responsables y el equipo. Para fechas el usuario elige primer inicio o último fin de hitos y, sin fechas, el día de creación. | Una coincidencia de persona y una de fecha bastan. El intervalo incluye ambos extremos. Los filtros se pueden borrar y no otorgan permisos. |
+
 ## Preguntas abiertas
 
 | ID | Pregunta | Documento afectado |
 | --- | --- | --- |
 | P-01 | ¿Basta una web adaptable? ¿Qué IR e instrumentos de GAPSI aplican? | [Alcance](requirements.md) |
-| P-02 | Acceso resuelto en D-14. ¿Qué contenido definitivo tendrá Inicio? ¿Qué relaciones permitirán consultar, editar y dar de baja cada servicio? | [Funcional](functional-spec.md) |
-| P-03 | ¿Cambian las secciones según el tipo de servicio? ¿Los enlaces deben ser de Drive? | [Funcional](functional-spec.md) |
-| P-05 | ¿Qué rango mostrará el calendario y cómo se indicarán los días festivos? | [Reglas](business-rules.md) |
+| P-02 | ¿Qué relaciones permitirán consultar, editar y dar de baja cada servicio en la base institucional `scb`? | [Funcional](functional-spec.md) |
 | P-08 | El usuario autorizó dos personas de Staff para la demostración, desarrollador y revisor. ¿Qué otros datos reales de Staff, partners y perfiles se autorizará cargar? | [Modelo](data-model.md) |
 | P-09 | Diferida por D-06. ¿Quién es el colaborador destinatario? ¿Cómo se configurará y activará n8n? ¿Qué ocurre si falla el envío? | [Integraciones](integrations.md) |
 

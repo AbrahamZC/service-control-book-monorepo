@@ -33,7 +33,7 @@ test('CA-24 · un fallo en la segunda migración revierte todo y permite reinten
   const versions = await db.query('select version from scb.schema_migrations order by version')
   assert.deepEqual(versions.rows.map(row => row.version), [
     'migrations/001_identity_and_catalogs.sql', 'migrations/002_services.sql',
-    'migrations/003_access.sql', 'seeds/catalogs.sql',
+    'migrations/003_access.sql', 'migrations/005_service_creator.sql', 'seeds/catalogs.sql',
   ])
   await assert.rejects(db.exec(demo), /demostración deshabilitada/)
   await db.exec('rollback')
