@@ -1,13 +1,13 @@
 # Tareas del SCB
 
-**Etapa activa · [3. Base de datos](tasks/03-database.md).** DB-01 a DB-04 y las pruebas locales de DB-05 están completas. La instalación y la verificación en Supabase institucional quedan pendientes por [D-12](decisions.md). El [plan](implementation-plan.md) fija las entregas y sus criterios. Los cambios de estado se registran aquí y en las fichas.
+**Etapa activa · [3. Base de datos](tasks/03-database.md).** DB-01 a DB-04 y las pruebas locales de DB-05 están completas. DB-06 incorpora Prisma para aplicar migraciones y cargar datos en `scb_demo`. La instalación y la verificación en Supabase institucional quedan pendientes por [D-12](decisions.md). El [plan](implementation-plan.md) fija las entregas y sus criterios. Los cambios de estado se registran aquí y en las fichas.
 
 | Etapa | Estado | Requisitos | Decisiones relacionadas |
 | --- | --- | --- | --- |
 | 0. Preparación e infraestructura | Completada | SCB-06 | D-01 a D-08 |
 | [1. Sistema de diseño](tasks/01-design-system.md) | Completada | SCB-01 a SCB-04, SCB-06 | D-02, D-09 |
 | [2. Layout y navegación](tasks/02-layout-navigation.md) | Completada | SCB-01, SCB-02 y SCB-06 | D-10, P-01, P-02 |
-| [3. Base de datos](tasks/03-database.md) | Verificada localmente · DB-05 pendiente | SCB-01, SCB-03 y SCB-04 | D-11, D-12, P-02 a P-08 |
+| [3. Base de datos](tasks/03-database.md) | Verificada localmente · DB-05 pendiente | SCB-01, SCB-03 y SCB-04 | D-11 a D-13, P-02 a P-08 |
 | [4. Autenticación](tasks/04-authentication.md) | Pendiente | SCB-01 y SCB-02 | P-02 |
 | [5. Interfaces](tasks/05-interfaces.md) | Pendiente | SCB-02 a SCB-04 | P-01 a P-07 |
 | [6. Backend y CRUD](tasks/06-backend-crud.md) | Pendiente | SCB-01, SCB-03 y SCB-04 | P-03 a P-08 |

@@ -37,9 +37,17 @@ La configuración local de MCP es opcional y está excluida de Git. No usar el c
 
 ### Base de datos de la etapa 3
 
-Las [pruebas y muestras](tasks/03-database.md) usan PGlite. La prueba crea una base en memoria y la demostración utiliza un directorio local excluido de Git. Ninguna de las dos usa una conexión remota.
+Las [pruebas locales](tasks/03-database.md) usan PGlite. La carga remota se inicia únicamente al ejecutar los [comandos de Prisma](../README.md) para el proyecto SCB (`ejpbgsxeyaffcdijrtkz`). La conexión privada `SCB_MIGRATION_URL` debe ser una URI directa o de Session pooler con puerto 5432, base `postgres`, contraseña codificada y sin parámetros. Los comandos fijan el esquema y requieren TLS. El archivo local de variables se carga desde `apps/api/.env`. El servidor sigue utilizando `DATABASE_URL`. No guardar la cuenta de migración en Vercel ni añadirla al arranque de Render.
 
-La instalación institucional queda pendiente por [D-12](decisions.md). Cuando se retome DB-05, el destino es SCB (`ejpbgsxeyaffcdijrtkz`). Se usará una cuenta de migración con permiso para crear el esquema y el grupo sin login `scb_api`. La ejecución explícita desde la API requiere `SCB_MIGRATION_URL` en el entorno privado del proceso y TLS verificado. La URL de ejecución de Render (`DATABASE_URL`) queda separada. También se podrá revisar el SQL generado para el editor del proyecto.
+- **Pruebas remotas.** `npm run db:up` migra y carga `scb_demo`. La carga usa Prisma Client en una transacción. Si falla, revisar el mensaje y `npm run db:status`. Las migraciones aplicadas se conservan. La carga es repetible. Si Prisma detecta un esquema ocupado sin historial (P3005), revisar su origen antes de establecer una línea base. Evitar cualquier limpieza automática.
+- **Esquema institucional.** La ejecución queda pendiente por [D-12](decisions.md). Cuando se autorice, `npm run db:migrate -- --scb` aplicará solamente la estructura, los permisos y los catálogos en `scb`. La cuenta necesita permisos para crear el esquema y el rol sin login `scb_api`. Verificar con `npm run db:status -- --scb`. Ni `db:seed` ni `db:up` aceptan esa opción.
+- **Cambios posteriores.** Crear una nueva carpeta versionada con su `migration.sql` en [migraciones](../apps/api/db/migrations/) y actualizar el [modelo](../apps/api/prisma/schema.prisma). Revisar las restricciones SQL y ejecutar las pruebas. Prisma Migrate aplica los archivos pendientes. Editar el modelo por sí solo no modifica la base. No reescribir migraciones ya aplicadas.
+
+### Error P1011 en Windows
+
+Si Windows indica que la raíz de la cadena de certificados no es de confianza, descargar la CA del proyecto desde **Database Settings → SSL Configuration** en Supabase. Guardarla en `apps/api/.local/certs/` y configurar `NODE_EXTRA_CA_CERTS` en `apps/api/.env` con la ruta absoluta del certificado entre comillas. Usar barras `/` en la ruta de Windows. No añadir parámetros a `SCB_MIGRATION_URL`.
+
+Al ejecutar de nuevo el comando, el lanzador pasa esa ruta a Prisma Migrate mediante `sslcert` y a los procesos Node mediante `NODE_EXTRA_CA_CERTS`. Mantener la verificación TLS activa. Probar con `npm run db:status` desde `apps/api`. Si aparecen migraciones pendientes, `npm run db:up` las aplica y carga las muestras en `scb_demo`.
 
 Antes de habilitar las operaciones de negocio, comprobar la versión aplicada, los permisos y las 55 opciones de catálogo. Mantener `scb` fuera de los esquemas expuestos por la Data API y vincular una cuenta de ejecución de privilegios mínimos a `scb_api`. La comprobación de salud solo ejecuta `SELECT 1`.
 

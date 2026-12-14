@@ -41,12 +41,13 @@ Rutas relativas a `apps/api/`.
 | `src/modules/lookups/` | Consultas de datos de apoyo para el formulario |
 | `src/db/` | Conexión y utilidades comunes de PostgreSQL en ejecución |
 | `src/integrations/` | Comunicación con proveedores externos, por ejemplo el aviso de alta a n8n |
-| `db/migrations/` | Cambios versionados de esquema |
-| `db/seeds/` | Datos iniciales y datos de demostración identificados como tales |
+| `prisma/` | Modelo de Prisma y carga transaccional de demostración |
+| `db/migrations/` | Migraciones SQL versionadas de Prisma Migrate con restricciones, permisos y catálogos |
+| `db/seeds/` | Datos ficticios compartidos entre el ensayo local y el esquema de prueba |
 
 El código se agrupa por funcionalidad. Cada módulo mantiene cerca sus rutas, reglas y consultas. Se separan en archivos cuando la complejidad lo justifique. Las pruebas se ubicarán junto al comportamiento que verifican.
 
-La etapa 3 utiliza SQL nativo de PostgreSQL en el esquema `scb`. El servidor trabaja con nombres calificados y mantiene las credenciales fuera del cliente. Las migraciones se ejecutan de forma explícita y transaccional, independientemente del arranque de Render. Las pruebas de la API usan PostgreSQL en memoria mediante PGlite, como dependencia de desarrollo. Véanse el [modelo](data-model.md) y la [ficha de pruebas](tasks/03-database.md).
+La etapa 3 incorpora Prisma Client con el adaptador `@prisma/adapter-pg`. El esquema operativo es `scb` y el ensayo remoto usa `scb_demo`. Los controles de integridad, los índices funcionales, las columnas generadas y las políticas se definen en SQL dentro de las migraciones. Las migraciones se ejecutan de forma explícita y transaccional, independientemente del arranque de Render. Las pruebas de la API usan PostgreSQL en memoria mediante PGlite, como dependencia de desarrollo. Véanse el [modelo](data-model.md) y la [ficha de pruebas](tasks/03-database.md).
 
 ## Recorrido de un alta
 
@@ -57,6 +58,6 @@ La etapa 3 utiliza SQL nativo de PostgreSQL en el esquema `scb`. El servidor tra
 
 ## Límites de esta etapa
 
-La web se compila con Vite y TypeScript. La API de salud usa HTTP de Node.js y el cliente `postgres`. La etapa 1 usa Lucide para los iconos y [Playwright](../apps/web/tests/) para verificar la interacción del catálogo y la portada.
+La web se compila con Vite y TypeScript. La API de salud usa HTTP de Node.js y Prisma Client. La etapa 1 usa Lucide para los iconos y [Playwright](../apps/web/tests/) para verificar la interacción del catálogo y la portada.
 
 En la etapa 2, React Router separa la zona pública de la estructura de aplicación en [app](../apps/web/src/app/). Las rutas de Servicios comparten la barra lateral. La autenticación y la protección de los datos se incorporan en la etapa 4. Las herramientas adicionales se evaluarán en la etapa correspondiente. Consultar [integraciones](integrations.md) para el despliegue.

@@ -11,6 +11,8 @@ coverage/
 /.codex/
 /.local/mcp/
 /apps/api/.local/scb-demo/
+/apps/api/.local/certs/
+/apps/api/src/generated/prisma/
 .env
 .env.*
 !.env.example

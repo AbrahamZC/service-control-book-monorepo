@@ -1,0 +1,199 @@
+generator client {
+  provider            = "prisma-client"
+  output              = "../src/generated/prisma"
+  moduleFormat        = "esm"
+  importFileExtension = "js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// El esquema se selecciona en la conexión. Los CHECK, las columnas generadas,
+// los índices funcionales y RLS se mantienen en las migraciones SQL.
+model Catalog {
+  id           String               @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  kind         String
+  code         String
+  label        String
+  position     Int                  @db.SmallInt
+  employees    Staff[]
+  services     Service[]
+  participants ServiceParticipant[]
+  occupations  Occupation[]
+  entries      ServiceLog[]
+
+  @@unique([kind, code])
+  @@unique([kind, position])
+  @@map("catalogs")
+}
+
+model Partner {
+  id      String  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name    String  @unique
+  contact String?
+  staff   Staff[]
+
+  @@map("partners")
+}
+
+model Profile {
+  code          String           @id
+  name          String
+  hourlyRateMxn Decimal          @map("hourly_rate_mxn") @db.Decimal(15, 2)
+  assignments   TeamAssignment[]
+
+  @@map("profiles")
+}
+
+model Staff {
+  id             String               @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  firstNames     String               @map("first_names")
+  lastNames      String               @map("last_names")
+  partnerId      String?              @map("partner_id") @db.Uuid
+  employeeKind   String?              @default(dbgenerated()) @map("employee_kind")
+  employeeType   String?              @map("employee_type")
+  gender         String?
+  email          String?
+  phone          String?
+  birthDate      DateTime?            @map("birth_date") @db.Date
+  active         Boolean              @default(true)
+  partner        Partner?             @relation(fields: [partnerId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  employee       Catalog?             @relation(fields: [employeeKind, employeeType], references: [kind, code], onDelete: NoAction, onUpdate: NoAction)
+  user           User?
+  participations ServiceParticipant[]
+  assignments    TeamAssignment[]
+
+  @@index([partnerId], map: "staff_partner_idx")
+  @@index([employeeType], map: "staff_employee_type_idx")
+  @@map("staff")
+}
+
+model Holiday {
+  id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  holidayDate DateTime @map("holiday_date") @db.Date
+  description String
+
+  @@unique([holidayDate, description])
+  @@map("holidays")
+}
+
+model User {
+  id        String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  staffId   String    @unique @map("staff_id") @db.Uuid
+  googleSub String    @unique @map("google_sub")
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  staff     Staff     @relation(fields: [staffId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  sessions  Session[]
+
+  @@map("users")
+}
+
+model Session {
+  tokenHash Bytes     @id @map("token_hash")
+  userId    String    @map("user_id") @db.Uuid
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  expiresAt DateTime  @map("expires_at") @db.Timestamptz(6)
+  revokedAt DateTime? @map("revoked_at") @db.Timestamptz(6)
+  user      User      @relation(fields: [userId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([userId], map: "sessions_user_idx")
+  @@index([expiresAt], map: "sessions_expiry_idx")
+  @@map("sessions")
+}
+
+model Service {
+  id           String               @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name         String
+  serviceKind  String?              @default(dbgenerated()) @map("service_kind")
+  serviceType  String               @map("service_type")
+  annex        String?              @db.VarChar(100)
+  businessId   String?              @unique @map("business_id") @db.VarChar(100)
+  folderUrl    String?              @map("folder_url") @db.VarChar(200)
+  statusUrl    String?              @map("status_url") @db.VarChar(100)
+  budgetMxn    Decimal?             @map("budget_mxn") @db.Decimal(15, 2)
+  plannedHours Int?                 @map("planned_hours") @db.SmallInt
+  createdAt    DateTime             @default(now()) @map("created_at") @db.Timestamptz(6)
+  deletedAt    DateTime?            @map("deleted_at") @db.Timestamptz(6)
+  type         Catalog?             @relation(fields: [serviceKind, serviceType], references: [kind, code], onDelete: NoAction, onUpdate: NoAction)
+  participants ServiceParticipant[]
+  milestones   ServiceMilestone[]
+  assignments  TeamAssignment[]
+  entries      ServiceLog[]
+
+  @@index([serviceType], map: "services_type_idx")
+  @@map("services")
+}
+
+model ServiceParticipant {
+  serviceId  String   @map("service_id") @db.Uuid
+  staffId    String   @map("staff_id") @db.Uuid
+  roleKind   String?  @default(dbgenerated()) @map("role_kind")
+  roleCode   String   @map("role_code")
+  assignedOn DateTime @map("assigned_on") @db.Date
+  service    Service  @relation(fields: [serviceId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  staff      Staff    @relation(fields: [staffId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  role       Catalog? @relation(fields: [roleKind, roleCode], references: [kind, code], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([serviceId, staffId, roleCode])
+  @@index([staffId], map: "participants_staff_idx")
+  @@index([roleCode], map: "participants_role_idx")
+  @@map("service_participants")
+}
+
+model ServiceMilestone {
+  serviceId String    @map("service_id") @db.Uuid
+  milestone String
+  startsOn  DateTime? @map("starts_on") @db.Date
+  endsOn    DateTime? @map("ends_on") @db.Date
+  service   Service   @relation(fields: [serviceId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([serviceId, milestone])
+  @@map("service_milestones")
+}
+
+model TeamAssignment {
+  id            String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  serviceId     String       @map("service_id") @db.Uuid
+  staffId       String       @map("staff_id") @db.Uuid
+  profileCode   String       @map("profile_code")
+  hourlyRateMxn Decimal      @map("hourly_rate_mxn") @db.Decimal(15, 2)
+  service       Service      @relation(fields: [serviceId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  staff         Staff        @relation(fields: [staffId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  profile       Profile      @relation(fields: [profileCode], references: [code], onDelete: NoAction, onUpdate: NoAction)
+  occupations   Occupation[]
+
+  @@unique([serviceId, staffId, profileCode])
+  @@index([staffId], map: "assignments_staff_idx")
+  @@index([profileCode], map: "assignments_profile_idx")
+  @@map("team_assignments")
+}
+
+model Occupation {
+  assignmentId   String         @map("assignment_id") @db.Uuid
+  workDate       DateTime       @map("work_date") @db.Date
+  mode           String
+  occupationKind String?        @default(dbgenerated()) @map("occupation_kind")
+  code           String
+  assignment     TeamAssignment @relation(fields: [assignmentId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  value          Catalog?       @relation(fields: [occupationKind, code], references: [kind, code], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([assignmentId, workDate, mode])
+  @@index([code], map: "occupations_code_idx")
+  @@map("occupations")
+}
+
+model ServiceLog {
+  serviceId    String    @map("service_id") @db.Uuid
+  eventKind    String?   @default(dbgenerated()) @map("event_kind")
+  eventCode    String    @map("event_code")
+  occurredOn   DateTime? @map("occurred_on") @db.Date
+  evidenceUrl1 String?   @map("evidence_url_1")
+  evidenceUrl2 String?   @map("evidence_url_2")
+  service      Service   @relation(fields: [serviceId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  event        Catalog?  @relation(fields: [eventKind, eventCode], references: [kind, code], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([serviceId, eventCode])
+  @@index([eventCode], map: "service_log_event_idx")
+  @@map("service_log")
+}

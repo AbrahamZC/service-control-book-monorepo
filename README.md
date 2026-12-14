@@ -16,19 +16,32 @@ Para ejecutar las pruebas de [navegación](apps/web/tests/navigation.spec.ts) y 
 
 En Vercel seleccionar Vite y la raíz del repositorio (`./`). El archivo [vercel.json](vercel.json) configura la instalación, la compilación y la salida en `apps/web/dist`.
 
-## API y base de datos local
+## Prisma y Supabase
 
-Desde [apps/api](apps/api/) con Node.js 22, instalar con `npm ci --include=dev`. Las pruebas y la demostración local usan PostgreSQL con PGlite. Funcionan sin credenciales de Supabase.
+Desde [apps/api](apps/api/) con Node.js 22.12 o posterior de la rama 22, instalar con `npm ci --include=dev` al clonar. Para una prueba con datos persistentes en el proyecto SCB, usar el esquema privado `scb_demo`.
 
-| Comando | Resultado |
+1. En [Supabase SCB](https://supabase.com/dashboard/project/ejpbgsxeyaffcdijrtkz), abrir **Connect → Session pooler** y copiar la URI de PostgreSQL con puerto 5432.
+2. En `apps/api/.env`, usar la plantilla [.env.example](apps/api/.env.example) si hace falta. Completar `SCB_MIGRATION_URL` con la URI sin parámetros y la contraseña codificada una sola vez. Un arroba de la contraseña se escribe `%40`. Si la conexión requiere la CA de Supabase, indicar la ruta absoluta del certificado en `NODE_EXTRA_CA_CERTS`. Conservar las credenciales fuera de Git y de la web.
+3. Ejecutar `npm run db:up`. Genera Prisma Client, aplica las migraciones pendientes con `prisma migrate deploy` y ejecuta `prisma db seed` si la migración terminó correctamente. Se puede repetir. Las filas de ejemplo se insertan cuando faltan y se conservan los valores ya editados que coincidan con sus claves.
+4. En **SQL Editor**, ejecutar `select business_id, name from scb_demo.services order by business_id`. En la primera carga se esperan diez servicios, de SCBDEMO01 a SCBDEMO10.
+
+Desde la raíz del monorepo se puede ejecutar directamente `npm --prefix apps/api run db:up`. Si ya existe una demostración creada con SQL manual, revisar el historial antes de intentar adoptarla con Prisma. Consultar [integraciones](specs/integrations.md).
+
+| Comando desde apps/api | Destino y resultado |
 | --- | --- |
-| `npm test` | Compila TypeScript y ejecuta las pruebas de salud y de base de datos. |
-| `npm run db:test` | Prueba las migraciones, los permisos y los datos en memoria. |
-| `npm run db:demo` | Crea o abre una base local excluida de Git, carga diez servicios ficticios y muestra el resumen. Se puede repetir. |
-| `npm run db:sql` | Genera `dist/scb-install.sql` con esquema, permisos y catálogos. Excluye las muestras. |
-| `npm run build` y `npm start` | Inicia la API de salud con la [configuración de servidor](specs/integrations.md). El arranque no migra la base. |
+| `npm run db:migrate` | Supabase, esquema `scb_demo`. Aplica las migraciones y los 55 valores del catálogo. |
+| `npm run db:seed` | Supabase, esquema `scb_demo`. Carga y comprueba las muestras después de migrar. |
+| `npm run db:status` | Supabase. Compara el historial de `scb_demo` con las migraciones del repositorio. |
+| `npm run db:studio` | Abre Prisma Studio con la cuenta de migración. Seleccionar `scb_demo` antes de editar. |
+| `npm run db:validate` y `npm run db:generate` | Validan el modelo y generan Prisma Client sin credenciales. |
+| `npm test` o `npm run db:test` | Ejecutan la suite de la API o solo las pruebas de base de datos. Usan PostgreSQL en memoria. |
+| `npm run db:demo` | Crea o abre el ensayo local persistente con PGlite y carga diez servicios. |
+| `npm run db:studio -- --local` | Abre el servidor local de Studio para PGlite. Seguir la URL de la terminal y detener con Ctrl+C antes de volver a abrir la base. |
+| `npm run db:reset -- --confirm-local` | Elimina y reconstruye exclusivamente la demostración local de PGlite. Se pierden sus cambios. |
+| `npm run db:sql` | Exporta SQL para revisar el ensayo local. El historial de Supabase se mantiene con Prisma Migrate. |
+| `npm run build` y `npm start` | Compilan e inician la API de salud. El arranque no aplica migraciones. |
 
-La [ficha de la etapa 3](specs/tasks/03-database.md) distingue la verificación local de la instalación institucional pendiente. El acceso y el CRUD se integrarán en sus etapas.
+La [etapa 3](specs/tasks/03-database.md) mantiene pendiente la instalación institucional en `scb`. Los datos de prueba no se muestran todavía en la web.
 
 ## Mapa del monorepo
 

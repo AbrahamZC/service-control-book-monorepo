@@ -1,6 +1,7 @@
-import postgres from 'postgres'
+import { connectionOptions, createDatabase } from './client.js'
 
 const knownCodes = new Set([
+  'P1000', 'P1001', 'P1002', 'P1011', 'P2010', 'P2024',
   '28P01', '28000', 'XX000', '3D000', '53300', '57P03', '57014',
   'ENOTFOUND', 'EAI_AGAIN', 'ENETUNREACH', 'ECONNREFUSED', 'ECONNRESET',
   'ETIMEDOUT', 'CONNECT_TIMEOUT', 'ERR_INVALID_URL', 'CERT_HAS_EXPIRED',
@@ -9,7 +10,7 @@ const knownCodes = new Set([
 ])
 
 export function databaseProbe(url: string | undefined) {
-  let sql: ReturnType<typeof postgres> | undefined
+  let sql: ReturnType<typeof createDatabase> | undefined
   let pending: Promise<boolean> | undefined
 
   async function query() {
@@ -21,14 +22,8 @@ export function databaseProbe(url: string | undefined) {
       console.error('[health/db] INVALID_DATABASE_URL')
       return false
     }
-    sql ??= postgres(url, {
-      ssl: { rejectUnauthorized: true },
-      max: 1,
-      connect_timeout: 3,
-      idle_timeout: 20,
-      connection: { statement_timeout: 2500 },
-    })
-    const [row] = await sql`SELECT 1 AS ok`
+    sql ??= createDatabase({ ...connectionOptions(url), connectionTimeoutMillis: 3000, statement_timeout: 2500 }, process.env.SCB_SCHEMA)
+    const [row] = await sql.$queryRaw<{ ok: number }[]>`SELECT 1 AS ok`
     return row?.ok === 1
   }
 
@@ -43,6 +38,6 @@ export function databaseProbe(url: string | undefined) {
       }).finally(() => { pending = undefined })
       return pending
     },
-    async close() { await sql?.end({ timeout: 1 }) },
+    async close() { await sql?.$disconnect() },
   }
 }

@@ -3,23 +3,35 @@
   "private": true,
   "type": "module",
   "engines": {
-    "node": "22.x"
+    "node": ">=22.12.0 <23"
   },
   "scripts": {
-    "build": "tsc",
+    "build": "npm run db:generate && tsc",
     "start": "node dist/server.js",
-    "test": "npm run build && node --test test/health.test.js test/database.test.js",
-    "db:test": "npm run build && node --test test/database.test.js",
+    "test": "npm run build && node --test test/health.test.js test/database.test.js test/prisma.test.js",
+    "db:test": "npm run build && node --test test/database.test.js test/prisma.test.js",
     "db:demo": "npm run build && node db/demo.js",
-    "db:sql": "npm run build && node dist/db/install.js export",
-    "db:migrate": "npm run build && node dist/db/install.js apply"
+    "db:sql": "npm run build && node dist/db/install.js",
+    "db:up": "npm run build && node db/prisma.js up",
+    "db:generate": "prisma generate",
+    "db:validate": "prisma validate",
+    "db:migrate": "node db/prisma.js migrate",
+    "db:seed": "npm run build && node db/prisma.js seed",
+    "db:reset": "npm run build && node db/prisma.js reset",
+    "db:studio": "node db/prisma.js studio",
+    "db:status": "node db/prisma.js status"
   },
   "dependencies": {
-    "postgres": "3.4.7"
+    "@prisma/adapter-pg": "7.10.0",
+    "@prisma/client": "7.10.0",
+    "pg": "8.23.1"
   },
   "devDependencies": {
     "@electric-sql/pglite": "0.5.8",
+    "@electric-sql/pglite-socket": "0.2.11",
     "@types/node": "22.20.5",
+    "@types/pg": "8.23.1",
+    "prisma": "7.10.0",
     "typescript": "6.0.3"
   }
 }

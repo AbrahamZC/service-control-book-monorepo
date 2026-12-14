@@ -2,7 +2,8 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { after, afterEach, before, beforeEach, describe, test } from 'node:test'
 import { PGlite } from '@electric-sql/pglite'
-import { installationSQL, isScbTarget } from '../dist/db/installation.js'
+import { installationSQL } from '../dist/db/installation.js'
+import { isScbTarget } from '../db/target.js'
 
 const install = installationSQL()
 const demo = readFileSync(new URL('../db/seeds/demo.sql', import.meta.url), 'utf8')
@@ -22,7 +23,7 @@ test('el instalador solo admite el proyecto SCB por conexión directa o de sesi�
 test('CA-24 · un fallo en la segunda migración revierte todo y permite reintentar', async t => {
   const db = new PGlite()
   t.after(() => db.close())
-  const failure = install.replace('create table scb.services (', "raise exception 'fallo simulado'; $&")
+  const failure = install.replace('create table services (', "raise exception 'fallo simulado'; $&")
   await assert.rejects(db.exec(failure), /fallo simulado/)
   await db.exec('rollback')
   const result = await db.query("select to_regnamespace('scb') as schema")
@@ -56,7 +57,7 @@ describe('PostgreSQL de prueba del SCB', () => {
   before(async () => {
     await db.exec('create role anon; create role authenticated; create role service_role')
     await db.exec(install)
-    await db.exec("set scb.demo = 'local'")
+    await db.exec("set search_path = scb, pg_catalog, pg_temp; set scb.demo = 'local'")
     await db.exec(demo)
     await db.exec(install)
     await db.exec(demo)

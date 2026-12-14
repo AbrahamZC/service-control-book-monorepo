@@ -30,6 +30,8 @@ Los resultados de ejecución se registran en [tareas](tasks.md) y sus fichas. Un
 | CA-24 | SCB-03 y SCB-04 | Se instala en una base vacía, se repite la instalación y se interrumpe a mitad de una transacción de prueba. | La instalación es repetible, un fallo revierte la transacción y se puede reintentar. Solo el ensayo de demostración crea diez servicios con datos ficticios. |
 | CA-25 | SCB-03 y SCB-04 | Se guarda con nombre y tipo, se completa el equipo y se cambia la tarifa de un perfil. | Se admite el alta parcial, se rechaza un ID repetido y se conserva el ejemplo de 136 y 102 MXN de [RN-12](business-rules.md). |
 | CA-26 | SCB-01 y SCB-04 | Se comprueban las altas sin Staff y los catálogos. | Una identidad sin Staff falla. Hay 15 eventos con DEV antes de SOL, 29 valores de ocupación y dos festivos distintos del 04/07/2026 en las muestras. |
+| CA-27 | SCB-01, SCB-03 y SCB-04 | Se genera Prisma Client sin credenciales y se aplican dos veces las migraciones de Prisma en una base de ensayo vacía. Se carga la demostración dos veces y se consulta mediante el cliente generado. | La migración crea la estructura y 55 opciones. Tras la carga se mantienen 10 servicios, sus relaciones y el ejemplo RN-12. Las credenciales de la API por sí solas no habilitan migración, carga ni reinicio remotos. |
+| CA-28 | SCB-03, SCB-04 y SCB-06 | Se solicita un reinicio remoto o sin confirmación, se abre Studio y se ejecutan los ensayos de salud. | Los reinicios inseguros se rechazan antes de conectar. Studio solo se inicia a petición. La API conserva CA-11 y las claves quedan fuera de Git. |
 
 CA-08 y CA-09 quedan diferidos con SCB-05 según D-06. La edición en CA-05 se verifica por la persistencia de los cambios.
 
