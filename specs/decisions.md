@@ -45,6 +45,12 @@ Las decisiones siguientes guían el [plan estable](implementation-plan.md). Cons
 | D-18 · P-02 | En `scb_demo` el usuario autoriza consultar y crear a todo Staff activo. Solo creador, responsables e integrantes del equipo pueden editar y dar de baja. | Las comprobaciones se hacen sobre las relaciones guardadas en la API. Se añade la migración 005 con el creador opcional para registros históricos. No se atribuyen los ejemplos a un usuario real. |
 | P-02 · Filtros | El filtro por persona incluye al creador, los responsables y el equipo. Para fechas el usuario elige primer inicio o último fin de hitos y, sin fechas, el día de creación. | Una coincidencia de persona y una de fecha bastan. El intervalo incluye ambos extremos. Los filtros se pueden borrar y no otorgan permisos. |
 
+## Seguimiento de la entrega · 14/12/2026
+
+**D-19 · Actualización solicitada por el usuario.** El título de `cc43a27` menciona la etapa 5, aunque también se entregaron el backend de la 6 y la integración local de la 7. El plan agrupa la entrega por resultado y conserva los números de etapa para enlazar las pruebas existentes. INT-05 concentra la verificación publicada. QA-03 reutilizará esa evidencia y repetirá los recorridos afectados por correcciones. Se mantiene el alcance de D-17 y D-18.
+
+**D-20 · Refinamiento de Equipo.** A pedido del usuario, sustituir la ventana fija de P-05 por desplazamiento continuo con flechas mensuales y acceso a Hoy. Conservar los festivos, los importes y los filtros del listado. La captura sigue vigente hasta resolver P-10.
+
 ## Preguntas abiertas
 
 | ID | Pregunta | Documento afectado |
@@ -52,6 +58,7 @@ Las decisiones siguientes guían el [plan estable](implementation-plan.md). Cons
 | P-01 | ¿Basta una web adaptable? ¿Qué IR e instrumentos de GAPSI aplican? | [Alcance](requirements.md) |
 | P-02 | ¿Qué relaciones permitirán consultar, editar y dar de baja cada servicio en la base institucional `scb`? | [Funcional](functional-spec.md) |
 | P-08 | El usuario autorizó dos personas de Staff para la demostración, desarrollador y revisor. ¿Qué otros datos reales de Staff, partners y perfiles se autorizará cargar? | [Modelo](data-model.md) |
+| P-10 | ¿Horas y clasificación son excluyentes, pueden coexistir o se distribuyen entre varias categorías? Definir qué horas generan costo. | RN-06, RN-11 y RN-12 |
 | P-09 | Diferida por D-06. ¿Quién es el colaborador destinatario? ¿Cómo se configurará y activará n8n? ¿Qué ocurre si falla el envío? | [Integraciones](integrations.md) |
 
 Al resolver una pregunta, conservar su ID, registrar la respuesta y el motivo, y actualizar la especificación y los criterios afectados.

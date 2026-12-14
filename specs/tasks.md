@@ -1,6 +1,6 @@
 # Tareas del SCB
 
-**[Etapas 5 a 7](implementation-plan.md) · Implementadas y probadas localmente.** Quedan la migración 005 en `scb_demo` y la comprobación [INT-05](tasks/07-integration.md) en la aplicación publicada. El usuario confirmó la etapa 4. DB-05 sigue abierta por la instalación institucional en `scb`, aplazada según [D-12](decisions.md).
+**Etapas activas · [8. Refinamiento](tasks/08-testing.md) y  [7. Validación publicada](tasks/07-integration.md).** CRUD verificado en Vercel con una cuenta. Queda comprobar el cambio de permisos con una segunda cuenta y registrar las versiones publicadas en INT-05.
 
 | Etapa | Estado | Requisitos | Decisiones relacionadas |
 | --- | --- | --- | --- |
@@ -11,8 +11,8 @@
 | [4. Autenticación](tasks/04-authentication.md) | Completada y aceptada por el usuario | SCB-01 y SCB-02 | D-05, D-14, D-15 y P-02 |
 | [5. Interfaces](tasks/05-interfaces.md) | Completada localmente | SCB-02 a SCB-04 | D-16 a D-18, P-01 a P-07 |
 | [6. Backend y CRUD](tasks/06-backend-crud.md) | Completada localmente | SCB-01, SCB-03 y SCB-04 | D-17, D-18, P-02 a P-08 |
-| [7. Integración](tasks/07-integration.md) | Ensayo completo local · INT-05 pendiente | SCB-01 a SCB-04 | D-07, D-17, D-18 |
-| [8. Pruebas](tasks/08-testing.md) | Pendiente | SCB-01 a SCB-04, SCB-06 | P-01 |
+| [7. Integración](tasks/07-integration.md) | CRUD publicado verificado · INT-05 parcial | SCB-01 a SCB-04 | D-07, D-17, D-18 |
+| [8. Pruebas](tasks/08-testing.md) | Refinamiento en curso junto a INT-05 | SCB-01 a SCB-04, SCB-06 | P-01 |
 | [9. n8n](tasks/09-n8n.md) | Diferida | SCB-05 | D-06, P-09 |
 
 ## Evidencias de la etapa 0

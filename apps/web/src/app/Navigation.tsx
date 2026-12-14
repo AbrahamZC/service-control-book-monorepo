@@ -50,10 +50,10 @@ export function Navigation({ compact, onExpand, onNavigate }: NavigationProps) {
       >
         <Settings aria-hidden className="size-icon shrink-0" />
         <span className={compact ? 'sr-only' : ''}>Administración</span>
-        {!compact && <ChevronDown aria-hidden className={`ml-auto size-icon-sm ${expanded ? 'rotate-180' : ''}`} />}
+        {!compact && <ChevronDown aria-hidden className={`ml-auto size-icon-sm motion-safe:transition-transform ${expanded ? 'rotate-180' : ''}`} />}
       </button>
       {expanded && (
-        <div className="ml-6">
+        <div className="scb-enter ml-6">
           {item('Gestión de Catálogos', BookOpen)}
           {item('Gestión de Días festivos', CalendarDays)}
         </div>

@@ -7,10 +7,10 @@ import {
   type Option,
 } from '../../design-system/components'
 import { message, request, ServiceError, useQuery } from './api'
-import { money, optionLabel, type Lookups, type ServiceList, type Summary } from './model'
+import { money, optionLabel, todayInMexico, type Lookups, type ServiceList, type Summary } from './model'
 
 function offsetMonth(amount: number) {
-  const now = new Intl.DateTimeFormat('sv-SE', { timeZone: 'America/Mexico_City' }).format(new Date())
+  const now = todayInMexico()
   const [year, month, day] = now.split('-').map(Number)
   const last = new Date(Date.UTC(year, month + amount, 0))
   last.setUTCDate(Math.min(day, last.getUTCDate()))

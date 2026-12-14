@@ -21,7 +21,7 @@
 | RN-13 | El acceso requiere una cuenta verificada de Google Workspace de `grupoasesores.com.mx` y un registro activo previo de Staff con ese correo. La API vincula una única identidad estable de Google por persona. No se requiere tener servicios ni se crean colaboradores al ingresar ([D-05 y D-14](decisions.md)). |
 | RN-14 | La sesión dura siete días desde el ingreso. Consultarla no extiende el plazo. Se exige sesión vigente, sin revocación y con Staff activo en cada petición privada. Salir revoca la sesión actual de SCB. |
 | RN-15 | Las cuatro pestañas son comunes a todos los tipos. Los enlaces de carpeta, estatus y evidencias son opcionales y deben usar HTTPS con un host válido. No se restringe el sitio a Drive. |
-| RN-16 | Mostrar tres meses consecutivos y destacar todos los festivos de cada fecha, sin generar ocupaciones. Los totales corresponden al servicio completo. |
+| RN-16 | Navegar de mes en mes o por desplazamiento continuo y destacar todos los festivos de cada fecha, sin generar ocupaciones. Los totales corresponden al servicio completo. |
 | RN-17 | En `scb_demo`, Staff activo con sesión puede consultar y crear. Solo el creador, los responsables o el equipo actuales pueden editar o dar de baja. El creador se obtiene de la sesión y no cambia al editar. Los filtros de pantalla no conceden privilegios. |
 | RN-18 | Personas coincide con cualquiera de las seleccionadas como creador, responsable o integrante. El intervalo inclusivo debe contener el primer inicio o el último fin de los hitos. Si faltan ambos, usar el día de creación. Ambos filtros se aplican juntos y se pueden quitar. |
 

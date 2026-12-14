@@ -33,6 +33,7 @@ function Modal({ open, title, children, onClose, footer, side }: ModalProps & { 
   return (
     <dialog
       ref={ref}
+      data-panel={side ?? 'center'}
       aria-labelledby={titleId}
       onCancel={event => { event.preventDefault(); onClose() }}
       onClick={event => {

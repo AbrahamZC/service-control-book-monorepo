@@ -28,6 +28,19 @@ test.beforeEach(async ({ page }) => {
   })
 })
 
+async function checkToday(page: Page) {
+  await button(page, 'Hoy').click()
+  const day = page.locator('th[aria-current="date"]')
+  await expect(day).toBeFocused()
+  await expect.poll(() => day.evaluate(el => {
+    const box = el.closest<HTMLElement>('[role="region"]')!
+    const left = box.querySelector('th')!.getBoundingClientRect().right
+    const right = box.getBoundingClientRect().left + box.clientLeft + box.clientWidth
+    const rect = el.getBoundingClientRect()
+    return Math.abs((rect.left + rect.right - left - right) / 2)
+  })).toBeLessThan(1)
+}
+
 const tab = (page: Page, name: string) => page.getByRole('tab', { name }).click()
 const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true })
 const fits = async (page: Page) => expect(await page.evaluate(() =>
@@ -60,12 +73,13 @@ test('CA-33, CA-38 y CA-39 · filtros, paginación y consulta sin permisos de ed
   await expect(page.getByRole('region', { name: 'Calendario de ocupación' })).toBeVisible()
   await expect(page.getByRole('tabpanel').locator('input')).toHaveCount(0)
   await page.screenshot({ path: info.outputPath('consulta-equipo.png'), fullPage: true })
+  await checkToday(page)
   const direct = new URL(page.url())
   await page.goto(direct.pathname + '/edit')
   await expect(page.getByText('Solo tienes acceso de consulta a este servicio.')).toBeVisible()
 })
 
-test('CA-18 y CA-34 a CA-37 · alta, cuatro pestañas, recarga, edición y baja con la API', async ({ page }, info) => {
+test('CA-18, CA-34 a CA-37 y CA-41 · alta, cuatro pestañas, recarga, edición y baja con la API', async ({ page }, info) => {
   test.setTimeout(60000)
   await page.goto('/services/new')
   await button(page, 'Crear servicio').click()
@@ -111,6 +125,16 @@ test('CA-18 y CA-34 a CA-37 · alta, cuatro pestañas, recarga, edición y baja 
   await page.screenshot({ path: info.outputPath('equipo.png'), fullPage: true })
   await page.setViewportSize({ width: 360, height: 800 })
   await fits(page)
+  const period = page.locator('[role="tabpanel"] span[aria-live="polite"]')
+  await expect(period).toHaveText('Julio de 2026')
+  await button(page, 'Mes siguiente').click()
+  await expect(period).toHaveText('Agosto de 2026')
+  await button(page, 'Mes anterior').click()
+  await expect(period).toHaveText('Julio de 2026')
+  await page.locator('[data-date="2026-08-01"]').evaluate(el => {
+    el.scrollIntoView({ inline: 'center', block: 'nearest' })
+  })
+  await expect(period).toHaveText('Julio de 2026 - Agosto de 2026')
   const end = page.getByLabel('Ana Ejemplo · DAN · Plan · 2026-09-30')
   await end.fill('25')
   await expect(end).toHaveAttribute('aria-invalid', 'true')
@@ -119,7 +143,11 @@ test('CA-18 y CA-34 a CA-37 · alta, cuatro pestañas, recarga, edición y baja 
   const action = await button(page, 'Crear servicio').boundingBox()
   expect(cell!.y + cell!.height).toBeLessThan(action!.y)
   await page.screenshot({ path: info.outputPath('equipo-movil.png') })
-  await button(page, 'Tres meses siguientes').click()
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await button(page, 'Mes siguiente').click()
+  await expect(period).toHaveText(/Octubre de 2026/)
+  await checkToday(page)
+  await expect(page.getByText('$136.00 MXN', { exact: true })).toBeVisible()
   await button(page, 'Crear servicio').click()
   await expect(end).toBeFocused()
   await end.press('Delete')

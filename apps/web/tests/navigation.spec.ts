@@ -109,7 +109,7 @@ test('CA-21 · panel móvil, foco, navegación y cambio de tamaño', async ({ pa
   await page.screenshot({ path: testInfo.outputPath('inicio-movil.png') })
   await menu.press('Enter')
   await expect(drawer).toBeVisible()
-  expect((await drawer.boundingBox())?.x).toBe(0)
+  await expect.poll(async () => (await drawer.boundingBox())?.x).toBe(0)
   await drawer.getByRole('button', { name: 'Administración' }).press('Space')
   await expect(drawer.getByRole('button', { name: 'Gestión de Días festivos' })).toBeDisabled()
   await page.screenshot({ path: testInfo.outputPath('menu-movil.png') })

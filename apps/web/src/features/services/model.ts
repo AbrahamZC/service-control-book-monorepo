@@ -72,12 +72,14 @@ export function costInCents(member: Assignment, mode: Mode) {
   return hours * Math.round(member.rate * 100)
 }
 
+const mexico = new Intl.DateTimeFormat('sv-SE', { timeZone: 'America/Mexico_City' })
+export const todayInMexico = () => mexico.format(new Date())
+
 export function monthOf(service: Service) {
   const firstDay = service.team.flatMap(({ days }) => [...Object.keys(days.Plan), ...Object.keys(days.Real)]).sort()[0]
   const start = firstDay || service.milestones.find(row => row.start)?.start
   if (start) return start.slice(0, 7)
-  const today = new Date()
-  return today.getFullYear() + '-' + String(today.getMonth() + 1).padStart(2, '0')
+  return todayInMexico().slice(0, 7)
 }
 
 export type Summary = Pick<Service, 'id' | 'name' | 'type' | 'businessId' | 'budget' | 'effort' | 'canManage'> & {

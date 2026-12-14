@@ -122,3 +122,7 @@ La tabla, las fechas, la moneda, los controles de selección, las alertas y los 
 - El listado pasa de tabla a filas apiladas en móvil. El selector de personas usa casillas dentro de un diálogo y permite dejar la selección vacía.
 - Las cuatro pestañas usan el azul de selección y dos filas en móvil. Admiten flechas, Inicio y Fin. El guardado lleva al primer campo inválido de cualquier pestaña.
 - La matriz tiene desplazamiento propio, columna de modalidad fija, días festivos marcados con asterisco y descripción, y costos en MXN. El ancho mínimo de una celda es de 48 px.
+
+## Movimiento
+
+Animar el ancho del menú lateral y la entrada de paneles, submenús y diálogos. Respetar la preferencia de movimiento reducido también en el calendario.

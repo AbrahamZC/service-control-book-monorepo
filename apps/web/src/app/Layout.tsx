@@ -109,7 +109,7 @@ export function AppLayout({ userName }: { userName: string }) {
       </>} />
       <div className="flex">
         <aside id="sidebar" className={`sticky top-header hidden h-[calc(100dvh-var(--spacing-header))] shrink-0 overflow-y-auto
-          bg-surface py-5 shadow-panel lg:block ${compact ? 'w-16' : 'w-sidebar'}`}>
+          overflow-x-hidden bg-surface py-5 shadow-panel motion-safe:transition-[width] motion-safe:duration-200 lg:block ${compact ? 'w-16' : 'w-sidebar'}`}>
           <Navigation compact={compact} onExpand={() => setCompact(false)} />
         </aside>
         <main id="contenido" tabIndex={-1} className="mx-auto w-full min-w-0 max-w-[66rem] px-4 py-6 outline-none sm:p-8 lg:p-10">

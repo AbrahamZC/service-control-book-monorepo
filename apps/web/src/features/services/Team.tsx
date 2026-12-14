@@ -2,19 +2,14 @@ import { useMemo, useState, type KeyboardEvent } from 'react'
 import { ChevronLeft, ChevronRight, Plus, Trash2, Users } from 'lucide-react'
 import { Alert, Autocomplete, Button, Dialog, EmptyState, IconButton, Select } from '../../design-system/components'
 import { costInCents, modes, money, optionLabel, replaceAt, validOccupation, type Assignment, type Lookups, type Mode } from './model'
+import { useCalendar, shift } from './useCalendar'
 import type { SectionProps } from './validation'
 
 const monthFormat = new Intl.DateTimeFormat('es-MX', { month: 'long', year: 'numeric', timeZone: 'UTC' })
 const shortDate = new Intl.DateTimeFormat('es-MX', { day: 'numeric', month: 'short', timeZone: 'UTC' })
 
-function shift(month: string, amount: number) {
-  const date = new Date(month + '-01T00:00:00Z')
-  date.setUTCMonth(date.getUTCMonth() + amount)
-  return date.toISOString().slice(0, 7)
-}
-
 function calendar(month: string, holidays: Lookups['holidays']) {
-  return [0, 1, 2].map(offset => {
+  return [-2, -1, 0, 1, 2].map(offset => {
     const key = shift(month, offset)
     const first = new Date(key + '-01T00:00:00Z')
     const count = (Date.parse(shift(key, 1) + '-01') - first.getTime()) / 86400000
@@ -80,9 +75,8 @@ export function Team({ data, change, original, lookups, readOnly, month, onMonth
     change({ team: replaceAt(data.team, i, { days: { ...days, [mode]: cells } }) })
   }
 
-  function period(amount: number) {
-    onMonth(shift(month, amount))
-  }
+  const { viewport, visible, step, today, goToday } = useCalendar(month, onMonth, !!data.team.length)
+  const labels = months.filter(item => visible.includes(item.key)).map(item => item.label)
 
   return (
     <div className="grid min-w-0 grid-cols-1 gap-4">
@@ -96,10 +90,11 @@ export function Team({ data, change, original, lookups, readOnly, month, onMonth
         {!readOnly && <p className="text-sm">Asigna una persona y un perfil para registrar sus días.</p>}
       </EmptyState> : <>
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-1">
-            <IconButton label="Tres meses anteriores" onClick={() => period(-3)}><ChevronLeft /></IconButton>
-            <span aria-live="polite" className="text-center text-sm font-semibold">{months[0].label} – {months[2].label}</span>
-            <IconButton label="Tres meses siguientes" onClick={() => period(3)}><ChevronRight /></IconButton>
+          <div className="flex min-w-0 items-center gap-1">
+            <IconButton label="Mes anterior" onClick={() => step(-1)}><ChevronLeft /></IconButton>
+            <span aria-live="polite" className="text-center text-sm font-semibold">{labels.join(' - ')}</span>
+            <IconButton label="Mes siguiente" onClick={() => step(1)}><ChevronRight /></IconButton>
+            <Button compact variant="secondary" onClick={goToday}>Hoy</Button>
           </div>
           <div className="flex flex-wrap gap-4 text-sm tabular-nums">
             {modes.map(mode => <div key={mode}>Total {mode} <strong className="text-primary">{money(total(mode))} MXN</strong></div>)}
@@ -111,10 +106,10 @@ export function Team({ data, change, original, lookups, readOnly, month, onMonth
           <datalist id="occupations">{lookups.occupations.map(item =>
             <option key={item.value} value={item.value}>{item.label}</option>)}</datalist>
         </div>}
-        {days.filter(day => day.holiday).map(day => <p key={day.date} className="text-xs text-warning">
+        {days.filter(day => day.holiday && visible.includes(day.date.slice(0, 7))).map(day => <p key={day.date} className="text-xs text-warning">
           <strong>Festivo · {shortDate.format(new Date(day.date))}</strong> · {day.holiday}
         </p>)}
-        <div key={month} role="region" aria-label="Calendario de ocupación" tabIndex={0}
+        <div ref={viewport} role="region" aria-label="Calendario de ocupación" tabIndex={0}
           className="isolate max-h-[65dvh] overflow-auto rounded-control border border-divider [scroll-padding-left:9rem] [scroll-padding-top:5rem] sm:[scroll-padding-left:14rem]">
           <table className="w-max border-separate border-spacing-0 text-center text-xs tabular-nums">
             <caption className="sr-only">Ocupaciones diarias y costos en MXN para todo el servicio</caption>
@@ -122,12 +117,13 @@ export function Team({ data, change, original, lookups, readOnly, month, onMonth
               <tr>
                 <th rowSpan={2} className="sticky left-0 z-10 w-36 border-r border-b border-divider bg-canvas px-3 text-left sm:w-56">Integrante / perfil</th>
                 {months.map(item => <th className="h-9 border-r border-b border-divider bg-primary-soft px-2 text-left text-primary"
-                  key={item.key} scope="colgroup" colSpan={item.days.length}>
+                  key={item.key} data-month={item.key} scope="colgroup" colSpan={item.days.length}>
                   <span className="sticky left-38 sm:left-58">{item.label}</span>
                 </th>)}
               </tr>
-              <tr>{days.map(day => <th key={day.date} scope="col" title={day.holiday || day.date}
-                className={`h-11 border-r border-b border-divider ${day.holiday ? 'bg-warning-surface text-warning' : day.weekend ? 'bg-nav-active' : 'bg-canvas'}`}>
+              <tr>{days.map(day => <th key={day.date} data-date={day.date} scope="col"
+                aria-current={day.date === today ? 'date' : undefined} tabIndex={day.date === today ? -1 : undefined} title={day.holiday || day.date}
+                className={`h-11 border-r border-b border-divider aria-current:inset-ring-2 aria-current:inset-ring-primary ${day.holiday ? 'bg-warning-surface text-warning' : day.weekend ? 'bg-nav-active' : 'bg-canvas'}`}>
                 <span className="block font-normal">{day.letter}</span>{day.number}{day.holiday && '*'}
               </th>)}</tr>
             </thead>
@@ -183,7 +179,7 @@ export function Team({ data, change, original, lookups, readOnly, month, onMonth
         </div>
         {data.team.some(item => modes.some(mode => Object.values(item.days[mode]).some(v => !validOccupation(v)))) &&
           <p id="occupation-error" role="alert" className="text-sm text-error-text">Usa de 1 a 24 horas o un código de ocupación válido.</p>}
-        <p className="text-xs text-muted">Desplaza el calendario para ver los tres meses. Los costos incluyen todas las fechas del servicio.</p>
+        <p className="text-xs text-muted">Los costos incluyen todas las fechas del servicio.</p>
       </>}
       <Dialog open={adding} title="Agregar integrante" onClose={() => setAdding(false)} footer={<>
         <Button variant="secondary" onClick={() => setAdding(false)}>Cancelar</Button>
