@@ -8,7 +8,13 @@ El [plan de implementación](specs/implementation-plan.md) define el orden de la
 
 Desde `apps/web`, con Node.js 22.18 o compatible, ejecutar `npm ci --include=dev` y `npm run dev`. Para comprobar la compilación de producción, ejecutar `npm run build` y después `npm run preview`.
 
-En Inicio se puede contraer el menú, desplegar Administración y navegar a Servicios. En móvil se abre el panel con el botón de la cabecera. Las [rutas de acceso y Servicios](specs/functional-spec.md) presentan la estructura provisional. Los datos y el acceso real se integrarán en las etapas correspondientes.
+Inicio y Servicios requieren una cuenta de Google Workspace de `grupoasesores.com.mx` registrada previamente en Staff activo. Se puede entrar sin tener servicios. En móvil se abre el menú con el botón de la cabecera. Las [rutas de Servicios](specs/functional-spec.md) siguen siendo provisionales.
+
+### Probar el acceso
+
+Para Vercel y Render usar la [configuración de Google](specs/integrations.md) y `SCB_SCHEMA=scb_demo` en la API de prueba. No se requieren nuevas migraciones para la etapa 4. Entrar en `/login` o abrir una ruta privada, comprobar el nombre en la cabecera, recargar y cerrar sesión.
+
+En local, añadir `GOOGLE_CLIENT_ID` al `.env` de `apps/api` junto a la conexión de ejecución. Para desarrollo, usar `CORS_ORIGIN=http://localhost:5173` en `apps/api/.env.local` y `VITE_API_URL=http://localhost:10000` en `apps/web/.env.local`. Desde la raíz, ejecutar `npm --prefix apps/api run dev` y `npm --prefix apps/web run dev` en dos terminales. Abrir [localhost](http://localhost:5173/login). La web usa el ID público informado por la API si se omite `VITE_GOOGLE_CLIENT_ID`.
 
 En desarrollo, abrir **Sistema de diseño** al final del menú o ir a `/dev/design-system`. El [catálogo](specs/design-system.md) funciona sin credenciales ni backend. El botón «Ir a Inicio» permite volver a la aplicación. Para comprobar la conexión, la web debe tener `VITE_API_URL` y la API debe admitir su origen. Consultar [integraciones](specs/integrations.md).
 
@@ -40,7 +46,7 @@ Desde la raíz del monorepo se puede ejecutar directamente `npm --prefix apps/ap
 | `npm run db:studio -- --local` | Abre el servidor local de Studio para PGlite. Seguir la URL de la terminal y detener con Ctrl+C antes de volver a abrir la base. |
 | `npm run db:reset -- --confirm-local` | Elimina y reconstruye exclusivamente la demostración local de PGlite. Se pierden sus cambios. |
 | `npm run db:sql` | Exporta SQL para revisar el ensayo local. El historial de Supabase se mantiene con Prisma Migrate. |
-| `npm run build` y `npm start` | Compilan e inician la API de salud. El arranque no aplica migraciones. |
+| `npm run build` y `npm start` | Compilan e inician la API de salud y autenticación con las variables del entorno. El arranque no aplica migraciones. |
 
 ### Staff de prueba
 

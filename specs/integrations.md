@@ -1,18 +1,18 @@
 # Integraciones y despliegue
 
-**Estado** — Portada, API y conexión a PostgreSQL comprobadas en la etapa 0. Autenticación corporativa pendiente. n8n diferido.
+**Estado** — Portada, API y conexión a PostgreSQL comprobadas en la etapa 0. Autenticación implementada con prueba corporativa publicada pendiente. n8n diferido.
 
 ## Integraciones durante el uso
 
 | Servicio | Uso | Pendiente |
 | --- | --- | --- |
-| Google Workspace · SCB-01 | La API comprobará la pertenencia a `grupoasesores.com.mx` y el vínculo con Staff activo ([D-05](decisions.md)). | Audiencia OAuth, sesión, autologin y experiencia cuando se requiere interacción |
+| Google Workspace · SCB-01 | La API comprueba la pertenencia a `grupoasesores.com.mx` y el vínculo con Staff activo ([D-14](decisions.md)). | Ingreso real, autologin cuando Google lo permita, recarga y cierre en Vercel |
 | Supabase · SCB-03 y SCB-04 | PostgreSQL gestionado. La API accede a la base de datos. | Instalación institucional y verificación de DB-05 aplazadas por D-12 |
 | n8n · SCB-05 | Enviar correo a Genaro y al colaborador tras una creación confirmada. | Destinatarios, contenido, activación del flujo, tratamiento de fallos y duplicados |
 
-## Acceso con Google · Propuesta para la etapa 4
+## Acceso con Google · Etapa 4
 
-Usar la [audiencia External](https://support.google.com/cloud/answer/15549945?hl=es) con inicio de sesión de Google. La API decidiría el acceso antes de crear una sesión de SCB.
+La opción elegida para la prueba es [Internal](https://support.google.com/cloud/answer/15549945?hl=es) en la organización de GAPSI. La API aplica las siguientes reglas de forma independiente de la audiencia configurada en Google.
 
 1. [Validar el token de identidad de Google](https://developers.google.com/identity/gsi/web/guides/verify-google-id-token) en la API, incluidas firma, audiencia, emisor y vigencia.
 2. Exigir correo verificado y el dominio exacto `grupoasesores.com.mx` tanto en el correo como en el campo firmado `hd`. Si falta `hd` o difiere, denegar el acceso.
@@ -20,7 +20,16 @@ Usar la [audiencia External](https://support.google.com/cloud/answer/15549945?hl
 
 Intentar el [inicio automático](https://developers.google.com/identity/gsi/web/guides/automatic-sign-in-sign-out) cuando Google lo permita y ofrecer el botón de acceso cuando requiera interacción. La prueba con una cuenta corporativa sigue pendiente.
 
-Para la prueba, crear un [cliente OAuth web](https://developers.google.com/identity/gsi/web/guides/get-google-api-clientid) en Google Auth Platform con audiencia External en Testing. Solicitar solo `openid`, `email` y `profile`. Registrar como orígenes JavaScript `http://localhost`, `http://localhost:5173` y `https://service-control-book-monorepo-izyx-ebon.vercel.app`. La propuesta usa una respuesta en JavaScript y deja vacías las URI de redirección. La web y la API usarán el mismo ID de cliente. El alta en Staff de DB-07 es independiente de esta configuración.
+Usar un [cliente OAuth web](https://developers.google.com/identity/gsi/web/guides/get-google-api-clientid) para identidad básica. Registrar como orígenes JavaScript `http://localhost`, `http://localhost:5173` y `https://service-control-book-monorepo-izyx-ebon.vercel.app`. La respuesta llega a JavaScript. No se usa un secreto de cliente ni se necesita una URI de redirección para este flujo.
+
+| Entorno | Configuración para probar con el Staff de DB-07 |
+| --- | --- |
+| Render | `GOOGLE_CLIENT_ID` del cliente web, `GOOGLE_ALLOWED_DOMAIN=grupoasesores.com.mx`, `SCB_SCHEMA=scb_demo` y `CORS_ORIGIN=https://service-control-book-monorepo-izyx-ebon.vercel.app`. Mantener `DATABASE_URL` y la CA de Supabase. |
+| Vercel | `VITE_API_URL=https://service-control-book-monorepo.onrender.com` para salud. Si se configuró `VITE_GOOGLE_CLIENT_ID` debe coincidir con el ID público de la API. |
+| API local | `npm run dev` en `apps/api` lee `.env` y aplica `.env.local` para sobrescribir el origen con `http://localhost:5173`. Usar `SCB_SCHEMA=scb_demo` y el mismo cliente web. |
+| Web local | `npm run dev` en `apps/web` con `VITE_API_URL=http://localhost:10000` en `.env.local`. Puede obtener el identificador público de la API. |
+
+La API crea una sesión de siete días y guarda la huella SHA-256 de un valor aleatorio de 32 bytes. La cookie se limita al host con HttpOnly y SameSite=Lax. En HTTPS también usa Secure y el prefijo `__Host-`. Todas las rutas privadas usan `/api` en el origen de la web. [Vercel](https://vercel.com/docs/rewrites) reenvía estas peticiones al destino de [vercel.json](../vercel.json) antes de resolver la SPA. Al cambiar de servicio en Render, actualizar también ese destino. En desarrollo Vite usa `VITE_API_URL` para el reenvío.
 
 ## n8n (diferido por D-06)
 
