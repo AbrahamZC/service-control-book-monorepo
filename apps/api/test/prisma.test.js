@@ -1,44 +1,10 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { migrationUrl, parseCommand } from '../db/target.js'
-import { Duplex } from 'node:stream'
-import { readFileSync, readdirSync } from 'node:fs'
+import { PgMemoryStream, install } from './pg-memory.js'
 import { PGlite } from '@electric-sql/pglite'
 import { createDatabase } from '../dist/db/client.js'
 import { seedDemo } from '../prisma/seed-demo.js'
-
-// PostgreSQL en memoria intercambia los mismos mensajes binarios de pg sin abrir sockets.
-class PgMemoryStream extends Duplex {
-  constructor(db) {
-    super()
-    this.db = db
-  }
-  setNoDelay() {}
-  setKeepAlive() {}
-  connect() { queueMicrotask(() => this.emit('connect')) }
-  ref() {}
-  unref() {}
-  _read() {}
-  _write(data, _, done) {
-    this.db.runExclusive(() => this.db.execProtocolRawStream(data, {
-      syncToFs: false,
-      onRawData: bytes => {
-        const reply = Buffer.from(bytes)
-        setImmediate(() => this.push(reply))
-      },
-    })).then(() => done(), done)
-  }
-  _final(done) { this.push(null); done() }
-}
-
-async function install(db) {
-  await db.exec('create schema scb_demo; set search_path = scb_demo;')
-  const directory = new URL('../db/migrations/', import.meta.url)
-  for (const name of readdirSync(directory, { withFileTypes: true }).filter(f => f.isDirectory()).map(f => f.name).sort()) {
-    await db.exec(readFileSync(new URL(name + '/migration.sql', directory), 'utf8'))
-  }
-}
-
 
 test('CA-27 y CA-29 · Prisma repite la demo y agrega Staff sin modificar servicios ni cuentas', async t => {
   const db = await PGlite.create()

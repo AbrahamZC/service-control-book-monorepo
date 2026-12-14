@@ -1,6 +1,6 @@
 # Tareas del SCB
 
-**[3. Base de datos](tasks/03-database.md) · Lista para desarrollo.** El usuario confirmó la ejecución en Supabase de la demostración en `scb_demo`. DB-05 sigue abierta por la instalación y verificación del esquema operativo `scb`, aplazadas según [D-12](decisions.md). La siguiente etapa del [plan](implementation-plan.md) es [4. Autenticación](tasks/04-authentication.md).
+**[4. Autenticación](tasks/04-authentication.md) · En desarrollo.** Se usa la demostración en `scb_demo` con las dos personas de prueba de DB-07. DB-05 sigue abierta por la instalación institucional en `scb`, aplazada según [D-12](decisions.md).
 
 | Etapa | Estado | Requisitos | Decisiones relacionadas |
 | --- | --- | --- | --- |
@@ -8,7 +8,7 @@
 | [1. Sistema de diseño](tasks/01-design-system.md) | Completada | SCB-01 a SCB-04, SCB-06 | D-02, D-09 |
 | [2. Layout y navegación](tasks/02-layout-navigation.md) | Completada | SCB-01, SCB-02 y SCB-06 | D-10, P-01, P-02 |
 | [3. Base de datos](tasks/03-database.md) | Demostración confirmada en Supabase · DB-05 pendiente | SCB-01, SCB-03 y SCB-04 | D-11 a D-13, P-02 a P-08 |
-| [4. Autenticación](tasks/04-authentication.md) | Pendiente | SCB-01 y SCB-02 | P-02 |
+| [4. Autenticación](tasks/04-authentication.md) | En desarrollo | SCB-01 y SCB-02 | D-05, D-14, D-15 y P-02 |
 | [5. Interfaces](tasks/05-interfaces.md) | Pendiente | SCB-02 a SCB-04 | P-01 a P-07 |
 | [6. Backend y CRUD](tasks/06-backend-crud.md) | Pendiente | SCB-01, SCB-03 y SCB-04 | P-03 a P-08 |
 | [7. Integración](tasks/07-integration.md) | Pendiente | SCB-01 a SCB-04 | D-07 |

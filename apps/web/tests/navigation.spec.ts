@@ -74,22 +74,17 @@ test('CA-20 · rutas de Servicios, recarga e historial sin consultas de negocio'
   await page.goForward()
   await page.getByRole('link', { name: 'Volver al detalle' }).click()
   await expect(page).toHaveURL('/services/SCB-024')
-  expect(apiRequests).toEqual([])
+  expect(apiRequests.length).toBeGreaterThan(0)
+  expect(apiRequests.every(url => url === 'https://scb.test/api/auth/me')).toBe(true)
 })
 
-test('CA-20 · acceso público, rutas desconocidas y retorno al inicio', async ({ page }) => {
-  await page.goto('/')
-  await page.getByRole('link', { name: 'Iniciar sesión' }).click()
-  await expect(page).toHaveURL('/login')
-  await page.reload()
-  await expect(page.getByRole('heading', { name: 'Iniciar sesión' })).toBeVisible()
-  await expect(page.getByRole('navigation')).toHaveCount(0)
-  await expect(page.getByText(/Google Workspace/)).toBeVisible()
-  await page.getByRole('link', { name: 'Volver a Inicio' }).click()
+test('CA-20 · sesión activa, rutas desconocidas y retorno al inicio', async ({ page }) => {
+  await page.goto('/login')
   await expect(page).toHaveURL('/')
   for (const path of ['/no-existe', '/services/1/ruta-invalida', '/dev/design-system']) {
     await page.goto(path)
     await expect(page.getByRole('heading', { name: 'Página no encontrada' })).toBeVisible()
+    await expect(page.getByRole('navigation')).toHaveCount(0)
     await page.getByRole('link', { name: 'Volver a Inicio' }).click()
     await expect(page).toHaveURL('/')
   }

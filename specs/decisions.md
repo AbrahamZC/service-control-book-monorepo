@@ -10,7 +10,7 @@ Las decisiones siguientes guían el [plan estable](implementation-plan.md). Cons
 | D-02 | React, TypeScript y Tailwind CSS con sistema de diseño | Los valores de Figma ya inspeccionados y los ajustes propios se distinguen en [sistema de diseño](design-system.md). |
 | D-03 | Node.js y PostgreSQL | El backend consulta la base alojada en Supabase. |
 | D-04 | Vercel para la web, Render para la API y Supabase para PostgreSQL | La estrategia inicial de MCP se ajustó en D-07. |
-| D-05 | Google Workspace corporativo. El 14/12/2026 el usuario confirmó el dominio `grupoasesores.com.mx` para P-02. | La API debe verificar la pertenencia al dominio y el vínculo con Staff activo. La audiencia de OAuth sigue en evaluación. |
+| D-05 | Google Workspace corporativo. El 14/12/2026 el usuario confirmó el dominio `grupoasesores.com.mx` para P-02. | La API debe verificar la pertenencia al dominio y el vínculo con Staff activo. Ver D-14. |
 | D-06 | El usuario difiere SCB-05 y excluye el límite de 20 días del Req 01. | La publicación es independiente de n8n y no tiene un plazo impuesto. El mecanismo de notificación queda abierto. |
 | D-07 | El entorno institucional de SCB queda separado del MCP personal de Supabase. | Se comprobó el acceso desde la web mediante la API en Render y PostgreSQL con TLS. Se mantienen los despliegues por Git y las migraciones versionadas. |
 | D-08 | El 14/12/2026 se separó la preparación técnica del desarrollo funcional a solicitud del usuario. | El plan anterior agrupaba acceso y navegación e incluía la publicación al final. La infraestructura ya funciona. El desarrollo comienza con componentes, continúa con navegación y mantiene los datos simulados separados del CRUD real. Cambiar la secuencia únicamente por necesidad justificada. |
@@ -19,6 +19,8 @@ Las decisiones siguientes guían el [plan estable](implementation-plan.md). Cons
 | D-11 | Etapa 3. Mantener las tablas del SCB en el esquema privado `scb` de PostgreSQL y las migraciones SQL en la API. Ensayar el mismo SQL con PGlite en memoria y conservar la demostración en una base local separada. | La instalación base solo contiene estructura y catálogos estables. El despliegue de la API y las consultas de salud siguen sin ejecutar migraciones. |
 | D-12 | El 14/12/2026 el usuario decidió dejar pendiente la instalación institucional de la etapa 3. | DB-05 permanece abierta. La comprobación local es independiente. La migración remota requerirá una ejecución explícita con credenciales de migración separadas de las de la API y verificación en el proyecto correcto. |
 | D-13 | El 14/12/2026 el usuario solicita Prisma en la etapa 3 para crear tablas y cargar datos también en PostgreSQL real. | Se integra Prisma Client en la API, Prisma Migrate para el despliegue y Prisma Studio para inspección. Se preservan las restricciones SQL y se separan explícitamente migración, carga ficticia y reconstrucción. El arranque y la compilación de Render no ejecutan estas operaciones. Se elige `scb_demo` para las pruebas en Supabase. Solo se permite reconstruir la copia local. D-12 sigue vigente para `scb`. |
+| D-14 | Etapa 4 · P-02. El usuario confirma Staff activo previamente registrado y sesión de siete días. Informa que creó el cliente siguiendo la opción Internal y configuró los entornos. | No crear Staff al entrar ni exigir servicios. Comprobar el dominio en la API independientemente de la audiencia de Google. Las pruebas reales de Google y la publicación son verificaciones independientes. Omitir el conector personal de Render para este proyecto. |
+| D-15 | Decisión técnica. Sesión opaca con vencimiento fijo y huella en PostgreSQL. Usar `/api` bajo el origen de la web mediante Vite y la reescritura de Vercel a Render. | La cookie queda fuera del alcance de JavaScript y funciona sin cookies de terceros. Verificar el origen de los POST y el desafío del navegador ligado al token de Google. Revocar al salir y evitar el reingreso automático tras el cierre. |
 
 ## Decisiones de negocio de la etapa 3 · 14/12/2026
 
@@ -36,7 +38,7 @@ Las decisiones siguientes guían el [plan estable](implementation-plan.md). Cons
 | ID | Pregunta | Documento afectado |
 | --- | --- | --- |
 | P-01 | ¿Basta una web adaptable? ¿Qué IR e instrumentos de GAPSI aplican? | [Alcance](requirements.md) |
-| P-02 | ¿Qué permisos y plazos de sesión se usarán para Staff? ¿Qué contenido definitivo tendrá Inicio? | [Funcional](functional-spec.md) |
+| P-02 | Acceso resuelto en D-14. ¿Qué contenido definitivo tendrá Inicio? ¿Qué relaciones permitirán consultar, editar y dar de baja cada servicio? | [Funcional](functional-spec.md) |
 | P-03 | ¿Cambian las secciones según el tipo de servicio? ¿Los enlaces deben ser de Drive? | [Funcional](functional-spec.md) |
 | P-05 | ¿Qué rango mostrará el calendario y cómo se indicarán los días festivos? | [Reglas](business-rules.md) |
 | P-08 | El usuario autorizó dos personas de Staff para la demostración, desarrollador y revisor. ¿Qué otros datos reales de Staff, partners y perfiles se autorizará cargar? | [Modelo](data-model.md) |

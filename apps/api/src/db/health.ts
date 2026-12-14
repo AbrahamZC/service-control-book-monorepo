@@ -13,6 +13,12 @@ export function databaseProbe(url: string | undefined) {
   let sql: ReturnType<typeof createDatabase> | undefined
   let pending: Promise<boolean> | undefined
 
+  function client() {
+    if (!url) throw new Error('DATABASE_URL_MISSING')
+    sql ??= createDatabase({ ...connectionOptions(url), connectionTimeoutMillis: 3000, statement_timeout: 2500 }, process.env.SCB_SCHEMA)
+    return sql
+  }
+
   async function query() {
     if (!url) {
       console.error('[health/db] DATABASE_URL_MISSING')
@@ -22,12 +28,12 @@ export function databaseProbe(url: string | undefined) {
       console.error('[health/db] INVALID_DATABASE_URL')
       return false
     }
-    sql ??= createDatabase({ ...connectionOptions(url), connectionTimeoutMillis: 3000, statement_timeout: 2500 }, process.env.SCB_SCHEMA)
-    const [row] = await sql.$queryRaw<{ ok: number }[]>`SELECT 1 AS ok`
+    const [row] = await client().$queryRaw<{ ok: number }[]>`SELECT 1 AS ok`
     return row?.ok === 1
   }
 
   return {
+    client,
     check() {
       pending ??= query().catch((error: unknown) => {
         const code = error instanceof Error && 'code' in error ? error.code : undefined

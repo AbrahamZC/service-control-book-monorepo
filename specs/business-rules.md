@@ -18,7 +18,8 @@
 | RN-10 | Cada responsable tiene fecha de asignación. Una persona puede asumir varios roles y perfiles en el mismo servicio. |
 | RN-11 | Una celda corresponde a un día, una asignación y una modalidad. La ausencia de fila representa una celda sin llenar. Un día festivo en el calendario no genera una ocupación automáticamente. |
 | RN-12 | El costo por modalidad es la suma de horas por la tarifa fijada al asignar a cada integrante. INC, COM, VAC, AUS y FES aportan cero. El presupuesto de Planificado es independiente del costo calculado. |
-| RN-13 | El acceso requiere una cuenta de Google Workspace del dominio `grupoasesores.com.mx` vinculada a una persona activa de Staff ([D-05 y P-02](decisions.md)). |
+| RN-13 | El acceso requiere una cuenta verificada de Google Workspace de `grupoasesores.com.mx` y un registro activo previo de Staff con ese correo. La API vincula una única identidad estable de Google por persona. No se requiere tener servicios ni se crean colaboradores al ingresar ([D-05 y D-14](decisions.md)). |
+| RN-14 | La sesión dura siete días desde el ingreso. Consultarla no extiende el plazo. Se exige sesión vigente, sin revocación y con Staff activo en cada petición privada. Salir revoca la sesión actual de SCB. |
 
 ## Ejemplo verificable
 

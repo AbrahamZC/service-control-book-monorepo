@@ -1,4 +1,5 @@
 import { createServer } from 'node:http'
+import { apiRequest, type AuthConfig } from './modules/auth/routes.js'
 
 async function checkDatabase(check: () => Promise<boolean>) {
   let timer: NodeJS.Timeout | undefined
@@ -14,10 +15,11 @@ async function checkDatabase(check: () => Promise<boolean>) {
   }
 }
 
-export function createApp(check: () => Promise<boolean>, origin = process.env.CORS_ORIGIN) {
+export function createApp(check: () => Promise<boolean>, origin = process.env.CORS_ORIGIN, auth?: AuthConfig) {
   const allowed = origin?.trim().replace(/\/+$/, '')
   return createServer(async (req, res) => {
     const path = req.url?.split('?')[0]
+    if (path?.startsWith('/api/')) return apiRequest(req, res, path, allowed, auth)
     function respond(code: number, status: string) {
       res.writeHead(code, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' })
       res.end(JSON.stringify({ status }))

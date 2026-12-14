@@ -6,14 +6,16 @@
 
 Solo las personas de Staff activo pueden acceder con Google Workspace y una identidad del dominio autorizado. Al ingresar, cada persona ve su nombre, el logo de GAPSI y el menú de dos niveles. Desde el menú puede abrir Inicio o Gestión de Servicios. Administración se expande para mostrar Catálogos y Días festivos. Las cuatro opciones inactivas se muestran sin abrir pantallas de gestión.
 
-### Navegación de la etapa 2 · D-10
+### Navegación y sesión · D-10, D-14 y D-15
 
-La cabecera muestra el logo de GAPSI a la izquierda y el acceso a la derecha. Ese espacio se reserva para el nombre de la persona autenticada. Hasta la etapa 4, «Iniciar sesión» abre una pantalla informativa. Se puede recorrer la estructura sin identidad simulada, permisos ni datos privados.
+El área privada espera la validación de la sesión. Si hace falta ingresar, la web conserva la ruta interna solicitada y abre el acceso público. Intenta el ingreso automático cuando Google lo permite y ofrece el botón oficial para elegir cuenta. El nombre de la cabecera procede de Staff. Un error de red permite reintentar. Si se deniega el acceso, la persona puede elegir otra cuenta sin conocer datos de otros colaboradores.
+
+La sesión se restaura al recargar y se vuelve a comprobar al recuperar la pestaña. Al vencer el plazo se requiere una nueva validación. «Cerrar sesión» revoca la sesión de SCB y devuelve al acceso sin reiniciar el ingreso automático ni cerrar la cuenta de Google. Si el servidor no confirma la salida, la web informa del fallo y permite reintentar.
 
 | URL | Destino y comportamiento provisional |
 | --- | --- |
 | `/` | Inicio con bienvenida, enlace a Gestión de Servicios y comprobación manual de API y PostgreSQL. |
-| `/login` | Área pública sin menú lateral. Indica la disponibilidad del acceso corporativo y permite volver a Inicio. |
+| `/login` | Acceso público sin menú lateral. Con sesión válida, vuelve al destino solicitado o a Inicio. |
 | `/services` | Gestión de Servicios con acceso a la ruta de alta. El listado se implementa en la etapa 5. |
 | `/services/new` | Nuevo servicio con retorno al listado. |
 | `/services/:id` | Detalle con el identificador de la URL, enlace a edición y retorno al listado. |

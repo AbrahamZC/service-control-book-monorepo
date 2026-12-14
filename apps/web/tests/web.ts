@@ -2,6 +2,11 @@ import type { Page } from '@playwright/test'
 import { build } from 'vite'
 
 export const api = 'https://api.scb.test'
+export const clientId = 'tests.apps.googleusercontent.com'
+export const session = () => ({
+  user: { id: '1', staffId: '2', name: 'Ana Prueba' },
+  expiresAt: new Date(Date.now() + 604800000).toISOString(),
+})
 
 // Servir los archivos compilados en memoria evita usar un puerto o una API real.
 export async function compile(withCatalog: boolean) {
@@ -9,6 +14,7 @@ export async function compile(withCatalog: boolean) {
     logLevel: 'error',
     define: {
       'import.meta.env.VITE_API_URL': JSON.stringify(api),
+      'import.meta.env.VITE_GOOGLE_CLIENT_ID': JSON.stringify(clientId),
       ...(withCatalog && { 'import.meta.env.DEV': 'true' }),
     },
     build: { write: false },
@@ -23,10 +29,11 @@ export async function compile(withCatalog: boolean) {
   return files
 }
 
-export async function serve(page: Page, files: Awaited<ReturnType<typeof compile>>) {
+export async function serve(page: Page, files: Awaited<ReturnType<typeof compile>>, active = true) {
   await page.route('**/*', async route => {
     const { origin, pathname } = new URL(route.request().url())
     if (origin !== 'https://scb.test') return route.abort()
+    if (active && pathname === '/api/auth/me') return route.fulfill({ json: session() })
     const path = route.request().isNavigationRequest() ? '/index.html' : pathname
     const body = files.get(path)
     if (!body) return route.fulfill({ status: 404 })

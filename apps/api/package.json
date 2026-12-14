@@ -8,7 +8,8 @@
   "scripts": {
     "build": "npm run db:generate && tsc",
     "start": "node dist/server.js",
-    "test": "npm run build && node --test test/health.test.js test/database.test.js test/prisma.test.js",
+    "dev": "npm run build && node --env-file=.env --env-file-if-exists=.env.local dist/server.js",
+    "test": "npm run build && node --test test/health.test.js test/database.test.js test/prisma.test.js test/auth.test.js",
     "db:test": "npm run build && node --test test/database.test.js test/prisma.test.js",
     "db:demo": "npm run build && node db/demo.js",
     "db:sql": "npm run build && node dist/db/install.js",
@@ -25,6 +26,7 @@
   "dependencies": {
     "@prisma/adapter-pg": "7.10.0",
     "@prisma/client": "7.10.0",
+    "jose": "6.2.13",
     "pg": "8.23.1"
   },
   "devDependencies": {

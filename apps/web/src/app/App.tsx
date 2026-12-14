@@ -1,10 +1,22 @@
 import { useEffect, useRef } from 'react'
-import { BrowserRouter, Route, Routes, useLocation } from 'react-router'
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router'
+import { SessionProvider, useSession } from './Session'
 import { Home } from '../features/home/Home'
 import { Login } from '../features/auth/Login'
 import { ServicePage } from '../features/services/ServicePage'
 import { AppLayout, PublicLayout } from './Layout'
 import { NotFound } from './NotFound'
+
+function PrivateArea() {
+  const { state } = useSession()
+  const location = useLocation()
+  if (state.kind === 'active') return <AppLayout userName={state.session.user.name} />
+  if (state.kind === 'guest') {
+    const from = location.pathname + location.search + location.hash
+    return <Navigate replace to="/login" state={{ from }} />
+  }
+  return <PublicLayout><Login /></PublicLayout>
+}
 
 function AppRoutes() {
   const { pathname } = useLocation()
@@ -23,7 +35,7 @@ function AppRoutes() {
         <Route path="login" element={<Login />} />
         <Route path="*" element={<NotFound />} />
       </Route>
-      <Route element={<AppLayout />}>
+      <Route element={<PrivateArea />}>
         <Route index element={<Home />} />
         <Route path="services">
           <Route index element={<ServicePage mode="list" />} />
@@ -37,5 +49,5 @@ function AppRoutes() {
 }
 
 export function App() {
-  return <BrowserRouter><AppRoutes /></BrowserRouter>
+  return <BrowserRouter><SessionProvider><AppRoutes /></SessionProvider></BrowserRouter>
 }

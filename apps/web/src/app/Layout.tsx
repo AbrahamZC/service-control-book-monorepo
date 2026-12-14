@@ -1,9 +1,37 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { Link, Outlet, useLocation } from 'react-router'
-import { CircleUserRound, Menu, PanelLeftClose, PanelLeftOpen } from 'lucide-react'
-import { Drawer } from '../design-system/components'
+import { CircleUserRound, LogOut, Menu, PanelLeftClose, PanelLeftOpen } from 'lucide-react'
+import { Drawer, Spinner, Toast } from '../design-system/components'
+import { useSession } from './Session'
 import logo from '../assets/logo-gapsi.png'
 import { Navigation } from './Navigation'
+
+function Account({ name }: { name: string }) {
+  const { leave } = useSession()
+  const [busy, setBusy] = useState(false)
+  const [failed, setFailed] = useState(false)
+  async function logout() {
+    setBusy(true)
+    setFailed(false)
+    try { await leave() } catch { setFailed(true); setBusy(false) }
+  }
+  return (
+    <div className="ml-auto flex min-w-0 items-center gap-2 text-sm font-semibold">
+      <CircleUserRound className="hidden size-icon-lg shrink-0 sm:block" aria-hidden />
+      <span title={name} className="truncate">{name}</span>
+      <span className="mx-1 hidden h-5 border-l border-white/50 sm:block" />
+      <button type="button" title="Cerrar sesión" aria-label="Cerrar sesión"
+        className="flex min-h-control shrink-0 items-center justify-center gap-2 rounded-control px-2 hover:bg-white/10 focus-visible:outline-white"
+        disabled={busy} aria-busy={busy} onClick={logout}>
+        {busy ? <Spinner /> : <LogOut aria-hidden className="size-icon" />}
+        <span className="hidden md:block">Cerrar sesión</span>
+      </button>
+      {failed && <Toast tone="error" onDismiss={() => setFailed(false)}>
+        No pudimos confirmar el cierre de sesión. Vuelve a intentarlo.
+      </Toast>}
+    </div>
+  )
+}
 
 function Header({ menu, userName }: { menu?: ReactNode; userName?: string }) {
   return (
@@ -17,28 +45,17 @@ function Header({ menu, userName }: { menu?: ReactNode; userName?: string }) {
         <span className="hidden border-l border-white/50 pl-5 text-xl font-semibold sm:block">Service Control Book</span>
         <span className="border-l border-white/50 pl-3 font-semibold sm:hidden">SCB</span>
       </Link>
-      {menu && (userName ? (
-        <span className="ml-auto flex min-w-0 items-center gap-2 text-sm font-semibold">
-          <CircleUserRound className="size-icon-lg shrink-0" aria-hidden />
-          <span className="truncate">{userName}</span>
-        </span>
-      ) : (
-        <Link to="/login" className="ml-auto flex min-h-control items-center gap-2 rounded-control px-1 text-sm
-          font-semibold hover:bg-white/10 focus-visible:outline-white sm:px-3">
-          <CircleUserRound className="size-icon-lg shrink-0" aria-hidden />
-          <span className="max-[355px]:sr-only">Iniciar sesión</span>
-        </Link>
-      ))}
+      {userName && <Account name={userName} />}
     </header>
   )
 }
 
-export function PublicLayout() {
+export function PublicLayout({ children }: { children?: ReactNode }) {
   return (
     <>
       <Header />
-      <main tabIndex={-1} id="contenido" className="mx-auto max-w-xl px-4 py-12 outline-none sm:py-24">
-        <Outlet />
+      <main tabIndex={-1} id="contenido" className="mx-auto grid min-h-[calc(100dvh-var(--spacing-header))] max-w-[60rem] items-center px-4 py-8 outline-none sm:px-8">
+        {children ?? <Outlet />}
       </main>
     </>
   )
@@ -70,7 +87,7 @@ function MobileNavigation() {
   )
 }
 
-export function AppLayout() {
+export function AppLayout({ userName }: { userName: string }) {
   const [compact, setCompact] = useState(false)
   const { pathname } = useLocation()
   const label = compact ? 'Expandir menú' : 'Contraer menú'
@@ -78,7 +95,7 @@ export function AppLayout() {
 
   return (
     <>
-      <Header menu={<>
+      <Header userName={userName} menu={<>
         <button type="button" aria-label={label} title={label} aria-expanded={!compact}
           aria-controls="sidebar" className={control + ' hidden lg:grid'} onClick={() => setCompact(!compact)}>
           <SidebarIcon className="size-icon-lg" aria-hidden />
