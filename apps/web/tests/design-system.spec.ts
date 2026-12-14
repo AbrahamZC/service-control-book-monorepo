@@ -1,40 +1,7 @@
-import { test, expect, type Page } from '@playwright/test'
-import { build } from 'vite'
+import { test, expect } from '@playwright/test'
+import { api, compile, serve } from './web'
 
 const catalog = '/dev/design-system'
-const api = 'https://api.scb.test'
-
-// Servir los archivos compilados en memoria evita usar un puerto o una API real.
-async function compile(withCatalog: boolean) {
-  const result = await build({
-    logLevel: 'error',
-    define: {
-      'import.meta.env.VITE_API_URL': JSON.stringify(api),
-      ...(withCatalog && { 'import.meta.env.DEV': 'true' }),
-    },
-    build: { write: false },
-  })
-  const files = new Map<string, string | Uint8Array>()
-  for (const bundle of [result].flat()) {
-    if (!('output' in bundle)) throw new Error('Las pruebas requieren una compilación sin modo watch.')
-    for (const file of bundle.output) {
-      files.set('/' + file.fileName, file.type === 'chunk' ? file.code : file.source)
-    }
-  }
-  return files
-}
-
-async function serve(page: Page, files: Awaited<ReturnType<typeof compile>>) {
-  await page.route('**/*', async route => {
-    const { origin, pathname } = new URL(route.request().url())
-    if (origin !== 'https://scb.test') return route.abort()
-    const path = pathname === '/' || pathname === catalog ? '/index.html' : pathname
-    const body = files.get(path)
-    if (!body) return route.fulfill({ status: 404 })
-    const contentType = path.endsWith('.js') ? 'text/javascript' : path.endsWith('.css') ? 'text/css' : 'text/html'
-    await route.fulfill({ contentType, body: typeof body === 'string' ? body : Buffer.from(body) })
-  })
-}
 
 let examples: Awaited<ReturnType<typeof compile>>
 test.beforeAll(async () => { examples = await compile(true) })
@@ -189,6 +156,16 @@ for (const width of [360, 1280]) {
   })
 }
 
+test('CA-16 · se puede entrar y salir del catálogo desde el menú de desarrollo', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('link', { name: 'Sistema de diseño' }).click()
+  await expect(page).toHaveURL(catalog)
+  await expect(page.getByRole('img', { name: 'GAPSI' })).toBeVisible()
+  await page.getByRole('link', { name: 'Ir a Inicio' }).click()
+  await expect(page).toHaveURL('/')
+  await expect(page.getByRole('navigation', { name: 'Principal' })).toBeVisible()
+})
+
 test('CA-12 y CA-16 · producción sin catálogo, fallo parcial y reintento', async ({ page }) => {
   const production = await compile(false)
   const code = [...production.values()].join('')
@@ -209,7 +186,7 @@ test('CA-12 y CA-16 · producción sin catálogo, fallo parcial y reintento', as
     })
   })
   await page.goto('/')
-  const check = page.getByRole('button')
+  const check = page.getByRole('region', { name: 'Estado de la conexión' }).getByRole('button')
   await check.click()
   await expect(check).toBeDisabled()
   await expect(page.locator('dd', { hasText: 'Comprobando' })).toHaveCount(2)

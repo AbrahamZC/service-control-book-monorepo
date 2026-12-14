@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
-import { ArrowUpRight, Layers, LayoutList, MessagesSquare, MousePointerClick, Palette, RotateCcw, Table2 } from 'lucide-react'
+import { ArrowUpRight, LayoutList, MessagesSquare, MousePointerClick, Palette, RotateCcw, Table2 } from 'lucide-react'
+import logo from '../../assets/logo-gapsi.png'
 import { Foundations } from './Foundations'
 import { Forms } from './Forms'
 import { Actions, Data, Feedback } from './Examples'
@@ -19,7 +20,6 @@ export function Catalog() {
   const View = current.view
 
   useEffect(() => {
-    document.title = 'Sistema de diseño · GAPSI'
     const onChange = () => setHash(location.hash)
     window.addEventListener('hashchange', onChange)
     return () => window.removeEventListener('hashchange', onChange)
@@ -27,14 +27,13 @@ export function Catalog() {
 
   return (
     <>
+      <title>Sistema de diseño · GAPSI</title>
       <header className="bg-primary text-surface">
         <div className="mx-auto flex h-header max-w-6xl items-center gap-4 px-4 sm:px-8">
-          <span className="flex items-center gap-2 text-xl font-semibold tracking-wide">
-            <Layers aria-hidden className="size-icon-lg" />GAPSI
-          </span>
+          <img src={logo} className="h-11 w-auto sm:h-12" alt="GAPSI" />
           <span className="hidden border-l border-white/50 pl-4 text-base sm:block">Service Control Book</span>
           <a href="/" className="ml-auto flex items-center gap-2 rounded-control py-2 text-sm hover:underline focus-visible:outline-white">
-            Ir a la portada <ArrowUpRight aria-hidden className="size-icon-sm" />
+            Ir a Inicio <ArrowUpRight aria-hidden className="size-icon-sm" />
           </a>
         </div>
       </header>

@@ -1,4 +1,4 @@
-export { Button, IconButton, Spinner } from './Actions'
+export { Button, IconButton, Spinner, primaryAction } from './Actions'
 export { FormField } from './FormField'
 export { TextField, TextArea, DatePicker, NumberInput, Select, Checkbox, type Option } from './Fields'
 export { Autocomplete } from './Autocomplete'

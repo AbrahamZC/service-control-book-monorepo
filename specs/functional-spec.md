@@ -6,7 +6,25 @@
 
 El usuario accede con Google Workspace. Al ingresar ve su nombre, el logo de GAPSI y el menú de dos niveles. Desde el menú puede abrir Inicio o Gestión de Servicios. Administración se expande para mostrar Catálogos y Días festivos. Las cuatro opciones inactivas se muestran sin abrir pantallas de gestión.
 
-Pendiente definir la experiencia sin sesión, con varias cuentas o con un dominio no permitido, y el contenido de Inicio.
+### Navegación de la etapa 2 · D-10
+
+La cabecera muestra el logo de GAPSI a la izquierda y el acceso a la derecha. Ese espacio se reserva para el nombre de la persona autenticada. Hasta la etapa 4, «Iniciar sesión» abre una pantalla informativa. Se puede recorrer la estructura sin identidad simulada, permisos ni datos privados.
+
+| URL | Destino y comportamiento provisional |
+| --- | --- |
+| `/` | Inicio con bienvenida, enlace a Gestión de Servicios y comprobación manual de API y PostgreSQL. |
+| `/login` | Área pública sin menú lateral. Indica la disponibilidad del acceso corporativo y permite volver a Inicio. |
+| `/services` | Gestión de Servicios con acceso a la ruta de alta. El listado se implementa en la etapa 5. |
+| `/services/new` | Nuevo servicio con retorno al listado. |
+| `/services/:id` | Detalle con el identificador de la URL, enlace a edición y retorno al listado. |
+| `/services/:id/edit` | Edición con retorno al detalle. Estas rutas no certifican la existencia de un registro. |
+| Otras | Página no encontrada y enlace a Inicio. El catálogo de diseño solo está disponible en desarrollo. |
+
+Se conserva el orden de [Req 01](sources/01-requerimientos.txt). Inicio y Gestión de Servicios se pueden abrir. Gestión de Staff y Gestión de Perfiles están deshabilitadas. Administración muestra u oculta Gestión de Catálogos y Gestión de Días festivos, ambas deshabilitadas. La opción activa sigue la URL, incluso al avanzar, retroceder o recargar.
+
+En escritorio se puede contraer la barra a iconos y recuperar las etiquetas. Abrir Administración desde la barra contraída expande el menú. Por debajo de 1024 px se abre un panel izquierdo que se cierra al navegar, al pulsar Escape o al usar el botón de cierre. El foco vuelve al activador al cancelar y pasa al contenido al navegar.
+
+P-01 y P-02 siguen abiertas. El contenido definitivo de Inicio, el alcance móvil y las políticas de acceso se resolverán en sus etapas.
 
 ## Gestión de Servicios · SCB-03 y SCB-04
 

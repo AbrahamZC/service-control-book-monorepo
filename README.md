@@ -1,16 +1,18 @@
 # Service Control Book · GAPSI
 
-Para verificar los controles y el botón de conexión, ejecutar `npm test` desde `apps/web`. La [suite de Playwright](apps/web/tests/design-system.spec.ts) usa Chrome en Windows. En otros sistemas se puede instalar el navegador con `npx playwright install chromium`. Vite compila las dos variantes en memoria. Las respuestas de la API se simulan y el catálogo se comprueba a 360 y 1280 px.
-
 Aplicación web para registrar servicios de GAPSI, asignar responsables y equipos, comparar planificación y ejecución, y conservar evidencias. La notificación por correo mediante n8n queda diferida.
 
-El [plan de implementación](specs/implementation-plan.md) define el orden de las entregas. Consulta [tareas](specs/tasks.md) para ver la etapa activa, las comprobaciones y las decisiones pendientes. La portada permite comprobar la API y PostgreSQL.
+El [plan de implementación](specs/implementation-plan.md) define el orden de las entregas. Consulta [tareas](specs/tasks.md) para ver la etapa activa, las comprobaciones y las decisiones pendientes. Inicio permite abrir Gestión de Servicios y comprobar la API y PostgreSQL.
 
 ## Ejecución de la web
 
 Desde `apps/web`, con Node.js 22.18 o compatible, ejecutar `npm ci --include=dev` y `npm run dev`. Para comprobar la compilación de producción, ejecutar `npm run build` y después `npm run preview`.
 
-Para revisar el [sistema de diseño](specs/design-system.md), abrir la ruta `/dev/design-system` en la dirección local que imprime Vite. Los ejemplos funcionan sin credenciales ni backend. La comprobación de salud de la portada usa `VITE_API_URL` y requiere que la API permita el origen de la web.
+En Inicio se puede contraer el menú, desplegar Administración y navegar a Servicios. En móvil se abre el panel con el botón de la cabecera. Las [rutas de acceso y Servicios](specs/functional-spec.md) presentan la estructura provisional. Los datos y el acceso real se integrarán en las etapas correspondientes.
+
+En desarrollo, abrir **Sistema de diseño** al final del menú o ir a `/dev/design-system`. El [catálogo](specs/design-system.md) funciona sin credenciales ni backend. El botón «Ir a Inicio» permite volver a la aplicación. Para comprobar la conexión, la web debe tener `VITE_API_URL` y la API debe admitir su origen. Consultar [integraciones](specs/integrations.md).
+
+Para ejecutar las pruebas de [navegación](apps/web/tests/navigation.spec.ts) y [componentes](apps/web/tests/design-system.spec.ts), usar `npm test` desde `apps/web`. Playwright usa Chrome en Windows. En otros sistemas se puede instalar el navegador con `npx playwright install chromium`. Se compilan las variantes con y sin catálogo en memoria y se simulan las respuestas de la API.
 
 En Vercel seleccionar Vite y la raíz del repositorio (`./`). El archivo [vercel.json](vercel.json) configura la instalación, la compilación y la salida en `apps/web/dist`.
 

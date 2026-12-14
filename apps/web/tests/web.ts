@@ -1,0 +1,37 @@
+import type { Page } from '@playwright/test'
+import { build } from 'vite'
+
+export const api = 'https://api.scb.test'
+
+// Servir los archivos compilados en memoria evita usar un puerto o una API real.
+export async function compile(withCatalog: boolean) {
+  const result = await build({
+    logLevel: 'error',
+    define: {
+      'import.meta.env.VITE_API_URL': JSON.stringify(api),
+      ...(withCatalog && { 'import.meta.env.DEV': 'true' }),
+    },
+    build: { write: false },
+  })
+  const files = new Map<string, string | Uint8Array>()
+  for (const bundle of [result].flat()) {
+    if (!('output' in bundle)) throw new Error('Las pruebas requieren una compilación sin modo watch.')
+    for (const file of bundle.output) {
+      files.set('/' + file.fileName, file.type === 'chunk' ? file.code : file.source)
+    }
+  }
+  return files
+}
+
+export async function serve(page: Page, files: Awaited<ReturnType<typeof compile>>) {
+  await page.route('**/*', async route => {
+    const { origin, pathname } = new URL(route.request().url())
+    if (origin !== 'https://scb.test') return route.abort()
+    const path = route.request().isNavigationRequest() ? '/index.html' : pathname
+    const body = files.get(path)
+    if (!body) return route.fulfill({ status: 404 })
+    const contentType = path.endsWith('.js') ? 'text/javascript' : path.endsWith('.css') ? 'text/css'
+      : path.endsWith('.png') ? 'image/png' : 'text/html'
+    await route.fulfill({ contentType, body: typeof body === 'string' ? body : Buffer.from(body) })
+  })
+}

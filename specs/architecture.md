@@ -55,4 +55,6 @@ El código se agrupa por funcionalidad. Cada módulo mantiene cerca sus rutas, r
 
 ## Límites de esta etapa
 
-La web se compila con Vite y TypeScript. La API de salud usa HTTP de Node.js y el cliente `postgres`. La etapa 1 usa Lucide para los iconos y [Playwright](../apps/web/tests/) para verificar la interacción del catálogo y la portada. El enrutador de aplicación y la autenticación se abordan en las etapas 2 y 4. Las herramientas adicionales se evaluarán en la etapa correspondiente. Consultar [integraciones](integrations.md) para el despliegue.
+La web se compila con Vite y TypeScript. La API de salud usa HTTP de Node.js y el cliente `postgres`. La etapa 1 usa Lucide para los iconos y [Playwright](../apps/web/tests/) para verificar la interacción del catálogo y la portada.
+
+En la etapa 2, React Router separa la zona pública de la estructura de aplicación en [app](../apps/web/src/app/). Las rutas de Servicios comparten la barra lateral. La autenticación y la protección de los datos se incorporan en la etapa 4. Las herramientas adicionales se evaluarán en la etapa correspondiente. Consultar [integraciones](integrations.md) para el despliegue.

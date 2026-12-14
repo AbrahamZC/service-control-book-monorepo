@@ -1,5 +1,6 @@
-@import "tailwindcss" source("../..");
+@import "tailwindcss" source(none);
 @import "../components/fields.css";
+@source "../../**/*.{ts,tsx}";
 
 @theme static {
   --font-sans: Roboto, Arial, sans-serif;

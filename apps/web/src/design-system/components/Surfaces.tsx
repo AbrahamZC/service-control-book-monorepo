@@ -14,7 +14,7 @@ type ModalProps = {
   footer?: ReactNode
 }
 
-function Modal({ open, title, children, onClose, footer, side }: ModalProps & { side?: boolean }) {
+function Modal({ open, title, children, onClose, footer, side }: ModalProps & { side?: 'left' | 'right' }) {
   const ref = useRef<HTMLDialogElement>(null)
   const titleId = useId()
 
@@ -35,16 +35,21 @@ function Modal({ open, title, children, onClose, footer, side }: ModalProps & { 
       ref={ref}
       aria-labelledby={titleId}
       onCancel={event => { event.preventDefault(); onClose() }}
-      className={`fixed flex w-panel flex-col bg-surface text-ink shadow-panel backdrop:bg-overlay ${side
-        ? 'my-0 mr-0 ml-auto h-dvh max-h-dvh max-w-full'
-        : 'm-auto max-h-[90dvh] max-w-[calc(100%-2rem)] rounded-panel'}`}
+      onClick={event => {
+        if (side !== 'left' || event.target !== event.currentTarget) return
+        if (event.clientX > event.currentTarget.getBoundingClientRect().right) onClose()
+      }}
+      className={`fixed flex flex-col bg-surface text-ink shadow-panel backdrop:bg-overlay ${side
+        ? 'my-0 h-dvh max-h-dvh ' + (side === 'left'
+          ? 'mr-auto ml-0 w-72 max-w-[calc(100%-2rem)]' : 'mr-0 ml-auto w-panel max-w-full')
+        : 'm-auto w-panel max-h-[90dvh] max-w-[calc(100%-2rem)] rounded-panel'}`}
     >
       <div className={`flex items-center justify-between gap-3 pr-3 pl-6 ${side
         ? 'border-b-2 border-primary py-4' : 'border-b border-divider py-3'}`}>
         <h2 className="text-lg font-semibold text-primary" id={titleId}>{title}</h2>
         <IconButton label="Cerrar" onClick={onClose}><X /></IconButton>
       </div>
-      <div className="min-h-0 flex-1 overflow-y-auto p-6">{children}</div>
+      <div className={`min-h-0 flex-1 overflow-y-auto ${side === 'left' ? 'py-4' : 'p-6'}`}>{children}</div>
       {footer && <div className="flex flex-wrap justify-end gap-3 border-t border-divider p-6">{footer}</div>}
     </dialog>
   )
@@ -54,6 +59,6 @@ export function Dialog(props: ModalProps) {
   return <Modal {...props} />
 }
 
-export function Drawer(props: ModalProps) {
-  return <Modal {...props} side />
+export function Drawer({ placement = 'right', ...props }: ModalProps & { placement?: 'left' | 'right' }) {
+  return <Modal {...props} side={placement} />
 }

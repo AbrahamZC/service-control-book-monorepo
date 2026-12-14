@@ -15,6 +15,7 @@ Las decisiones siguientes guían el [plan estable](implementation-plan.md). Cons
 | D-07 | El entorno institucional de SCB queda separado del MCP personal de Supabase. | Se comprobó el acceso desde la web mediante la API en Render y PostgreSQL con TLS. Se mantienen los despliegues por Git y las migraciones versionadas. |
 | D-08 | El 14/12/2026 se separó la preparación técnica del desarrollo funcional a solicitud del usuario. | El plan anterior agrupaba acceso y navegación e incluía la publicación al final. La infraestructura ya funciona. El desarrollo comienza con componentes, continúa con navegación y mantiene los datos simulados separados del CRUD real. Cambiar la secuencia únicamente por necesidad justificada. |
 | D-09 | Decisión técnica de etapa 1. Usar controles web nativos cuando cubran la interacción, Lucide para iconos y un catálogo propio disponible solo en desarrollo. | Se evita una segunda biblioteca de estilos. El formulario centraliza etiqueta, ayuda y error. Los valores complementarios se documentan aparte de Figma. |
+| D-10 | Etapa 2. Usar React Router en modo declarativo con historial del navegador, layouts anidados y reescritura de Vercel hacia `/index.html`. Incorporar el [logo entregado](../apps/web/src/assets/logo-gapsi.png). | Las rutas admiten navegación y recarga directa. Los destinos muestran la estructura provisional. Siguen abiertas P-01 y P-02 sobre alcance móvil, contenido definitivo de Inicio y acceso. |
 
 ## Preguntas abiertas
 

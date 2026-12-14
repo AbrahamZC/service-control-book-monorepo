@@ -6,7 +6,7 @@ Los resultados de ejecución se registran en [tareas](tasks.md) y sus fichas. Un
 | --- | --- | --- | --- |
 | CA-01 | SCB-01 | Una persona con identidad corporativa válida entra al SCB. | Accede al área autenticada y ve su nombre en la cabecera. |
 | CA-02 | SCB-01 | Se intenta acceder con una cuenta de un dominio ajeno. | Se deniega el acceso a los datos de servicios. |
-| CA-03 | SCB-02 | El usuario contrae y expande el menú y abre Administración. | Puede navegar a Inicio y Servicios. Las cuatro opciones de gestión inactivas se muestran sin abrir módulos. |
+| CA-03 | SCB-02 | El usuario contrae y expande el menú y abre Administración. | Ve el logo de GAPSI, puede navegar a Inicio y Gestión de Servicios y reconoce el destino activo. Las cuatro opciones inactivas se muestran sin abrir módulos. |
 | CA-04 | SCB-03 | Se crea un servicio con datos válidos y se vuelve a consultar. | Se encuentra el servicio en el listado y el detalle conserva los datos registrados. |
 | CA-05 | SCB-03 | Se modifica un servicio y se abre de nuevo. | El mismo registro refleja los cambios y mantiene la información no modificada. |
 | CA-06 | SCB-03 | Se elimina un servicio según la política acordada. | Deja de aparecer en el listado de servicios vigentes. |
@@ -23,6 +23,8 @@ Los resultados de ejecución se registran en [tareas](tasks.md) y sus fichas. Un
 | CA-17 | SCB-01, SCB-03 y SCB-04 | Se reconstruye el esquema en una base de prueba y se repite la carga inicial. | Las referencias son válidas, no se duplican registros y los datos ficticios permanecen aislados de producción. |
 | CA-18 | SCB-03 | Se recorren alta, consulta y edición con datos simulados. | Se visualizan las cuatro secciones, se conserva la edición al cambiar de sección y la consulta impide cambios. |
 | CA-19 | SCB-03 y SCB-04 | Se guarda un servicio con una sección inválida y después con todas las secciones válidas. | El error evita escrituras parciales. En el segundo intento los totales recalculados por la API corresponden a los ejemplos aprobados. |
+| CA-20 | SCB-01, SCB-02 y SCB-06 | Se recorren las [rutas](functional-spec.md) con enlaces, URL directa, recarga e historial. | Cambian el título y el contenido. El acceso público carece de menú. Una ruta desconocida permite volver a Inicio. En la etapa 2 no se inicia sesión ni se solicitan datos de servicios. |
+| CA-21 | SCB-02 | Se usa el menú con teclado a 360 y 1280 px. Se cambia el ancho con el panel abierto. | El panel móvil admite Escape, devuelve el foco al cerrar y se retira en escritorio. Al navegar se enfoca el contenido sin desbordamiento horizontal. |
 
 CA-08 y CA-09 quedan diferidos con SCB-05 según D-06. La edición en CA-05 se verifica por la persistencia de los cambios.
 

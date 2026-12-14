@@ -1,12 +1,12 @@
 # Tareas del SCB
 
-**Etapa 1 completada. Próxima etapa · [2. Layout y navegación](tasks/02-layout-navigation.md).** Comenzar por NAV-01 cuando se inicie la etapa. El [plan](implementation-plan.md) fija las entregas y sus criterios. Los cambios de estado se registran aquí y en las fichas.
+**Etapa 2 completada. Próxima etapa · [3. Base de datos](tasks/03-database.md).** Empezar por DB-01 para revisar las decisiones que afecten al esquema. El [plan](implementation-plan.md) fija las entregas y sus criterios. Los cambios de estado se registran aquí y en las fichas.
 
 | Etapa | Estado | Requisitos | Decisiones relacionadas |
 | --- | --- | --- | --- |
 | 0. Preparación e infraestructura | Completada | SCB-06 | D-01 a D-08 |
 | [1. Sistema de diseño](tasks/01-design-system.md) | Completada | SCB-01 a SCB-04, SCB-06 | D-02, D-09 |
-| [2. Layout y navegación](tasks/02-layout-navigation.md) | Pendiente | SCB-01 y SCB-02 | P-01, P-02 |
+| [2. Layout y navegación](tasks/02-layout-navigation.md) | Completada | SCB-01, SCB-02 y SCB-06 | D-10, P-01, P-02 |
 | [3. Base de datos](tasks/03-database.md) | Pendiente | SCB-01, SCB-03 y SCB-04 | P-02 a P-08 |
 | [4. Autenticación](tasks/04-authentication.md) | Pendiente | SCB-01 y SCB-02 | P-02 |
 | [5. Interfaces](tasks/05-interfaces.md) | Pendiente | SCB-02 a SCB-04 | P-01 a P-07 |

@@ -108,3 +108,9 @@ El [catálogo](../apps/web/src/design-system/catalog/) permite probar las varian
 | `overlay` | #0D1E34 al 40 % | Fondo detrás del diálogo o del panel lateral |
 
 Seguimiento y verificaciones en [DS-01 a DS-07](tasks/01-design-system.md).
+
+## Aplicación del sistema de diseño en la etapa 2
+
+La cabecera azul de 64 px muestra el [logo de GAPSI](../apps/web/src/assets/logo-gapsi.png) en blanco, sin alterar la proporción de la imagen. El título de la aplicación se abrevia a SCB en pantallas estrechas. La navegación de escritorio usa el ancho de referencia de 216 px y un indicador activo de 4 px.
+
+El modo contraído de 64 px, el panel izquierdo móvil de hasta 288 px y la ilustración de bienvenida son propuestas del SCB. El panel de formularios mantiene su posición a la derecha y el ancho de 432 px. El catálogo se abre desde el menú de desarrollo y queda excluido de producción.

@@ -29,7 +29,7 @@ En Render se configuró `NODE_EXTRA_CA_CERTS` con la ruta del certificado de Sup
 
 | Plataforma | Recurso | Método |
 | --- | --- | --- |
-| Vercel | Raíz del repositorio (`./`). [vercel.json](../vercel.json) instala y compila en `apps/web` y publica solo `apps/web/dist`. | Git |
+| Vercel | Raíz del repositorio (`./`). [vercel.json](../vercel.json) instala y compila en `apps/web` y publica `apps/web/dist`. Los enlaces directos a la SPA se resuelven mediante `/index.html` según la [guía de Vite en Vercel](https://vercel.com/docs/frameworks/frontend/vite#using-vite-to-make-spas). | Git |
 | Render | Servicio Node.js con raíz en `apps/api` | Git |
 | Supabase | PostgreSQL del proyecto institucional SCB | Conexión del backend y migraciones SQL versionadas |
 

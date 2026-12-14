@@ -11,10 +11,13 @@ export function Spinner({ label }: { label?: string }) {
 }
 
 const variants = {
-  primary: 'bg-primary text-surface enabled:hover:bg-primary-hover disabled:bg-primary-disabled',
+  primary: 'bg-primary text-surface not-disabled:hover:bg-primary-hover disabled:bg-primary-disabled',
   secondary: 'bg-surface border border-primary text-primary enabled:hover:bg-primary-soft disabled:opacity-50',
   text: 'text-primary enabled:hover:bg-primary-soft disabled:opacity-50',
 }
+
+const base = 'inline-flex items-center justify-center gap-1 rounded-control px-8 py-2 text-base transition-colors'
+export const primaryAction = `${base} min-h-action ${variants.primary}`
 
 type ButtonProps = ComponentProps<'button'> & {
   variant?: keyof typeof variants
@@ -31,8 +34,7 @@ export function Button({
       type={type}
       disabled={loading || disabled}
       aria-busy={loading || undefined}
-      className={`inline-flex items-center justify-center gap-1 rounded-control px-8 py-2 text-base transition-colors
-        ${compact ? 'min-h-control' : 'min-h-action'} ${variants[variant]} ${className}`}
+      className={`${base} ${compact ? 'min-h-control' : 'min-h-action'} ${variants[variant]} ${className}`}
     >
       {loading && <Spinner />}
       {children}
