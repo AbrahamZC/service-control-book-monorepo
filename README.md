@@ -2,7 +2,13 @@
 
 Aplicación web para registrar servicios de GAPSI, asignar responsables y equipos, comparar planificación y ejecución, y conservar evidencias. Al crear un servicio se notificará por correo mediante n8n.
 
-**Etapa actual** — Preparación con Spec Driven Development (SDD). El repositorio contiene la estructura y las especificaciones en revisión. Todavía no hay aplicaciones ejecutables, dependencias ni despliegues.
+**Etapa actual** — Portada provisional para verificar el despliegue de la web. Funciona sin API, credenciales ni base de datos. El acceso corporativo y el CRUD quedan para las siguientes etapas.
+
+## Ejecución de la web
+
+Desde `apps/web`, con Node.js 22.18 o compatible, ejecutar `npm ci --include=dev` y `npm run dev`. Para comprobar la compilación de producción, ejecutar `npm run build` y después `npm run preview`.
+
+En Vercel seleccionar Vite y la raíz del repositorio (`./`). El archivo [vercel.json](vercel.json) configura la instalación, la compilación y la salida en `apps/web/dist`.
 
 ## Mapa del monorepo
 

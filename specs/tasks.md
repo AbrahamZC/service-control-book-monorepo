@@ -1,6 +1,11 @@
 # Tareas del SCB
 
-**Etapa actual** — Preparación. La siguiente tarea es T-01. Las casillas indican revisión terminada, no solo existencia del archivo.
+**Etapa actual** — Despliegue inicial de la portada y revisión documental.
+
+## Despliegue inicial · SCB-06
+
+- [ ] T-WEB · Compilar React con Vite desde la raíz del monorepo y servir la portada de SCB sin API ni credenciales. Verificar el resultado local y la URL de Vercel antes de cerrar.
+  - Verificado localmente con Node 22.18, instalación limpia con npm ci, comprobación TypeScript y build de producción. Falta validar el despliegue remoto.
 
 ## Revisión documental
 

@@ -1,0 +1,9 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: Roboto, Arial, sans-serif;
+  --color-primary: #085cbc;
+  --color-canvas: #f5f5f5;
+  --color-ink: #333333;
+  --shadow-panel: 0 0 15px rgb(21 21 21 / 12%);
+}
