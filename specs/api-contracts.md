@@ -1,5 +1,11 @@
 # Contratos de API
 
+## Prueba de despliegue · SCB-06
+
+GET /health devuelve 200 si el proceso sirve HTTP. GET /health/db ejecuta SELECT 1 y devuelve 200 o 503. Ambos aceptan HEAD y solo informan el estado. Las consultas de salud no escriben datos ni requieren tablas.
+
+## Operaciones de negocio
+
 **Estado** — Inventario de operaciones para revisión. La comunicación prevista es HTTP con JSON. Rutas, métodos, esquemas y códigos de respuesta se concretarán al validar los flujos.
 
 | Requisito | Operación | Resultado esperado |

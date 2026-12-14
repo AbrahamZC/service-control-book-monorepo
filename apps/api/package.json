@@ -1,0 +1,16 @@
+{
+  "name": "scb-api",
+  "private": true,
+  "type": "module",
+  "engines": { "node": "22.x" },
+  "scripts": {
+    "build": "tsc",
+    "start": "node dist/server.js",
+    "test": "npm run build && node --test test/health.test.js"
+  },
+  "dependencies": { "postgres": "3.4.7" },
+  "devDependencies": {
+    "@types/node": "22.20.5",
+    "typescript": "6.0.3"
+  }
+}

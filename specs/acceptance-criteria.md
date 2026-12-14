@@ -14,6 +14,7 @@
 | CA-08 | SCB-05 | Se confirma un alta y luego se edita el servicio. | Genaro y el colaborador reciben el aviso correspondiente al alta. La edición no genera otro aviso. |
 | CA-09 | SCB-05 | La creación falla antes de persistir el servicio. | No se envía un aviso de alta. |
 | CA-10 | SCB-06 | Se accede al dominio provisional. | Se puede acceder con una cuenta autorizada y consultar servicios desde la web publicada. |
+| CA-11 | SCB-06 | Se consulta la API con y sin conexión a PostgreSQL. | /health responde 200 incluso sin base. /health/db devuelve 200 solo tras una consulta exitosa y 503 si falta conexión o falla. Ninguna respuesta expone credenciales. |
 
 CA-08 y CA-09 quedan diferidos con SCB-05 según D-06. La edición en CA-05 se verifica por la persistencia de los cambios.
 

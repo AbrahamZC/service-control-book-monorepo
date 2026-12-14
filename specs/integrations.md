@@ -19,6 +19,12 @@ Hay dos decisiones independientes.
 
 ## Gestión de plataformas · SCB-06
 
+### API de prueba
+
+En Render usar la rama `develop`, raíz `apps/api`, compilación `npm ci --include=dev && npm run build`, inicio `npm start` y Health Check Path `/health`. Render asigna PORT. Para ejecutar las pruebas locales usar `npm test` desde esa carpeta después de instalar.
+
+Guardar DATABASE_URL solo en el entorno privado de la API. Usar la URI de Session pooler de Supabase con la contraseña codificada como componente de URL. El cliente verifica el certificado TLS. No se requieren claves de la Data API. Validar con GET /health/db antes de habilitar operaciones de negocio. No se necesitan migraciones para SELECT 1.
+
 La plantilla local está en `.local/mcp/config.toml`. Codex lee la configuración del proyecto desde `.codex/config.toml` en la raíz del monorepo de confianza. Ambas ubicaciones se excluyen de Git. Usar los nombres `scb_vercel`, `scb_render` y `scb_supabase`. Activar cada servidor al identificar su destino y autorizarlo. La configuración del repositorio y los permisos concedidos en cada plataforma tienen alcances distintos.
 
 | Plataforma | Recurso previsto | Método acordado |
