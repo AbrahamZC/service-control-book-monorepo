@@ -1,29 +1,15 @@
-import { ArrowUpRight, Plus, Trash2 } from 'lucide-react'
+import { Plus, Trash2 } from 'lucide-react'
 import {
   Autocomplete, CurrencyInput, DatePicker, IconButton, Select, TextField,
 } from '../../design-system/components'
-import { optionLabel, replaceAt, validLink, type Lookups } from './model'
+import { UrlField } from './UrlField'
+import type { PickDrive } from './drivePicker'
+import { optionLabel, replaceAt, type Lookups } from './model'
 import type { SectionProps } from './validation'
 
-type WithLookups = SectionProps & { lookups: Lookups }
+type WithLookups = SectionProps & { lookups: Lookups; pickDrive: PickDrive }
 
-function UrlField({ id, label, value, error, onChange, readOnly, maxLength }: {
-  id: string; label: string; value: string; error?: string; onChange: (value: string) => void
-  readOnly: boolean; maxLength?: number
-}) {
-  if (readOnly) return (
-    <div className="min-w-0">
-      <div className="mb-1 text-xs text-muted">{label}</div>
-      {validLink(value) ? <a href={value} target="_blank" rel="noreferrer"
-        className="inline-flex max-w-full items-center gap-1 text-sm text-primary underline">
-        <span className="truncate">{value}</span><ArrowUpRight aria-hidden className="size-icon-sm shrink-0" />
-      </a> : <span className="text-sm">Sin enlace</span>}
-    </div>
-  )
-  return <TextField {...{ id, label, maxLength, value, error }} type="url" onChange={e => onChange(e.target.value)} />
-}
-
-export function Basic({ data, change, errors, readOnly, lookups }: WithLookups) {
+export function Basic({ data, change, errors, readOnly, lookups, pickDrive }: WithLookups) {
   const rows = data.participants
   return (
     <div className="grid gap-6">
@@ -37,9 +23,9 @@ export function Basic({ data, change, errors, readOnly, lookups }: WithLookups) 
             maxLength={readOnly ? undefined : 100} value={data[key]} readOnly={readOnly}
             error={errors[key]} onChange={e => change({ [key]: e.target.value })} />
         ))}
-        <UrlField id="folder" label="Folder del servicio" maxLength={200} value={data.folder}
+        <UrlField pickDrive={pickDrive} id="folder" label="Folder del servicio" maxLength={200} value={data.folder}
           error={errors.folder} readOnly={readOnly} onChange={folder => change({ folder })} />
-        <UrlField id="status" label="Liga del estatus" maxLength={100} value={data.status}
+        <UrlField pickDrive={pickDrive} id="status" label="Liga del estatus" maxLength={100} value={data.status}
           error={errors.status} readOnly={readOnly} onChange={status => change({ status })} />
       </div>
       <div>
@@ -105,7 +91,7 @@ export function Planned({ data, change, errors, readOnly }: SectionProps) {
   )
 }
 
-export function Log({ data, change, errors, readOnly, lookups }: WithLookups) {
+export function Log({ data, change, errors, readOnly, lookups, pickDrive }: WithLookups) {
   return (
     <div>
       <h2 className="mb-2 text-lg font-semibold">Eventos y evidencias</h2>
@@ -122,9 +108,9 @@ export function Log({ data, change, errors, readOnly, lookups }: WithLookups) {
               <div className="grid gap-5 sm:grid-cols-[9.5rem_minmax(0,1fr)_minmax(0,1fr)]">
                 <DatePicker id={'date-' + code} label="Fecha" value={date} readOnly={readOnly} error={errors['date-' + code]}
                   onChange={e => update({ date: e.target.value })} />
-                <UrlField id={'email-' + code} label="Enlace al correo" value={email} readOnly={readOnly}
+                <UrlField pickDrive={pickDrive} id={'email-' + code} label="Enlace al correo" value={email} readOnly={readOnly}
                   error={errors['email-' + code]} onChange={email => update({ email })} />
-                <UrlField id={'video-' + code} label="Enlace al video" value={video} readOnly={readOnly}
+                <UrlField pickDrive={pickDrive} id={'video-' + code} label="Enlace al video" value={video} readOnly={readOnly}
                   error={errors['video-' + code]} onChange={video => update({ video })} />
               </div>
             </section>

@@ -79,3 +79,12 @@ Al ejecutar de nuevo el comando, el lanzador pasa esa ruta a Prisma Migrate medi
 Antes de habilitar las operaciones de negocio, comprobar la versión aplicada, los permisos y las 55 opciones de catálogo. Mantener `scb` fuera de los esquemas expuestos por la Data API y vincular una cuenta de ejecución de privilegios mínimos a `scb_api`. La comprobación de salud solo ejecuta `SELECT 1`.
 
 Antes de publicar se verificarán la URL de la API para la web, los orígenes permitidos, los retornos de Google y la configuración privada del servidor. Las claves de administración y de MCP quedan fuera de la aplicación y del repositorio.
+
+## Google Picker opcional · D-22
+
+1. Usar el proyecto de Google Cloud del login. Habilitar Google Picker API y Google Drive API en [Biblioteca](https://console.cloud.google.com/apis/library). Revisar el permiso `https://www.googleapis.com/auth/drive.file` en Google Auth Platform → Acceso a los datos. Se pide al pulsar el icono de Drive.
+2. En [Credenciales](https://console.cloud.google.com/apis/credentials), verificar los orígenes JavaScript del cliente OAuth web indicados en la etapa 4. Crear una clave de navegador restringida a las dos API. Permitir los sitios `https://service-control-book-monorepo-izyx-ebon.vercel.app/*`, `http://localhost:5173/*` y `https://docs.google.com/*` según la [guía de Google Picker](https://developers.google.com/workspace/drive/picker/guides/web-picker-sample).
+3. En Vercel y para desarrollo en `apps/web/.env.local`, fijar `VITE_GOOGLE_CLIENT_ID` igual a `GOOGLE_CLIENT_ID` de Render, `VITE_GOOGLE_PICKER_API_KEY` con la clave restringida y `VITE_GOOGLE_PICKER_APP_ID` con el número de proyecto de IAM y administración → Configuración. Las tres variables son públicas en la compilación. No incluir el secreto de OAuth. Reiniciar Vite o volver a desplegar Vercel.
+4. Comprobar CA-44 con la cuenta institucional. Elegir una carpeta, un documento y una evidencia, cancelar otra selección y pegar una URL externa. Guardar y recargar. Revisar que los destinatarios ya tengan permisos en Drive. SCB no cambia permisos ni copia archivos. El acceso temporal de Drive se usa en memoria en el navegador y nunca se envía a Render.
+
+Si faltan credenciales o la organización bloquea Drive se pueden seguir pegando enlaces HTTPS. El selector de evidencias permite archivos de Drive. Los enlaces directos de Gmail se pegan manualmente.

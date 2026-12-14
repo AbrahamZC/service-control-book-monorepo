@@ -5,6 +5,14 @@ import { costInCents, modes, money, optionLabel, replaceAt, validOccupation, typ
 import { useCalendar, shift } from './useCalendar'
 import type { SectionProps } from './validation'
 
+const occupationColors = new Map([
+  ['COM', 'bg-success-surface text-success'],
+  ['VAC', 'bg-vacation-surface text-vacation'],
+  ['INC', 'bg-nav-active text-ink'],
+  ['AUS', 'bg-error-surface text-error-text'],
+  ['FES', 'bg-holiday-surface text-holiday'],
+])
+
 const monthFormat = new Intl.DateTimeFormat('es-MX', { month: 'long', year: 'numeric', timeZone: 'UTC' })
 const shortDate = new Intl.DateTimeFormat('es-MX', { day: 'numeric', month: 'short', timeZone: 'UTC' })
 
@@ -102,10 +110,15 @@ export function Team({ data, change, original, lookups, readOnly, month, onMonth
         </div>
         {!readOnly && <div className="grid gap-1 text-xs">
           <p>Escribe de 1 a 24 horas o un código. Usa las flechas para cambiar de celda y Supr para vaciarla.</p>
-          <p className="text-muted">{special.map(item => item.value + ' · ' + item.label).join('  /  ')}</p>
           <datalist id="occupations">{lookups.occupations.map(item =>
             <option key={item.value} value={item.value}>{item.label}</option>)}</datalist>
         </div>}
+        <ul aria-label="Tipos de ocupación" className="flex flex-wrap gap-x-4 gap-y-2 text-xs">
+          {special.map(({ value, label }) => <li key={value} className="flex items-center gap-1.5">
+            <strong className={`rounded-control px-1.5 py-1 ${occupationColors.get(value) ?? ''}`}>{value}</strong>
+            {label}
+          </li>)}
+        </ul>
         {days.filter(day => day.holiday && visible.includes(day.date.slice(0, 7))).map(day => <p key={day.date} className="text-xs text-warning">
           <strong>Festivo · {shortDate.format(new Date(day.date))}</strong> · {day.holiday}
         </p>)}
@@ -152,11 +165,12 @@ export function Team({ data, change, original, lookups, readOnly, month, onMonth
                     const value = member.days[mode][date] ?? ''
                     const label = `${person(member)} · ${member.profile} · ${mode} · ${date}`
                     const invalid = !validOccupation(value)
+                    const color = occupationColors.get(value)
                     return (
-                      <td key={date} className={`h-control min-w-12 border-r border-b border-divider ${holiday ? 'bg-warning-surface' : weekend ? 'bg-canvas' : ''}`}>
+                      <td key={date} className={`h-control min-w-12 border-r border-b border-divider ${color ? color + ' font-semibold' : holiday ? 'bg-warning-surface' : weekend ? 'bg-canvas' : ''}`}>
                         {readOnly ? <span title={label}>{value || '–'}</span> :
                           <input id={`cell-${i}-${mode}-${date}`} list="occupations" aria-label={label} value={value}
-                            className="size-full w-12 text-center uppercase outline-offset-[-2px] focus:bg-primary-soft aria-invalid:bg-error-surface aria-invalid:text-error-text [&::-webkit-calendar-picker-indicator]:hidden!"
+                            className={`size-full w-12 text-center uppercase outline-offset-[-2px] ${color ? 'bg-transparent' : 'focus:bg-primary-soft'} aria-invalid:bg-error-surface aria-invalid:text-error-text [&::-webkit-calendar-picker-indicator]:hidden!`}
                             aria-invalid={invalid} aria-describedby={invalid ? 'occupation-error' : undefined}
                             autoComplete="off" onFocus={e => {
                               e.currentTarget.select()

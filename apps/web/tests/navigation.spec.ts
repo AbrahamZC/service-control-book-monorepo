@@ -87,6 +87,31 @@ test('CA-20 · rutas de Servicios, recarga e historial con lecturas autenticadas
   expect(apiRequests.every(url => url.startsWith('https://scb.test/api/'))).toBe(true)
 })
 
+test('CA-43 y CA-44 · conservar pestaña y filtros, pegar enlaces sin configurar Drive', async ({ page }) => {
+  await page.route('**/api/lookups', route => route.fulfill({ json: {
+    serviceTypes: [], roles: [], events: [], occupations: [], staff: [], profiles: [], holidays: [],
+  } }))
+  await page.route('**/api/services/24', route => route.fulfill({ json: {
+    id: '24', name: 'Referencia', canManage: true, type: 'PRY', participants: [], milestones: [], team: [],
+    log: [], annex: '', businessId: '', status: '', folder: 'https://example.org/antes', budget: '', effort: '',
+  } }))
+  for (const name of ['Información básica', 'Planificado', 'Equipo', 'Bitácora']) {
+    await page.goto('/services/24?page=2')
+    await page.getByRole('tab', { name }).click()
+    await page.getByRole('link', { name: 'Editar servicio' }).click()
+    await expect(page).toHaveURL('/services/24/edit?page=2')
+    await expect(page.getByRole('tab', { name, selected: true })).toBeVisible()
+  }
+  await page.getByRole('tab', { name: 'Información básica' }).click()
+  await page.getByRole('button', { name: 'Elegir carpeta de Google Drive' }).click()
+  await expect(page.getByText(/Drive no está configurado/)).toBeVisible()
+  const folder = page.getByLabel('Folder del servicio')
+  await expect(folder).toHaveValue('https://example.org/antes')
+  await folder.fill('https://example.org/manual')
+  await expect(folder).toHaveValue('https://example.org/manual')
+  await expect(page.getByText(/Drive no está configurado/)).toHaveCount(0)
+})
+
 test('CA-20 · sesión activa, rutas desconocidas y retorno al inicio', async ({ page }) => {
   await page.goto('/login')
   await expect(page).toHaveURL('/')

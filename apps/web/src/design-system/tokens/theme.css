@@ -35,6 +35,10 @@
   --color-success: #106641;
   --color-warning-surface: #fff5dc;
   --color-warning: #824600;
+  --color-vacation-surface: #ede4ff;
+  --color-vacation: #632ea0;
+  --color-holiday-surface: #fff099;
+  --color-holiday: #694900;
   --color-overlay: rgb(13 30 52 / 40%);
 
   --spacing: 0.25rem;

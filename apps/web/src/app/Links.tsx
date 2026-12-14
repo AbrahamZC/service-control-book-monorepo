@@ -5,8 +5,8 @@ import { primaryAction } from '../design-system/components'
 
 type LinkProps = { to: string; children: ReactNode }
 
-export function ActionLink({ to, children }: LinkProps) {
-  return <Link to={to} className={primaryAction}>{children}</Link>
+export function ActionLink({ to, state, children }: LinkProps & { state?: unknown }) {
+  return <Link to={to} state={state} className={primaryAction}>{children}</Link>
 }
 
 export function BackLink({ to, children }: LinkProps) {

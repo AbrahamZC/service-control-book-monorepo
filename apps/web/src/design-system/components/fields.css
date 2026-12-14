@@ -36,6 +36,8 @@
   .scb-field:has(.scb-control:placeholder-shown:not(:focus)[placeholder=" "]) .scb-label {
     @apply top-5 bg-transparent text-base;
   }
+  .scb-control:has(+ .scb-end-action) { @apply pr-11; }
+  .scb-field:has(.scb-end-action) .scb-label,
   .scb-field:has([role="combobox"]:placeholder-shown) .scb-label {
     max-width: calc(100% - 3.5rem);
   }

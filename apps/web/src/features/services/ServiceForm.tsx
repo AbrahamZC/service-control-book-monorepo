@@ -7,6 +7,7 @@ import { Alert, Button, Card, Dialog, Toast } from '../../design-system/componen
 import { message, request, ServiceError } from './api'
 import { monthOf, type Lookups, type Service } from './model'
 import { Basic, Log, Planned } from './Sections'
+import { useDrivePicker } from './drivePicker'
 import { Team } from './Team'
 import { validate, type Errors } from './validation'
 
@@ -17,11 +18,10 @@ const tabs = [
   { label: 'Bitácora', icon: ClipboardList },
 ]
 
-type Props = { initial: Service; lookups: Lookups; readOnly: boolean; back: string }
+type Props = { initial: Service; lookups: Lookups; readOnly: boolean; back: string; tab: number; setTab: (tab: number) => void }
 
-export function ServiceForm({ initial, lookups, readOnly, back }: Props) {
+export function ServiceForm({ initial, lookups, readOnly, back, tab, setTab }: Props) {
   const [data, setData] = useState(initial)
-  const [tab, setTab] = useState(0)
   const [month, setMonth] = useState('')
   const [submitted, setSubmitted] = useState(false)
   const [touched, setTouched] = useState<Set<string>>(new Set())
@@ -29,6 +29,7 @@ export function ServiceForm({ initial, lookups, readOnly, back }: Props) {
   const [invalidField, setInvalidField] = useState('')
   const [duplicate, setDuplicate] = useState('')
   const [busy, setBusy] = useState(false)
+  const pickDrive = useDrivePicker(!readOnly)
   const { retry } = useSession()
   const navigate = useNavigate()
   const { search, state } = useLocation()
@@ -142,10 +143,10 @@ export function ServiceForm({ initial, lookups, readOnly, back }: Props) {
           const id = e.target.id
           if (!readOnly && id && !id.startsWith('cell-')) setTouched(old => new Set(old).add(id))
         }}>
-        {tab === 0 && <Basic {...props} />}
+        {tab === 0 && <Basic {...props} pickDrive={pickDrive} />}
         {tab === 1 && <Planned {...props} />}
         {tab === 2 && <Team {...props} original={initial.team} month={month || monthOf(data)} onMonth={setMonth} />}
-        {tab === 3 && <Log {...props} />}
+        {tab === 3 && <Log {...props} pickDrive={pickDrive} />}
       </div>
       {!readOnly && <div className="sticky bottom-0 z-5 -mx-1 flex flex-wrap items-center justify-end gap-2 border-t border-divider bg-surface px-1 py-3">
         {dirty && <span className="mr-auto hidden text-xs text-muted sm:block">Cambios sin guardar</span>}

@@ -9,12 +9,14 @@ export const session = () => ({
 })
 
 // Servir los archivos compilados en memoria evita usar un puerto o una API real.
-export async function compile(withCatalog: boolean) {
+export async function compile(withCatalog: boolean, picker = false) {
   const result = await build({
     logLevel: 'error',
     define: {
       'import.meta.env.VITE_API_URL': JSON.stringify(api),
       'import.meta.env.VITE_GOOGLE_CLIENT_ID': JSON.stringify(clientId),
+      'import.meta.env.VITE_GOOGLE_PICKER_API_KEY': JSON.stringify(picker ? 'key-test' : ''),
+      'import.meta.env.VITE_GOOGLE_PICKER_APP_ID': JSON.stringify(picker ? '12345' : ''),
       ...(withCatalog && { 'import.meta.env.DEV': 'true' }),
     },
     build: { write: false },

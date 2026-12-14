@@ -11,7 +11,7 @@ let user: Person
 const harnessUrl = new URL('../../api/test/services-harness.js', import.meta.url)
 test.skip(!existsSync(new URL('../../api/dist/app.js', import.meta.url)), 'Primero compilar la API para el ensayo conjunto.')
 test.beforeAll(async () => {
-  files = await compile(false)
+  files = await compile(false, true)
   const { createHarness } = await import(harnessUrl.href)
   db = await createHarness()
   user = await db.user('Alba')
@@ -23,6 +23,7 @@ test.beforeEach(async ({ page }) => {
   await page.route('https://scb.test/api/**', async route => {
     const req = route.request()
     const url = new URL(req.url())
+    expect(req.postData() ?? '').not.toContain('drive-token-test')
     const result = await user.request(url.pathname + url.search, req.method(), req.postData() ?? undefined)
     await route.fulfill({ status: result.status, contentType: 'application/json', body: JSON.stringify(result.body) })
   })
@@ -79,7 +80,12 @@ test('CA-33, CA-38 y CA-39 · filtros, paginación y consulta sin permisos de ed
   await expect(page.getByText('Solo tienes acceso de consulta a este servicio.')).toBeVisible()
 })
 
-test('CA-18, CA-34 a CA-37 y CA-41 · alta, cuatro pestañas, recarga, edición y baja con la API', async ({ page }, info) => {
+const codes = [
+  ['VAC', 'rgb(237, 228, 255)'], ['COM', 'rgb(229, 246, 237)'], ['INC', 'rgb(235, 235, 235)'],
+  ['AUS', 'rgb(255, 230, 230)'], ['FES', 'rgb(255, 240, 153)'],
+]
+
+test('CA-18, CA-34 a CA-37 y CA-41 a CA-43 · alta, cuatro pestañas, recarga, edición y baja con la API', async ({ page }, info) => {
   test.setTimeout(60000)
   await page.goto('/services/new')
   await button(page, 'Crear servicio').click()
@@ -119,6 +125,12 @@ test('CA-18, CA-34 a CA-37 y CA-41 · alta, cuatro pestañas, recarga, edición 
   await actual.fill('6')
   await actual.press('ArrowRight')
   await page.keyboard.type('vac')
+  for (const [i, [code, bg]] of codes.entries()) {
+    const input = page.getByLabel('Ana Ejemplo · DAN · Real · 2026-07-0' + (i + 2))
+    if (i) await input.fill(code)
+    await expect(input).toHaveValue(code)
+    await expect(input.locator('..')).toHaveCSS('background-color', bg)
+  }
   await expect(page.getByText('Día de la independencia', { exact: false }).first()).toContainText('Día del niño')
   await expect(page.getByText('$136.00 MXN', { exact: true })).toBeVisible()
   await expect(page.getByText('$102.00 MXN', { exact: true })).toBeVisible()
@@ -172,10 +184,17 @@ test('CA-18, CA-34 a CA-37 y CA-41 · alta, cuatro pestañas, recarga, edición 
   await expect(page.getByText('$136.00 MXN', { exact: true })).toBeVisible()
   await expect(page.getByText('$102.00 MXN', { exact: true })).toBeVisible()
   await expect(page.getByTitle('Ana Ejemplo · DAN · Plan · 2026-07-01')).toHaveText('8')
-  await expect(page.getByTitle('Ana Ejemplo · DAN · Real · 2026-07-02')).toHaveText('VAC')
+  for (const [i, [code, bg]] of codes.entries()) {
+    const cell = page.getByTitle('Ana Ejemplo · DAN · Real · 2026-07-0' + (i + 2))
+    await expect(cell).toHaveText(code)
+    await expect(cell.locator('..')).toHaveCSS('background-color', bg)
+  }
   await tab(page, 'Bitácora')
   await expect(page.getByRole('link', { name: 'https://example.org/b' })).toBeVisible()
   await page.getByRole('link', { name: 'Editar servicio' }).click()
+  await expect(page.getByRole('tab', { name: 'Bitácora', selected: true })).toBeVisible()
+  await expect(page.getByLabel('Enlace al video').first()).toHaveValue('https://example.org/b')
+  await tab(page, 'Información básica')
   await page.getByLabel('Nombre del servicio').fill('Integración revisada')
   await button(page, 'Guardar cambios').click()
   await expect(page.getByRole('heading', { name: 'Detalle del servicio' })).toBeVisible()
@@ -247,10 +266,112 @@ test('CA-34 y CA-37 · errores de guardado, duplicado, cancelar, historial y des
     await tab(page, label)
     await fits(page)
   }
-  await page.screenshot({ path: info.outputPath('bitacora-movil.png') })
+  await page.screenshot({ path: info.outputPath('bitacora-movil.png'), animations: 'disabled' })
   await page.getByRole('link', { name: 'Volver a Servicios' }).click()
   await button(page, 'Descartar').click()
   await expect(page).toHaveURL('/services')
+})
+
+test('CA-44 · Google Picker opcional, cancelación, permisos y persistencia de enlaces', async ({ page }, info) => {
+  await page.route('https://accounts.google.com/gsi/client**', route => route.fulfill({
+    contentType: 'text/javascript',
+    body: `
+      let requests = 0
+      window.google = { accounts: { id: {}, oauth2: {
+        initTokenClient(options) {
+          if (options.scope !== 'https://www.googleapis.com/auth/drive.file' ||
+            options.client_id !== 'tests.apps.googleusercontent.com' || options.hd !== 'grupoasesores.com.mx')
+            throw Error('OAuth inesperado')
+          return { requestAccessToken() {
+            if (++requests === 1) options.callback({ error: 'access_denied' })
+            else options.callback({ access_token: 'drive-token-test', expires_in: 3600 })
+          } }
+        },
+        hasGrantedAllScopes() { return true }
+      } } }
+    `,
+  }))
+  await page.route('https://apis.google.com/js/api.js', route => route.fulfill({
+    contentType: 'text/javascript',
+    body: `
+      const results = [
+        { action: 'cancel' },
+        { action: 'picked', docs: [{ mimeType: 'application/vnd.google-apps.folder', url: 'https://drive.google.com/drive/folders/abc' }] },
+        { action: 'picked', docs: [{ id: 'doc_123', url: 'https://docs.google.com/document/d/doc_123/edit?usp=' + 'a'.repeat(80) }] },
+        { action: 'picked', docs: [{ url: 'https://drive.google.com/file/d/video/view' }] },
+        { action: 'error' }
+      ]
+      window.gapi = { load(name, options) {
+        if (name !== 'picker') return options.onerror()
+        window.google.picker = {
+          DocsViewMode: { LIST: 'list' }, Action: { PICKED: 'picked', CANCEL: 'cancel', ERROR: 'error' },
+          DocsView: class {
+            setMode() { return this }
+            setIncludeFolders() { return this }
+            setEnableDrives() { return this }
+            setSelectFolderEnabled(folder) { this.folder = folder; return this }
+            setMimeTypes(mime) { this.mime = mime; return this }
+          },
+          PickerBuilder: class {
+            setAppId(value) { if (value !== '12345') throw Error(); return this }
+            setDeveloperKey(value) { if (value !== 'key-test') throw Error(); return this }
+            setOAuthToken(value) { if (value !== 'drive-token-test') throw Error(); return this }
+            setOrigin(origin) { if (origin !== location.origin) throw Error(); return this }
+            setLocale(locale) { return this }
+            addView(view) {
+              if (view.folder !== (results.length >= 4) || view.folder && view.mime !== 'application/vnd.google-apps.folder')
+                throw Error('Vista equivocada')
+              return this
+            }
+            setCallback(callback) { this.callback = callback; return this }
+            build() { return { setVisible: () => this.callback(results.shift()), dispose() {} } }
+          }
+        }
+        options.callback()
+      } }
+    `,
+  }))
+
+  await page.goto('/services/new')
+  await page.getByLabel('Nombre del servicio').fill('Enlaces de Drive')
+  await page.getByLabel('Tipo de servicio').selectOption('CAP')
+  const folder = page.getByLabel('Folder del servicio')
+  const status = page.getByLabel('Liga del estatus')
+  const chooseFolder = button(page, 'Elegir carpeta de Google Drive')
+  const chooseFile = button(page, 'Elegir archivo de Google Drive')
+  await folder.fill('https://example.org/original')
+  await chooseFolder.click()
+  await expect(page.getByText(/Sin permiso de Drive/)).toBeVisible()
+  await chooseFolder.click()
+  await expect(chooseFolder).toHaveAttribute('aria-busy', 'false')
+  await expect(folder).toHaveValue('https://example.org/original')
+  await chooseFolder.press('Enter')
+  await expect(folder).toHaveValue('https://drive.google.com/drive/folders/abc')
+  await chooseFile.click()
+  await expect(status).toHaveValue('https://drive.google.com/open?id=doc_123')
+  await page.screenshot({ path: info.outputPath('drive.png') })
+  await tab(page, 'Bitácora')
+  await expect(chooseFile).toHaveCount(30)
+  await chooseFile.nth(3).click()
+  const video = page.getByLabel('Enlace al video').nth(1)
+  await expect(video).toHaveValue('https://drive.google.com/file/d/video/view')
+  await expect(page.getByLabel('Enlace al video').first()).toHaveValue('')
+  await chooseFile.nth(3).click()
+  await expect(page.getByText(/No se pudo abrir Drive/)).toBeVisible()
+  await expect(video).toHaveValue('https://drive.google.com/file/d/video/view')
+  await page.getByLabel('Enlace al correo').nth(1).fill('https://example.org/correo')
+  await button(page, 'Crear servicio').click()
+  await expect(page.getByRole('heading', { name: 'Detalle del servicio' })).toBeVisible()
+  await page.reload()
+  await expect(page.getByRole('link', { name: 'https://drive.google.com/open?id=doc_123' })).toBeVisible()
+  await expect(chooseFolder).toHaveCount(0)
+  await tab(page, 'Bitácora')
+  await expect(chooseFile).toHaveCount(0)
+  await expect(page.getByRole('link', { name: 'https://example.org/correo' })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'https://drive.google.com/file/d/video/view' })).toBeVisible()
+  await page.getByRole('link', { name: 'Editar servicio' }).click()
+  await expect(chooseFile).toHaveCount(30)
+  await expect(video).toHaveValue('https://drive.google.com/file/d/video/view')
 })
 
 test('CA-37 y CA-40 · alta mínima en mis servicios y caducidad durante edición', async ({ page }) => {

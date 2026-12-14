@@ -1,11 +1,11 @@
-import { useState, type ComponentProps, type ChangeEvent } from 'react'
+import { useState, type ComponentProps, type ChangeEvent, type ReactNode } from 'react'
 import { ChevronDown } from 'lucide-react'
 import { FormField, type FieldProps } from './FormField'
 
 type NativeField<T extends 'input' | 'textarea' | 'select'> =
   FieldProps & Omit<ComponentProps<T>, keyof FieldProps | 'type' | 'size'>
 
-type TextProps = NativeField<'input'> & { type?: 'text' | 'email' | 'url' | 'tel' | 'search' | 'password' }
+type TextProps = NativeField<'input'> & { endAction?: ReactNode; type?: 'text' | 'email' | 'url' | 'tel' | 'search' | 'password' }
 type AreaProps = NativeField<'textarea'>
 
 function useCounter({ value, defaultValue, maxLength }: Pick<TextProps, 'value' | 'defaultValue' | 'maxLength'>) {
@@ -19,11 +19,14 @@ function useCounter({ value, defaultValue, maxLength }: Pick<TextProps, 'value' 
   }
 }
 
-export function TextField({ label, hint, error, className, onChange, ...input }: TextProps) {
+export function TextField({ label, hint, error, className, onChange, endAction, ...input }: TextProps) {
   const { counter, update } = useCounter(input)
   return (
     <FormField {...{ label, hint, error, className, counter }} id={input.id} required={input.required} disabled={input.disabled}>
-      {field => <input placeholder=" " {...input} {...field} onChange={e => { update(e); onChange?.(e) }} />}
+      {field => <>
+        <input placeholder=" " {...input} {...field} onChange={e => { update(e); onChange?.(e) }} />
+        {endAction && <div className="scb-end-action absolute top-0 right-0">{endAction}</div>}
+      </>}
     </FormField>
   )
 }

@@ -33,6 +33,8 @@ Para Vercel y Render usar la [configuración de Google](specs/integrations.md) y
 
 En local, añadir `GOOGLE_CLIENT_ID` al `.env` de `apps/api` junto a la conexión de ejecución. Para desarrollo, usar `CORS_ORIGIN=http://localhost:5173` en `apps/api/.env.local` y `VITE_API_URL=http://localhost:10000` en `apps/web/.env.local`. Desde la raíz, ejecutar `npm --prefix apps/api run dev` y `npm --prefix apps/web run dev` en dos terminales. Abrir [localhost](http://localhost:5173/login). La web usa el ID público informado por la API si se omite `VITE_GOOGLE_CLIENT_ID`.
 
+Para activar el [selector opcional de Google Drive](specs/integrations.md#google-picker-opcional--d-22) en los vínculos de Servicios, configurar las tres variables de Google de la web y volver a compilar. La captura manual sigue disponible.
+
 En desarrollo, abrir **Sistema de diseño** al final del menú o ir a `/dev/design-system`. El [catálogo](specs/design-system.md) funciona sin credenciales ni backend. El botón «Ir a Inicio» permite volver a la aplicación. Para comprobar la conexión, la web debe tener `VITE_API_URL` y la API debe admitir su origen. Consultar [integraciones](specs/integrations.md).
 
 Para ejecutar la suite completa desde la raíz, usar `npm --prefix apps/api test` y luego `npm --prefix apps/web test -- --workers=2`. Las [pruebas de Servicios](apps/web/tests/services.spec.ts) requieren la compilación de la API y se omiten si no existe. Usan el listener HTTP real con Prisma y PostgreSQL en memoria. Las pruebas de autenticación simulan Google. Playwright usa Chrome en Windows. En otros sistemas se puede instalar el navegador con `npx playwright install chromium`.

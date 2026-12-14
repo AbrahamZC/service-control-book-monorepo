@@ -1,6 +1,6 @@
 # Tareas del SCB
 
-**Etapas activas · [8. Refinamiento](tasks/08-testing.md) y  [7. Validación publicada](tasks/07-integration.md).** CRUD verificado en Vercel con una cuenta. Queda comprobar el cambio de permisos con una segunda cuenta y registrar las versiones publicadas en INT-05.
+**Etapas activas · [8. Refinamiento](tasks/08-testing.md) y [7. Validación publicada](tasks/07-integration.md).** CRUD verificado en Vercel con una cuenta. Queda comprobar el cambio de permisos con una segunda cuenta y registrar las versiones publicadas en INT-05.
 
 | Etapa | Estado | Requisitos | Decisiones relacionadas |
 | --- | --- | --- | --- |
@@ -12,7 +12,7 @@
 | [5. Interfaces](tasks/05-interfaces.md) | Completada localmente | SCB-02 a SCB-04 | D-16 a D-18, P-01 a P-07 |
 | [6. Backend y CRUD](tasks/06-backend-crud.md) | Completada localmente | SCB-01, SCB-03 y SCB-04 | D-17, D-18, P-02 a P-08 |
 | [7. Integración](tasks/07-integration.md) | CRUD publicado verificado · INT-05 parcial | SCB-01 a SCB-04 | D-07, D-17, D-18 |
-| [8. Pruebas](tasks/08-testing.md) | Refinamiento en curso junto a INT-05 | SCB-01 a SCB-04, SCB-06 | P-01 |
+| [8. Pruebas](tasks/08-testing.md) | Refinamiento en curso junto a INT-05 | SCB-01 a SCB-04, SCB-06 | P-01, D-20 a D-22 |
 | [9. n8n](tasks/09-n8n.md) | Diferida | SCB-05 | D-06, P-09 |
 
 ## Evidencias de la etapa 0

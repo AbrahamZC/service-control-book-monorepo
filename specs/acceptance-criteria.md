@@ -50,6 +50,9 @@ Los resultados de ejecución se registran en [tareas](tasks.md) y sus fichas. Un
 | CA-39 | SCB-01 y SCB-03 | Intentar editar y dar de baja como creador, responsable, miembro del equipo y Staff ajeno al servicio. | Los tres primeros tienen permiso. El cuarto puede leer y recibe 403 si intenta escribir, aunque incluya su ID en el formulario. |
 | CA-40 | SCB-03 | Aplicar la migración 005 con registros previos y crear uno sin fechas. | No se inventan creadores anteriores. El alta figura para su creador por fecha de creación y se filtra por primer inicio o último fin cuando hay hitos fechados. |
 | CA-41 | SCB-03 | En Equipo desplazar entre meses, usar flechas y volver a Hoy en escritorio y móvil. | La etiqueta refleja los meses visibles separados por guion. Las flechas avanzan o retroceden un mes. Hoy centra y enfoca la fecha sin perder valores ni cambiar costos. Con movimiento reducido el cambio es inmediato. |
+| CA-42 | SCB-03 y SCB-04 | Capturar, guardar y consultar COM, VAC, INC, AUS y FES en Equipo. | Se distinguen en verde, violeta, gris, rojo y amarillo respectivamente. Siguen visibles los códigos y los costos solo incluyen horas. |
+| CA-43 | SCB-03 | Entrar en edición desde cualquier pestaña del detalle. | Se mantiene la sección activa y se conservan los filtros de navegación. |
+| CA-44 | SCB-03 | En alta y edición seleccionar carpeta, estatus y evidencias por Drive. Probar cancelación, fallo y captura manual. | Hay 2 accesos en Información básica y 30 en Bitácora, ninguno en consulta. Solo cambia el campo elegido. Se guardan URL HTTPS editables. Sin selección se conserva el valor. Verificar aparte OAuth y Picker reales. |
 
 CA-08 y CA-09 quedan diferidos con SCB-05 según D-06. La edición en CA-05 se verifica por la persistencia de los cambios.
 

@@ -17,29 +17,34 @@ type GoogleId = {
 }
 
 declare global {
-  interface Window { google?: { accounts?: { id?: GoogleId } } }
+  interface GoogleAccounts { id?: GoogleId }
+  interface GoogleServices { accounts?: GoogleAccounts }
+  interface Window { google?: GoogleServices }
 }
 
 let script: Promise<GoogleId> | undefined
 let onCredential: ((credential: string) => void) | undefined
 let currentNonce: string | undefined
 
-function loadGoogle() {
-  script ??= new Promise<GoogleId>((resolve, reject) => {
+export function loadGoogleScript(src: string) {
+  return new Promise<void>((resolve, reject) => {
     const tag = document.createElement('script')
-    const fail = () => reject(new Error('Google no disponible'))
+    const fail = () => { tag.remove(); reject(new Error('Google no disponible')) }
     const timeout = setTimeout(fail, 15000)
     tag.async = true
-    tag.src = 'https://accounts.google.com/gsi/client?hl=es'
-    tag.onload = () => {
-      clearTimeout(timeout)
-      const id = window.google?.accounts?.id
-      if (id) resolve(id)
-      else fail()
-    }
+    tag.src = src
+    tag.onload = () => { clearTimeout(timeout); resolve() }
     tag.onerror = () => { clearTimeout(timeout); fail() }
     document.head.appendChild(tag)
   })
+}
+
+export function loadGoogle() {
+  script ??= loadGoogleScript('https://accounts.google.com/gsi/client?hl=es').then(() => {
+    const id = window.google?.accounts?.id
+    if (!id) throw new Error('Google no disponible')
+    return id
+  }).catch(error => { script = undefined; throw error })
   return script
 }
 

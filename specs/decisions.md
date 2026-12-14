@@ -49,7 +49,11 @@ Las decisiones siguientes guían el [plan estable](implementation-plan.md). Cons
 
 **D-19 · Actualización solicitada por el usuario.** El título de `cc43a27` menciona la etapa 5, aunque también se entregaron el backend de la 6 y la integración local de la 7. El plan agrupa la entrega por resultado y conserva los números de etapa para enlazar las pruebas existentes. INT-05 concentra la verificación publicada. QA-03 reutilizará esa evidencia y repetirá los recorridos afectados por correcciones. Se mantiene el alcance de D-17 y D-18.
 
-**D-20 · Refinamiento de Equipo.** A pedido del usuario, sustituir la ventana fija de P-05 por desplazamiento continuo con flechas mensuales y acceso a Hoy. Conservar los festivos, los importes y los filtros del listado. La captura sigue vigente hasta resolver P-10.
+**D-20 · Refinamiento de Equipo.** A pedido del usuario, sustituir la ventana fija de P-05 por desplazamiento continuo con flechas mensuales y acceso a Hoy. Conservar los festivos, los importes y los filtros del listado. P-10 se resuelve en D-21.
+
+**D-21 · P-10 resuelta por el usuario.** Conservar una cantidad de horas o un código especial por celda, según RN-06, RN-11 y RN-12. Las iniciales C, V, I, A y F indican colores para los códigos existentes COM, VAC, INC, AUS y FES. No cambia el cálculo ni el catálogo.
+
+**D-22 · Continuidad de edición y vínculos.** Al pulsar Editar servicio se conserva la pestaña. El usuario solicita Google Picker opcional en los enlaces de alta y edición. Para Folder se selecciona una carpeta y para estatus y evidencias un archivo de Drive. Se conserva la captura libre HTTPS de P-03. La web solicita acceso por archivo al elegir y solo envía a SCB la URL. El login y el esquema no cambian.
 
 ## Preguntas abiertas
 
@@ -58,7 +62,6 @@ Las decisiones siguientes guían el [plan estable](implementation-plan.md). Cons
 | P-01 | ¿Basta una web adaptable? ¿Qué IR e instrumentos de GAPSI aplican? | [Alcance](requirements.md) |
 | P-02 | ¿Qué relaciones permitirán consultar, editar y dar de baja cada servicio en la base institucional `scb`? | [Funcional](functional-spec.md) |
 | P-08 | El usuario autorizó dos personas de Staff para la demostración, desarrollador y revisor. ¿Qué otros datos reales de Staff, partners y perfiles se autorizará cargar? | [Modelo](data-model.md) |
-| P-10 | ¿Horas y clasificación son excluyentes, pueden coexistir o se distribuyen entre varias categorías? Definir qué horas generan costo. | RN-06, RN-11 y RN-12 |
 | P-09 | Diferida por D-06. ¿Quién es el colaborador destinatario? ¿Cómo se configurará y activará n8n? ¿Qué ocurre si falla el envío? | [Integraciones](integrations.md) |
 
 Al resolver una pregunta, conservar su ID, registrar la respuesta y el motivo, y actualizar la especificación y los criterios afectados.

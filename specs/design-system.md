@@ -126,3 +126,9 @@ La tabla, las fechas, la moneda, los controles de selección, las alertas y los 
 ## Movimiento
 
 Animar el ancho del menú lateral y la entrada de paneles, submenús y diálogos. Respetar la preferencia de movimiento reducido también en el calendario.
+
+## Equipo y vínculos · D-21 y D-22
+
+Usar fondos verde para COM, violeta para VAC, gris para INC, rojo para AUS y amarillo para FES, con el código escrito y una leyenda. La ocupación tiene prioridad sobre el fondo del día. Mantener los festivos en el encabezado y el foco de teclado visible. Los matices son elecciones de implementación, pendientes de contraste con Figma.
+
+El campo de texto admite una acción a la derecha, accesible por teclado, con nombre explícito y espacio reservado para mantener legibles la etiqueta y el valor.
