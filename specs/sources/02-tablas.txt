@@ -1,0 +1,64 @@
+
+CATALOGS: (IdCatalog, Tipo, Llave, Valor)
+    Tipos de Servicios
+        - PRY - Proyectos
+        - STA - Staffing
+        - BOL - Bolsa de horas
+        - CAP - Capacitación interna
+    Tipos de Participación
+        - AUT - Autorizador
+        - PMI - Project Manager
+        - LIF - Líder Funcional
+        - LIT - Líder Técnico
+    Tipos de Bitácoras
+        - AUT - Correo y video de Autorización comercial
+        - KIF - Correo y video de Kickoff
+        - PLT - Correo y video de la Presentación del Plan de trabajo
+        - CDT - Correo y video Certificación Diseño Técnico con Sistemas
+        - DTO - Correo y video Certificación DT con OSI
+        - DTA - Correo y video Certificación DT con Arquitectura
+        - DTC - Correo y video Certificación DT con Calidad
+        - DEV - Correo y video Presentación y Entrega DEV
+        - SOL - Correo y video Explicación y solicitud de DEPENDENCIAS
+        - QAS - Correo y video Presentación y Entrega QA
+        - PLC - Correo y video Explicación Plan CutOver
+        - PRO - Correo y video Presentación y Entrega PROD
+        - TS1 - Correo y video Transfer Skill 1
+        - TS2 - Correo y video Transfer Skill 2
+        - TS3 - Correo y video Transfer Skill 3
+    Tipos de Ocupación
+        - Número entero entre 1 a 24 (horas)
+        - INC - Incapacidad
+        - COM - Compensación por sobre esfuerzo o buen desempeño
+        - VAC - Vacación
+        - AUS - Ausencia no determinada
+        - FES - Festivo
+    Tipos de Empleado
+        - INT - Interno
+        - PRO - Proveedor
+        - FRE - Freelancer
+
+PARTNERS: (IdPartner, Nombre, Contacto)
+    - Gapsi
+    - Rekluti
+    - Algorithm
+    - Acorde
+
+PROFILES: (IdProfile, Nombre, Tarifa x hora)
+    - PMS - Project Manager (x hora: 20 MXN)
+    - LDT - Líder Técnico (x hora: 25 MXN)
+    - DFE - Desarrollador Front End (x hora: 15 MXN)
+    - DBE - Desarrollador Back End (x hora: 15 MXN)
+    - DFS - Desarrollador Full Stack (x hora: 16 MXN)
+    - DAN - Desarrollador Android (x hora: 17 MXN)
+    - DIO - Desarrollador iOS (x hora: 18 MXN)
+
+STAFF: (IdStaff, IdPartner, Nombres, Apellidos, Género, Correo, Teléfono, Fecha Nacimiento)
+    - Pedro Alberto Pérez Pérez
+    - Alberto José Rómulo Mujica
+    - Luisa Ana Pérez Sian
+    - Carolina Albertina Martínez Martínez
+
+FESTIVOS: (IdFestivo, Fecha, Descripción)
+    - 04/07/2026 - Día de la independencia
+    - 04/07/2026 - Día del niño

@@ -1,0 +1,24 @@
+
+Req 01 - Crear una aplicación web/mobile que permita llevar de forma automatizada nuestro Service Control Book (S.C.B). Esta nueva aplicación deberá tener 2 funcionalidades principales:
+    1.- Autologin con Google Workspace.
+    2.- CRUD de Servicios.
+    Consideraciones:
+        - Se require header con Logo de Gapsi del lado izquierdo y el nombre del usuario que ingresó en la aplicación del lado derecho.
+        - Se requiere menú lateral izquierdo expandible y contraible a 2 niveles con las siguientes opciones:
+            - Inicio. (esta opción SI debe funcionar)
+            - Gestión de Staff. (esta opción no debe funcionar)
+            - Gestión de Perfiles. (esta opción no debe funcionar)
+            - Gestión de Servicios. (esta opción SI debe funcionar)
+            --------------
+            - Administración:
+                - Gestión de Catálogos. (esta opción no debe funcionar)
+                - Gestión de Días festivos. (esta opción no debe funcionar)
+        - Se debe crear todo con IA y refinar con Vibe Coding preferentemente SDD.
+        - Ver archivo "Secciones del Form.txt" para entender las secciones del formulario.
+        - Ver archivo "Tablas.txt" para entender las tablas utilizadas en la aplicación.
+        - Se debera publicar la aplicación en algún store o dominio provisionalmente. (20 días máximo)
+        - Usar las IR's y Stack que "El colaborador" conozca así como los Instrumentos del Framework de Gapsi según corresponda.
+        - Figma: https://www.figma.com/design/EWCxu86LTXjMMiRhplnc3s/Gapsi-UX-UI---Reference-Implementation?node-id=0-1&p=f&t=J2xjDQHlanu6jPf0-0
+        - La idea es que "El colaborador" no realice nada a mano sino que delegue todo a la IA incluso los refinamientos.
+
+Req 02 - Crear un flujo de trabajo con n8n para enviar correo a Genaro y "El colaborador" cada vez que se crea en Servicio en el Service Control Book (S.C.B).

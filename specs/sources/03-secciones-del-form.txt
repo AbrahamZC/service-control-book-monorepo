@@ -1,0 +1,64 @@
+
+SECCIÓN 1: Información básica:
+   - Nombre: <nombre del servicio>
+   - Tipo de servicio: <combobox seleccionable>
+   - Anexo: <texto-alfanumerico-longitud-100>
+   - ID: <texto-alfanumerico-longitud-100>
+   - Folder del servicio: <liga-libre-drive-longitud-200>
+   - Liga del estatus: <liga-libre-drive-longitud-100>
+   - Responsables (Pueden ser varios, uno o ninguno en cada segmento):
+      - Autorizadores
+        - [dd-mm/aaaa] - <STAFF>
+        - [dd-mm/aaaa] - <STAFF>
+      - Project Managers
+        - [dd-mm/aaaa] - <STAFF>
+        - [dd-mm/aaaa] - <STAFF>
+      - Líderes Funcionales
+        - [dd-mm/aaaa] - <STAFF>
+        - [dd-mm/aaaa] - <STAFF>
+      - Líderes Técnicos
+        - [dd-mm/aaaa] - <STAFF>
+        - [dd-mm/aaaa] - <STAFF>
+
+SECCION 2: PLANIFICADO:
+    - Costo: <moneda-2-decimales-con-simbolo> MXN.
+    - Esfuerzos: <numérico-4-digitos> hrs.
+    - Hitos (son 5 hitos estáticos cada uno con 2 calendar inicio y fin):
+        - Definiciones: Inicio: _________  - Fin: _________
+        - Desarrollos:  Inicio: _________  - Fin: _________
+        - SIT:          Inicio: _________  - Fin: _________
+        - UAT:          Inicio: _________  - Fin: _________
+        - GoLive:       Inicio: _________  - Fin: _________
+
+SECCION 3: EQUIPO:
+
+        ------ Team -----           JUL-26          AGO-26         SEPT-26   --- Costos ---
+    - <STAFF> - <PROFILE>  Plan   _ _ _ _ _ _    _ x _ _ _ _    _ x x _ x _  =  $10,000 MXN
+                           Real   _ _ _ _ _ _    _ x x x _ _    _ x x _ x _  =  $12,000 MXN
+   ----------------------------------------------------------------------------------------
+    - <STAFF> - <PROFILE>  Plan   _ _ _ _ _ _    _ x _ _ _ _    _ x x _ x _  =  $10,000 MXN
+                           Real   _ _ _ _ _ _    _ x _ _ _ _    _ x x _ x _  =  $12,000 MXN
+                                                                             ---------------
+                                                                             ---------------
+                                                                           Plan  $20,000 MXN
+                                                                           Real  $24,000 MXN
+
+    Las "x" solo podrán rellenarse con datos de la tablas "CATALOGS > Tipos Ocupación"
+
+SECCION 4: BITÁCORA (son 15 eventos estáticos)
+    - [dd-mm-aaaa] - <Correo y video de Autorización comercial> (link1 y link2 de evidencia)
+    - [dd-mm-aaaa] - <Correo y video de Kickoff> (link1 y link2 de evidencia)
+    - [dd-mm-aaaa] - <Correo y video de la Presentación del Plan de trabajo> (link1 y link2 de evidencia)
+    - [dd-mm-aaaa] - <Correo y video Certificación Diseño Técnico con Sistemas> (link1 y link2 de evidencia)
+    - [dd-mm-aaaa] - <Correo y video Certificación DT con OSI> (link1 y link2 de evidencia)
+    - [dd-mm-aaaa] - <Correo y video Certificación DT con Arquitectura> (link1 y link2 de evidencia)
+    - [dd-mm-aaaa] - <Correo y video Certificación DT con Calidad> (link1 y link2 de evidencia)
+    - [dd-mm-aaaa] - <Correo y video Presentación de Checklist Infra> (link1 y link2 de evidencia)
+    - [dd-mm-aaaa] - <Correo y video Explicación y solicitud de DEPENDENCIAS> (link1 y link2 de evidencia)
+    - [dd-mm-aaaa] - <Correo y video Presentación y Entrega DEV> (link1 y link2 de evidencia)
+    - [dd-mm-aaaa] - <Correo y video Presentación y Entrega QA> (link1 y link2 de evidencia)
+    - [dd-mm-aaaa] - <Correo y video Explicación Plan CutOver> (link1 y link2 de evidencia)
+    - [dd-mm-aaaa] - <Correo y video Presentación y Entrega PROD> (link1 y link2 de evidencia)
+    - [dd-mm-aaaa] - <Correo y video Transfer Skill 1> (link1 y link2 de evidencia)
+    - [dd-mm-aaaa] - <Correo y video Transfer Skill 2> (link1 y link2 de evidencia)
+    - [dd-mm-aaaa] - <Correo y video Transfer Skill 3> (link1 y link2 de evidencia)

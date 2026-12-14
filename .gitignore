@@ -1,0 +1,16 @@
+# Dependencias, compilación y pruebas
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+*.log
+
+# Configuración local
+/.codex/
+/.local/mcp/
+.env
+.env.*
+!.env.example
+.vercel/
+.supabase/
+supabase/.temp/
