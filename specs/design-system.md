@@ -1,6 +1,6 @@
 # Sistema de diseño
 
-**Estado** — Extracción inicial del 14/12/2026 para T-07. Pendiente de revisión. Se inspeccionaron propiedades de capas en [Componentes · Ciclo de vida de validación de input](https://www.figma.com/design/EWCxu86LTXjMMiRhplnc3s/Gapsi-UX-UI---Reference-Implementation?node-id=1-37933) y en [Flujos · Home](https://www.figma.com/design/EWCxu86LTXjMMiRhplnc3s/Gapsi-UX-UI---Reference-Implementation). Los valores corresponden a las variantes observadas. Los nombres semánticos del SCB son propuestas para Tailwind.
+**Estado** — Base de diseño del 14/12/2026 implementada en la [etapa 1](tasks/01-design-system.md). Los complementos de D-09 quedan sujetos a revisión visual. Se inspeccionaron propiedades de capas en [Componentes · Ciclo de vida de validación de input](https://www.figma.com/design/EWCxu86LTXjMMiRhplnc3s/Gapsi-UX-UI---Reference-Implementation?node-id=1-37933) y en [Flujos · Home](https://www.figma.com/design/EWCxu86LTXjMMiRhplnc3s/Gapsi-UX-UI---Reference-Implementation). Los valores corresponden a las variantes observadas. Los nombres de la tabla corresponden a las variables con prefijo `--color-` en [theme.css](../apps/web/src/design-system/tokens/theme.css).
 
 ## Ubicación y uso
 
@@ -14,7 +14,7 @@ Los controles compartidos concentran los estilos de campo, etiqueta, ayuda y err
 
 ## Colores
 
-| Token SCB propuesto | Figma | Valor | Aplicación observada |
+| Token SCB | Figma | Valor | Aplicación observada |
 | --- | --- | --- | --- |
 | `primary` | Color directo | #085CBC | Cabecera, acción principal, foco, iconos, divisor y menú activo |
 | `primary-disabled` | Color directo | #085CBC al 33 % | Relleno del botón principal inactivo |
@@ -23,8 +23,8 @@ Los controles compartidos concentran los estilos de campo, etiqueta, ayuda y err
 | `nav-active` | Surface/50 | #EBEBEB | Fondo de opción activa |
 | `divider` | Surface/75 | #D8D8D8 | Líneas horizontales de tabla |
 | `field-border` | Surface/100 | #C0C0C0 | Borde de campo en reposo |
-| `text-muted` | Surface/300 | #767676 | Marcador, ayuda de obligatoriedad y submenú inactivo |
-| `text` | Surface/500 - Key | #333333 | Cuerpo, valores ingresados, encabezados y celdas |
+| `muted` | Surface/300 | #767676 | Marcador, ayuda de obligatoriedad y submenú inactivo |
+| `ink` | Surface/500 - Key | #333333 | Cuerpo, valores ingresados, encabezados y celdas |
 | `error-surface` | Semantic/Error/50 | #FFE6E6 | Fondo del aviso de error del servidor |
 | `error` | Semantic/Error/500 - Key | #FF0000 | Borde, valor, etiqueta, ayuda y contador con error local |
 | `error-text` | Semantic/Error/700 | #B50000 | Mensaje de error del servidor |
@@ -93,11 +93,18 @@ El [catálogo](../apps/web/src/design-system/catalog/) permite probar las varian
 
 ### Ajustes propios del SCB · D-09
 
-- Los tamaños 12, 14, 16, 18, 20 y 32 px se convierten a rem con base de 16 px. Roboto en pesos 300, 400 y 600, con Arial y sans-serif de respaldo. Usar el tema para colores, radios, espaciado, alturas, iconos y sombras. Espaciado base de 4 px y excepciones medidas de 3 y 10 px.
+- Los tamaños 12, 14, 16, 18, 20 y 32 px se convierten a rem con base de 16 px. La web solicita Roboto a Google Fonts en pesos 300, 400 y 600, con Arial y sans-serif de respaldo. Usar el tema para colores, radios, espaciado, alturas, iconos y sombras. Espaciado base de 4 px y excepciones medidas de 3 y 10 px.
 - El botón primario de Figma declara 87 px arriba y abajo con alto fijo de 48 px. Se centra verticalmente el contenido con altura mínima 48 px, permitiendo texto largo. El primario inactivo conserva el relleno al 33 %. Las acciones de icono tienen nombre accesible.
 - Mantener rojo puro para el trazo de error. Usar rojo oscuro en los textos de error para mejorar la lectura sobre blanco. No comunicar estados solo por color. Un campo inválido conserva la ayuda asociada y antepone el error al contador. El foco de teclado lleva un indicador visible.
-- La búsqueda de opciones se opera por teclado y ratón. La fecha usa el selector del navegador. El importe admite centavos y presenta MXN al salir del campo. No calcular costos ni alterar las reglas monetarias del negocio desde los controles.
+- La búsqueda de opciones se opera por teclado y ratón. La fecha usa el selector del navegador. El importe se edita como texto decimal con punto o coma y se presenta en MXN al salir del campo. La versión actual admite hasta 13 dígitos enteros y 2 decimales. Este límite técnico se revisará con los importes de P-06. No calcular costos ni alterar las reglas monetarias del negocio desde los controles.
 - Punto de partida móvil. A partir de 640 px se pueden combinar columnas y desde 1024 px se habilita la composición amplia. Probar a 360 y 1280 px. Usar 16, 20 y 24 px para iconos. Los paneles laterales se limitan a 432 px o al ancho disponible.
 - Las variantes de puntero, solo lectura, avisos de éxito y advertencia, modal, paginación y adaptación son propuestas del SCB. La especificación de navegación se concreta en la etapa 2.
+
+| Token adicional del SCB | Valor | Uso |
+| --- | --- | --- |
+| `primary-hover`, `primary-soft` | #064B9B, #EDF5FF | Puntero sobre una acción y fondo de selección |
+| `success`, `success-surface` | #106641, #E5F6ED | Confirmación |
+| `warning`, `warning-surface` | #824600, #FFF5DC | Advertencia |
+| `overlay` | #0D1E34 al 40 % | Fondo detrás del diálogo o del panel lateral |
 
 Seguimiento y verificaciones en [DS-01 a DS-07](tasks/01-design-system.md).

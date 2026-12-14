@@ -1,5 +1,7 @@
 # Service Control Book · GAPSI
 
+Para verificar los controles y el botón de conexión, ejecutar `npm test` desde `apps/web`. La [suite de Playwright](apps/web/tests/design-system.spec.ts) usa Chrome en Windows. En otros sistemas se puede instalar el navegador con `npx playwright install chromium`. Vite compila las dos variantes en memoria. Las respuestas de la API se simulan y el catálogo se comprueba a 360 y 1280 px.
+
 Aplicación web para registrar servicios de GAPSI, asignar responsables y equipos, comparar planificación y ejecución, y conservar evidencias. La notificación por correo mediante n8n queda diferida.
 
 El [plan de implementación](specs/implementation-plan.md) define el orden de las entregas. Consulta [tareas](specs/tasks.md) para ver la etapa activa, las comprobaciones y las decisiones pendientes. La portada permite comprobar la API y PostgreSQL.

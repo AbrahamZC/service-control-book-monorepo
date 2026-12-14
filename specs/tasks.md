@@ -1,11 +1,11 @@
 # Tareas del SCB
 
-**Etapa activa · 1. Sistema de diseño.** Consultar la primera casilla pendiente en la ficha correspondiente. El [plan](implementation-plan.md) fija las entregas y sus criterios. Los cambios de estado se registran aquí y en las fichas.
+**Etapa 1 completada. Próxima etapa · [2. Layout y navegación](tasks/02-layout-navigation.md).** Comenzar por NAV-01 cuando se inicie la etapa. El [plan](implementation-plan.md) fija las entregas y sus criterios. Los cambios de estado se registran aquí y en las fichas.
 
 | Etapa | Estado | Requisitos | Decisiones relacionadas |
 | --- | --- | --- | --- |
 | 0. Preparación e infraestructura | Completada | SCB-06 | D-01 a D-08 |
-| [1. Sistema de diseño](tasks/01-design-system.md) | En curso | SCB-01 a SCB-04, SCB-06 | D-02, D-09 |
+| [1. Sistema de diseño](tasks/01-design-system.md) | Completada | SCB-01 a SCB-04, SCB-06 | D-02, D-09 |
 | [2. Layout y navegación](tasks/02-layout-navigation.md) | Pendiente | SCB-01 y SCB-02 | P-01, P-02 |
 | [3. Base de datos](tasks/03-database.md) | Pendiente | SCB-01, SCB-03 y SCB-04 | P-02 a P-08 |
 | [4. Autenticación](tasks/04-authentication.md) | Pendiente | SCB-01 y SCB-02 | P-02 |
@@ -20,7 +20,7 @@
 - [x] T-00 · Estructura, [fuentes](sources/) y especificaciones versionadas.
 - [x] T-WEB · Instalación y compilación de producción. La portada en Vercel mostró el botón de comprobación.
 - [x] T-API · CA-11. Se observó el error de certificado en Render y, tras configurar la CA, ambas rutas respondieron con estado ok. Las pruebas del servidor cubren el 503 sin base.
-- [x] T-HEALTH · CA-12. Desde Vercel se pulsó el botón, se vio el progreso y luego «Conectado» para API y PostgreSQL. Se conserva la comprobación de fallo parcial en las pruebas de la etapa 1.
+- [x] T-HEALTH · CA-12. Desde Vercel se pulsó el botón, se vio el progreso y luego «Conectado» para API y PostgreSQL. El fallo parcial se comprobó con respuestas simuladas en la etapa 1.
 - [x] T-10 · Sustituir el orden inicial por el plan D-08 y distribuir el trabajo por etapas.
 
 ## Continuidad de la revisión

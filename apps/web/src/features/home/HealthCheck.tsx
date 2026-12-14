@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Alert, Button } from '../../design-system/components'
 
 const base = import.meta.env.VITE_API_URL?.trim().replace(/\/+$/, '')
 const services = [
@@ -31,11 +32,11 @@ export function HealthCheck() {
 
   return (
     <section className="mt-8" aria-label="Estado de la conexión">
-      <dl aria-live="polite" className="divide-y divide-gray-200 border-y border-gray-200">
+      <dl aria-live="polite" className="divide-y divide-divider border-y border-divider">
         {services.map(({ name, path }, index) => {
           const state = states[index]
-          const color = state === 'Conectado' ? 'text-emerald-700'
-            : state === 'Sin comprobar' || state === 'Comprobando…' ? 'text-gray-600' : 'text-red-800'
+          const color = state === 'Conectado' ? 'text-success'
+            : state === 'Sin comprobar' || state === 'Comprobando…' ? 'text-muted' : 'text-error-text'
           return (
             <div key={path} className="flex flex-wrap items-center justify-between gap-2 py-4">
               <dt className="font-semibold">{name}</dt>
@@ -44,11 +45,10 @@ export function HealthCheck() {
           )
         })}
       </dl>
-      <button type="button" disabled={busy || !base} onClick={check}
-        className="mt-6 h-12 w-full cursor-pointer rounded bg-primary px-8 text-white hover:brightness-90 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary disabled:cursor-wait disabled:opacity-60 sm:w-auto">
+      <Button disabled={!base} loading={busy} onClick={check} className="mt-6 w-full sm:w-auto">
         {busy ? 'Comprobando…' : 'Comprobar conexión'}
-      </button>
-      {!base && <p className="mt-3 text-red-800">Falta configurar VITE_API_URL en el frontend.</p>}
+      </Button>
+      {!base && <div className="mt-3"><Alert tone="error">Falta configurar VITE_API_URL en el frontend.</Alert></div>}
       {busy && <p className="mt-3 text-sm">El primer inicio de Render puede tardar un minuto.</p>}
     </section>
   )

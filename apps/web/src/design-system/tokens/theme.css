@@ -1,9 +1,69 @@
-@import "tailwindcss";
+@import "tailwindcss" source("../..");
+@import "../components/fields.css";
 
-@theme {
+@theme static {
   --font-sans: Roboto, Arial, sans-serif;
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.25rem;
+  --text-4xl: 2rem;
+  --text-xs--line-height: 1.3;
+  --text-sm--line-height: 1.3;
+  --text-base--line-height: 1.3;
+  --text-lg--line-height: 1.3;
+  --text-xl--line-height: 1.3;
+  --text-4xl--line-height: 1.3;
+
   --color-primary: #085cbc;
+  --color-primary-disabled: rgb(8 92 188 / 33%);
+  --color-primary-hover: #064b9b;
+  --color-primary-soft: #edf5ff;
+  --color-surface: #fff;
   --color-canvas: #f5f5f5;
+  --color-nav-active: #ebebeb;
+  --color-divider: #d8d8d8;
+  --color-field-border: #c0c0c0;
+  --color-muted: #767676;
   --color-ink: #333333;
+  --color-error-surface: #ffe6e6;
+  --color-error: #f00;
+  --color-error-text: #b50000;
+  --color-success-surface: #e5f6ed;
+  --color-success: #106641;
+  --color-warning-surface: #fff5dc;
+  --color-warning: #824600;
+  --color-overlay: rgb(13 30 52 / 40%);
+
+  --spacing: 0.25rem;
+  --spacing-helper: 0.1875rem;
+  --spacing-field: 0.625rem;
+  --spacing-icon-sm: 1rem;
+  --spacing-icon: 1.25rem;
+  --spacing-icon-lg: 1.5rem;
+  --spacing-control: 2.5rem;
+  --spacing-action: 3rem;
+  --spacing-row: 3.5rem;
+  --spacing-header: 4rem;
+  --spacing-sidebar: 13.5rem;
+  --spacing-panel: 27rem;
+  --radius-control: 0.25rem;
+  --radius-panel: 0.5rem;
+  --shadow-control: 0 2px 2px rgb(24 26 54 / 16%);
   --shadow-panel: 0 0 15px rgb(21 21 21 / 12%);
+  --breakpoint-sm: 40rem;
+  --breakpoint-lg: 64rem;
+}
+
+@layer base {
+  body { @apply bg-canvas text-base text-ink; }
+  :focus-visible { outline: 2px solid var(--color-primary); outline-offset: 3px; }
+  button:enabled { cursor: pointer; }
+  button:disabled { cursor: not-allowed; }
+  button[aria-busy="true"] { cursor: wait; }
+  html:has(dialog:modal) { overflow: hidden; }
+  @media (prefers-reduced-motion: reduce) {
+    *, ::before, ::after { transition-duration: 0s !important; }
+  }
 }

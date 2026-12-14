@@ -1,0 +1,49 @@
+@layer components {
+  .scb-field {
+    @apply relative min-w-0;
+  }
+
+  .scb-control {
+    @apply block h-control w-full min-w-0 rounded-control bg-surface px-field text-base text-ink
+      caret-primary transition-shadow placeholder:font-light placeholder:text-muted;
+    --stroke: var(--color-field-border);
+    box-shadow: inset 0 0 0 1px var(--stroke);
+  }
+  .scb-control:where(:enabled:hover) { --stroke: var(--color-muted); }
+  .scb-control:disabled, .scb-control[readonly] {
+    @apply bg-canvas;
+  }
+  .scb-control:disabled { @apply cursor-not-allowed text-muted; }
+  .scb-control:focus {
+    --stroke: var(--color-primary);
+    outline: none;
+    box-shadow: inset 0 0 0 2px var(--stroke);
+  }
+  .scb-control[aria-invalid="true"] { --stroke: var(--color-error); }
+  .scb-control[aria-invalid="true"]:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+  textarea.scb-control { @apply h-auto min-h-24 resize-y py-field; }
+  select.scb-control { @apply appearance-none pr-10; }
+  select.scb-control:has(option[value=""]:checked) { @apply font-light text-muted; }
+  select.scb-control option { @apply bg-surface font-normal text-ink; }
+
+  .scb-label {
+    @apply absolute top-0 left-2 max-w-[calc(100%-1.25rem)] -translate-y-1/2 truncate rounded-sm
+      bg-surface px-1 text-xs font-light text-muted;
+  }
+  .scb-field:has(.scb-control:placeholder-shown:not(:focus)[placeholder=" "]) .scb-label {
+    @apply top-5 bg-transparent text-base;
+  }
+  .scb-field:has([role="combobox"]:placeholder-shown) .scb-label {
+    max-width: calc(100% - 3.5rem);
+  }
+  .scb-field:focus-within .scb-label { @apply text-primary; }
+  .scb-field:has([aria-invalid="true"]) .scb-label { @apply text-error-text; }
+
+  @media (forced-colors: active) {
+    .scb-control { border: 1px solid CanvasText; }
+    .scb-control:focus { outline: 2px solid Highlight; }
+  }
+}

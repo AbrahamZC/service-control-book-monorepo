@@ -55,4 +55,4 @@ El código se agrupa por funcionalidad. Cada módulo mantiene cerca sus rutas, r
 
 ## Límites de esta etapa
 
-La web se compila con Vite y TypeScript. La API de salud usa HTTP de Node.js y el cliente `postgres`. La etapa 1 no requiere enrutador de aplicación ni autenticación. Las herramientas adicionales se evaluarán en la etapa correspondiente. Consultar [integraciones](integrations.md) para el despliegue.
+La web se compila con Vite y TypeScript. La API de salud usa HTTP de Node.js y el cliente `postgres`. La etapa 1 usa Lucide para los iconos y [Playwright](../apps/web/tests/) para verificar la interacción del catálogo y la portada. El enrutador de aplicación y la autenticación se abordan en las etapas 2 y 4. Las herramientas adicionales se evaluarán en la etapa correspondiente. Consultar [integraciones](integrations.md) para el despliegue.
