@@ -6,14 +6,22 @@ La API entrega un evento por alta confirmada, incluidas las importaciones guarda
 
 1. Crear un nodo [Webhook](https://docs.n8n.io/integrations/builtin/core-nodes/n8n-nodes-base.webhook/) con método POST y una ruta exclusiva. Usar **Header Auth** y el nombre `X-SCB-Token`. Generar un secreto aleatorio y guardarlo en la credencial del nodo y en Render. Configurar la respuesta inmediata con estado 200 o 202.
 2. Conectar [Remove Duplicates](https://docs.n8n.io/integrations/builtin/core-nodes/n8n-nodes-base.removeduplicates/) con **Remove Items Processed in Previous Executions**, **Value Is New** y `{{ $json.body.eventId }}` en **Value to Dedupe On**.
-3. Conectar el proveedor de correo autorizado. Usar un asunto como «SCB · Servicio creado» y un mensaje de texto con el enlace de la tabla. Configurar reintentos del proveedor y revisar los fallos del nodo de correo en n8n.
+3. Conectar el proveedor de correo autorizado. En Gmail elegir **Message → Send** y **Email Type → HTML**. En modo **Expression**, usar el asunto de la tabla y copiar el contenido de [servicio-creado.html](servicio-creado.html) en **Message**. La plantilla muestra la hora de Ciudad de México. Revisar los fallos del nodo de correo en n8n.
 4. Publicar el flujo y copiar **Production URL** al entorno del backend. Para pruebas aisladas usar **Test URL** solo mientras el nodo escucha. No confirmar en Git la URL, las claves ni datos reales.
 
 | Campo del mensaje | Expresión de n8n |
 | --- | --- |
 | Para | `{{ $json.body.recipient }}` |
+| Asunto | `SCB · Servicio creado · {{ $json.body.businessId ? $json.body.businessId + ' · ' : '' }}{{ $json.body.serviceName.replace(/[\r\n]+/g, ' ') }}` |
+| Nombre | `{{ $json.body.serviceName }}` |
+| Código opcional | `{{ $json.body.businessId || 'Sin código asignado' }}` |
+| Tipo del catálogo | `{{ $json.body.serviceType }}` |
+| Creador | `{{ $json.body.creatorName }}` |
+| Fecha de alta UTC | `{{ $json.body.createdAt }}` |
 | ID interno | `{{ $json.body.serviceId }}` |
 | Abrir servicio | `{{ $json.body.serviceUrl }}` |
+
+El flujo anterior sigue funcionando con la API ampliada. Antes de activar la plantilla nueva, desplegar la API y usar una ejecución de alta nueva para comprobar los campos. Si el editor conserva datos de prueba antiguos, sustituirlos por el ejemplo de abajo. Se mantienen la URL, las credenciales y el identificador de deduplicación.
 
 ## Render
 
@@ -32,6 +40,11 @@ No se usa una clave de administración de n8n. Las variables se leen al arrancar
   "event": "service.created",
   "eventId": "service.created:561300ad-f440-45b9-a44b-98a32a13ffff",
   "recipient": "creador@example.invalid",
+  "creatorName": "Alex Prueba",
+  "serviceName": "Actualización del portal",
+  "businessId": "SCB001",
+  "serviceType": "Proyectos",
+  "createdAt": "2026-12-14T22:45:00.000Z",
   "serviceId": "561300ad-f440-45b9-a44b-98a32a13ffff",
   "serviceUrl": "https://scb.example.invalid/services?id=561300ad-f440-45b9-a44b-98a32a13ffff"
 }

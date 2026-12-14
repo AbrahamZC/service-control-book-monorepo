@@ -56,3 +56,5 @@ Validar antes de confirmar la transacción según [reglas](business-rules.md). L
 ## Webhook saliente · SCB-05
 
 POST HTTPS a la URL configurada en Render. Enviar JSON con `event` igual a `service.created`, `eventId` igual a `service.created:<UUID>`, `recipient` con el correo del creador de Staff, `serviceId` con el UUID interno y `serviceUrl` con la URL absoluta `/services?id=<UUID>`. Enviar el mismo identificador como `Idempotency-Key`. Si se configura la credencial compartida, usar la cabecera `X-SCB-Token`. El 2xx indica recepción por n8n. La entrega de correo se comprueba aparte.
+
+El mismo JSON incluye `serviceName` y `businessId` del servicio guardado (cadena vacía si falta el código), `serviceType` con la etiqueta del catálogo, `creatorName` con el nombre completo del Staff autenticado y `createdAt` con el instante de alta de PostgreSQL en ISO 8601 UTC. Se conservan los valores originales en los reintentos. La respuesta del CRUD sigue siendo `{ "id": "<UUID>" }`.

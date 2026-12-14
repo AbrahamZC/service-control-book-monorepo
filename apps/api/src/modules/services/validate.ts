@@ -47,7 +47,8 @@ export function validate(input: unknown, lookups: Lookups, editing: boolean) {
   const name = text(data.name, 'name')
   const serviceType = text(data.type, 'type')
   check(name, 'name')
-  check(lookups.serviceTypes.some(item => item.value === serviceType), 'type')
+  const type = lookups.serviceTypes.find(item => item.value === serviceType)
+  check(type, 'type')
   const budget = text(data.budget, 'budget')
   const effort = text(data.effort, 'effort')
   check(!budget || /^\d{1,13}(\.\d{1,2})?$/.test(budget), 'budget')
@@ -117,5 +118,5 @@ export function validate(input: unknown, lookups: Lookups, editing: boolean) {
     const occurredAt = at != null ? new Date(at) : !occurredOn && (evidenceUrl1 || evidenceUrl2) ? new Date() : null
     return occurredOn || occurredAt ? [{ eventCode, occurredOn, occurredAt, evidenceUrl1, evidenceUrl2 }] : []
   })
-  return { service, participants, schedule, team, log }
+  return { service, typeLabel: type.label, participants, schedule, team, log }
 }

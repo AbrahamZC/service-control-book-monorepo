@@ -1,0 +1,33 @@
+<div lang="es" style="background:#f3f6fa;padding:28px 12px;font-family:Arial,Helvetica,sans-serif;color:#333333;">
+  <div style="max-width:600px;margin:0 auto;background:#ffffff;border:1px solid #e2e8f0;border-radius:12px;overflow:hidden;">
+    <div style="background:#085cbc;color:#ffffff;padding:22px 28px;">
+      <strong style="font-size:22px;">GAPSI</strong>
+      <span style="font-size:14px;color:#edf5ff;">&nbsp; / &nbsp; Service Control Book</span>
+    </div>
+    <div style="padding:28px;">
+      <div style="color:#167044;font-weight:bold;font-size:13px;">&#10003; Servicio registrado</div>
+      <h1 style="font-size:24px;line-height:1.3;margin:12px 0 18px;overflow-wrap:anywhere;">
+        {{ $json.body.serviceName.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;') }}
+      </h1>
+      <div style="background:#edf5ff;border-radius:8px;padding:18px;font-size:15px;line-height:1.5;overflow-wrap:anywhere;">
+        <div style="color:#475569;font-size:12px;">Código del servicio</div>
+        <strong>{{ $json.body.businessId || 'Sin código asignado' }}</strong>
+        <div style="margin-top:12px;color:#475569;font-size:12px;">Tipo de servicio</div>
+        <strong>{{ $json.body.serviceType.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;') }}</strong>
+        <div style="margin-top:12px;color:#475569;font-size:12px;">Registrado por</div>
+        <strong>{{ $json.body.creatorName.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;') }}</strong>
+        <div style="margin-top:12px;color:#475569;font-size:12px;">Fecha de alta · Ciudad de México</div>
+        <strong>{{ new Date($json.body.createdAt).toLocaleString('es-MX', { timeZone: 'America/Mexico_City', dateStyle: 'medium', timeStyle: 'short', hour12: false }) }}</strong>
+      </div>
+      <p style="margin:26px 0 18px;">
+        <a href="{{ $json.body.serviceUrl }}" style="display:inline-block;background:#085cbc;color:#ffffff;padding:14px 24px;text-decoration:none;font-size:15px;font-weight:bold;border-radius:8px;">Abrir servicio &rarr;</a>
+      </p>
+      <p style="font-size:14px;line-height:1.5;color:#475569;">Si se te solicita, inicia sesión con tu cuenta de GAPSI para ver el servicio.</p>
+      <div style="border-top:1px solid #e2e8f0;margin-top:22px;padding-top:16px;font-size:12px;color:#475569;line-height:1.6;">
+        También puedes copiar este enlace en tu navegador.<br>
+        <a style="color:#085cbc;word-break:break-all;" href="{{ $json.body.serviceUrl }}">{{ $json.body.serviceUrl }}</a>
+      </div>
+    </div>
+  </div>
+  <p style="font-size:12px;color:#64748b;text-align:center;">GAPSI · Notificación automática de uso interno</p>
+</div>

@@ -11,7 +11,7 @@ Los resultados de ejecución se registran en [tareas](tasks.md) y sus fichas. Un
 | CA-05 | SCB-03 | Se modifica un servicio y se abre de nuevo. | El mismo registro refleja los cambios y mantiene la información no modificada. |
 | CA-06 | SCB-03 | Se da de baja un servicio. | Deja de aparecer en los servicios vigentes y conserva sus relaciones e ID. |
 | CA-07 | SCB-04 | Se registra una ocupación de 1, 24 o VAC y después se intenta registrar 25. | Se aceptan los valores permitidos y se rechaza 25. |
-| CA-08 | SCB-05 | Se confirma un alta y luego se edita el servicio. | El creador recibe un único aviso del alta según D-26. La edición no genera otro aviso. |
+| CA-08 | SCB-05 | Crear servicios con y sin código y editar uno de ellos. | Solo el creador recibe un aviso por alta según D-26. El evento incluye nombre, código opcional, tipo del catálogo, nombre de Staff y fecha real del alta. La edición no genera otro aviso. |
 | CA-09 | SCB-05 | La creación falla antes de persistir el servicio. | No se envía un aviso de alta. |
 | CA-10 | SCB-06 | Se accede al dominio provisional. | Se puede acceder con una cuenta autorizada y consultar servicios desde la web publicada. |
 | CA-11 | SCB-06 | Se consulta la API con y sin conexión a PostgreSQL. | /health responde 200 incluso sin base. /health/db devuelve 200 solo tras una consulta exitosa y 503 si falta conexión o falla. Ninguna respuesta expone credenciales. |

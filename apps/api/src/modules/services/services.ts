@@ -136,14 +136,23 @@ export async function detail(db: Database, id: string, staffId: string) {
   }
 }
 
+export type CreatedService = {
+  id: string
+  name: string
+  businessId: string | null
+  typeLabel: string
+  createdAt: Date
+}
+
 export async function save(db: Database, input: unknown, staffId: string, id?: string) {
   try {
     return await db.$transaction(async tx => {
       if (id && !await tx.service.count({ where: { id, deletedAt: null, ...involved([staffId]) } })) {
         return denied(tx, id)
       }
-      const { service, participants, schedule, team, log } = validate(input, await getLookups(tx), !!id)
+      const { service, typeLabel, participants, schedule, team, log } = validate(input, await getLookups(tx), !!id)
       const serviceId = id ?? randomUUID()
+      let created: CreatedService | undefined
       if (service.businessId) {
         const existing = await tx.service.findUnique({ where: { businessId: service.businessId }, select: { id: true } })
         if (existing && existing.id !== serviceId) throw new RequestError(409, 'duplicate_id', 'businessId')
@@ -156,7 +165,11 @@ export async function save(db: Database, input: unknown, staffId: string, id?: s
         await tx.serviceMilestone.deleteMany({ where: { serviceId } })
         await tx.serviceLog.deleteMany({ where: { serviceId } })
       } else {
-        await tx.service.create({ data: { id: serviceId, createdBy: staffId, ...service }, select: { id: true } })
+        const row = await tx.service.create({
+          data: { id: serviceId, createdBy: staffId, ...service },
+          select: { id: true, name: true, businessId: true, createdAt: true },
+        })
+        created = { ...row, typeLabel }
       }
       if (participants.length) await tx.serviceParticipant.createMany({ data: participants.map(p => ({ serviceId, ...p })) })
       if (schedule.length) await tx.serviceMilestone.createMany({ data: schedule.map(m => ({ serviceId, ...m })) })
@@ -177,7 +190,7 @@ export async function save(db: Database, input: unknown, staffId: string, id?: s
       if (remaining.size) await tx.teamAssignment.deleteMany({ where: { serviceId, id: { in: [...remaining.values()] } } })
       if (additions.length) await tx.teamAssignment.createMany({ data: additions })
       if (cells.length) await tx.occupation.createMany({ data: cells })
-      return { id: serviceId }
+      return { id: serviceId, created }
     }, { timeout: 15000 })
   } catch (error) {
     if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {

@@ -179,12 +179,15 @@ test('CA-08, CA-09 y CA-49 · el aviso usa la identidad del creador y se emite s
   assert.equal((await request(path, 'POST', {}, { cookie: '' })).status, 401)
   assert.equal(requests.length, 0)
   const created = await request(path, 'POST', {
-    name: 'Privado', type: 'PRY', recipient: 'intruso@example.invalid', serviceUrl: 'https://example.invalid/',
+    name: '  Migración & soporte  ', type: 'PRY', businessId: ' SCB001 ',
+    recipient: 'intruso@example.invalid', serviceUrl: 'https://example.invalid/',
+    creatorName: 'Otro', serviceName: 'Ajeno', serviceType: 'STA', createdAt: '2000-01-01T00:00:00Z',
   })
   const id = created.body.id
   assert.equal(created.status, 201)
   assert.deepEqual(created.body, { id })
-  assert.equal((await request(path + '/' + id)).body.name, 'Privado')
+  const stored = await harness.db.service.findUniqueOrThrow({ where: { id } })
+  assert.equal(stored.name, 'Migración & soporte')
   await webhook.drain()
   assert.equal(requests.length, 2)
   const eventId = 'service.created:' + id
@@ -197,13 +200,27 @@ test('CA-08, CA-09 y CA-49 · el aviso usa la identidad del creador y se emite s
     assert.deepEqual(JSON.parse(req.body), {
       event: 'service.created', eventId, recipient: 'autor@grupoasesores.com.mx',
       serviceId: id, serviceUrl: 'https://scb.test/services?id=' + id,
+      serviceName: 'Migración & soporte', businessId: 'SCB001', serviceType: 'Proyectos',
+      creatorName: 'Autor Prueba', createdAt: stored.createdAt.toISOString(),
     })
   }
   const detail = (await request(path + '/' + id)).body
-  assert.equal((await request(path + '/' + id, 'PUT', detail)).status, 200)
+  const edited = await request(path + '/' + id, 'PUT', { ...detail, name: 'Editado' })
+  assert.equal(edited.status, 200)
+  assert.deepEqual(edited.body, { id })
   assert.equal((await request(path + '/' + id, 'DELETE')).status, 204)
   assert.equal(requests.length, 2)
   assert.deepEqual(Object.keys((await request('/api/auth/me')).body).sort(), ['expiresAt', 'user'])
+
+  const minimal = await request(path, 'POST', { name: 'Sin código', type: 'CAP' })
+  assert.equal(minimal.status, 201)
+  await webhook.drain()
+  assert.equal(requests.length, 3)
+  const notice = JSON.parse(requests[2].body)
+  assert.equal(notice.serviceId, minimal.body.id)
+  assert.equal(notice.serviceName, 'Sin código')
+  assert.equal(notice.businessId, '')
+  assert.equal(notice.serviceType, 'Capacitación interna')
 })
 
 test('CA-49 · sin URL no se activa el webhook y un 401 no se reintenta ni revela secretos', async t => {
@@ -216,9 +233,11 @@ test('CA-49 · sin URL no se activa el webhook y un 401 no se reintenta ni revel
     calls.push(req)
     return new Response('contenido privado', { status: 401 })
   })
-  webhook.notify('id', 'staff@grupoasesores.com.mx')
+  webhook.notify({
+    id: 'id', name: 'Servicio privado', businessId: null, typeLabel: 'Staffing', createdAt: new Date(),
+  }, 'staff@grupoasesores.com.mx', 'Autor Prueba')
   await webhook.drain()
   assert.equal(calls.length, 1)
   assert.equal(calls[0].headers['X-SCB-Token'], undefined)
-  assert.doesNotMatch(JSON.stringify(errors.mock.calls.map(c => c.arguments)), /private|privado|@|https:/)
+  assert.doesNotMatch(JSON.stringify(errors.mock.calls.map(c => c.arguments)), /private|privado|Autor Prueba|@|https:/)
 })

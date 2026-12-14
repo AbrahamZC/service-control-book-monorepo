@@ -1,7 +1,8 @@
 import { setTimeout as delay } from 'node:timers/promises'
 import { corporateEmail } from '../modules/auth/google.js'
+import type { CreatedService } from '../modules/services/services.js'
 
-export type ServiceCreated = (serviceId: string, recipient: string) => void
+export type ServiceCreated = (service: CreatedService, recipient: string, creatorName: string) => void
 type Config = { N8N_WEBHOOK_URL?: string; N8N_WEBHOOK_TOKEN?: string; CORS_ORIGIN?: string }
 
 // El único destino permitido procede de la configuración del servidor.
@@ -21,13 +22,16 @@ export function serviceWebhook(env: Config, post: typeof fetch = fetch) {
     return
   }
 
-  async function deliver(serviceId: string, recipient: string) {
+  async function deliver(service: CreatedService, recipient: string, creatorName: string) {
     if (!corporateEmail(recipient) || /[,;<>]/.test(recipient)) throw new Error()
+    const serviceId = service.id
     const eventId = 'service.created:' + serviceId
     const url = new URL('/services', origin)
     url.searchParams.set('id', serviceId)
     const body = JSON.stringify({
       event: 'service.created', eventId, recipient, serviceId, serviceUrl: url.href,
+      serviceName: service.name, businessId: service.businessId ?? '', serviceType: service.typeLabel,
+      creatorName, createdAt: service.createdAt.toISOString(),
     })
     const headers = {
       'Content-Type': 'application/json', 'Idempotency-Key': eventId,
@@ -50,9 +54,9 @@ export function serviceWebhook(env: Config, post: typeof fetch = fetch) {
   }
 
   const pending = new Set<Promise<void>>()
-  const notify: ServiceCreated = (serviceId, recipient) => {
-    const task = deliver(serviceId, recipient)
-      .catch(() => console.error('[n8n] Aviso de alta sin confirmar', serviceId))
+  const notify: ServiceCreated = (service, recipient, creatorName) => {
+    const task = deliver(service, recipient, creatorName)
+      .catch(() => console.error('[n8n] Aviso de alta sin confirmar', service.id))
       .finally(() => pending.delete(task))
     pending.add(task)
   }

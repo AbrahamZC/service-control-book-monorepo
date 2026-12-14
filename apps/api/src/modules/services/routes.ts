@@ -2,10 +2,10 @@ import type { IncomingMessage } from 'node:http'
 import { readJson, RequestError } from '../../http.js'
 import type { Database } from '../auth/sessions.js'
 import { getLookups } from '../lookups/lookups.js'
-import { detail, list, remove, save } from './services.js'
+import { type CreatedService, detail, list, remove, save } from './services.js'
 
 export async function serviceRequest(req: IncomingMessage, path: string, db: Database, schema: string | undefined,
-  staffId: string, send: (code: number, data?: unknown) => void, onCreated: (id: string) => void) {
+  staffId: string, send: (code: number, data?: unknown) => void, onCreated: (service: CreatedService) => void) {
   const collection = path === '/api/services'
   const byCode = path === '/api/services/by-code'
   const lookups = path === '/api/lookups'
@@ -32,8 +32,8 @@ export async function serviceRequest(req: IncomingMessage, path: string, db: Dat
     const data = await readJson(req, 2 * 1024 * 1024)
     const result = await save(db, data, staffId, id)
     // save solo resuelve después de confirmar la transacción.
-    if (!id) onCreated(result.id)
-    return send(id ? 200 : 201, result)
+    if (result.created) onCreated(result.created)
+    return send(id ? 200 : 201, { id: result.id })
   }
   throw new RequestError(405, 'method_not_allowed')
 }

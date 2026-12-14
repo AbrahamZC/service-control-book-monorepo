@@ -88,7 +88,7 @@ export async function apiRequest(req: IncomingMessage, res: ServerResponse, path
     }
     if (path === '/api/auth/me') return send(200, identity.session)
     await serviceRequest(req, path, config.database(), config.schema, identity.session.user.staffId, send,
-      id => config.serviceCreated?.(id, identity.email))
+      service => config.serviceCreated?.(service, identity.email, identity.session.user.name))
   } catch (error) {
     if (error instanceof RequestError) return send(error.code, { status: error.status, field: error.field })
     if (error instanceof AuthError) return send(error.code, { status: error.status })
