@@ -14,6 +14,14 @@ function client(check) {
   })
 }
 
+test('una contraseña mal codificada se diagnostica sin exponer la URI', async t => {
+  const log = t.mock.method(console, 'error', () => {})
+  const db = databaseProbe('postgresql://user:privado%ZZ@example.invalid:5432/postgres')
+  const response = await client(db.check)('/health/db')
+  assert.equal(response.status, 503)
+  assert.deepEqual(log.mock.calls.map(call => call.arguments), [['[health/db]', 'INVALID_ENCODING']])
+})
+
 test('la API funciona sin DATABASE_URL', async () => {
   const request = client(databaseProbe(undefined).check)
   assert.equal((await request('/health')).status, 200)

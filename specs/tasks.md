@@ -5,6 +5,7 @@
 ## Despliegue inicial · SCB-06
 
 - [ ] T-API · Validar arranque en Render y conectividad PostgreSQL por separado, sin credenciales en Git. Comprobar CA-11.
+  - El proceso responde en Render. Diagnosticar el 503 de PostgreSQL registrando solo códigos conocidos en el servidor, sin URL, mensajes ni contraseñas.
 
 - [ ] T-WEB · Compilar React con Vite desde la raíz del monorepo y servir la portada de SCB sin API ni credenciales. Verificar el resultado local y la URL de Vercel antes de cerrar.
   - Verificado localmente con Node 22.18, instalación limpia con npm ci, comprobación TypeScript y build de producción. Falta validar el despliegue remoto.
