@@ -23,7 +23,7 @@ La plantilla local está en `.local/mcp/config.toml`. Codex lee la configuració
 
 | Plataforma | Recurso previsto | Método acordado |
 | --- | --- | --- |
-| Vercel | Proyecto web con raíz en `apps/web` | MCP |
+| Vercel | Importar la raíz del repositorio (`./`). [vercel.json](../vercel.json) dirige las rutas públicas al servicio `web` de `apps/web/`. | MCP |
 | Render | Servicio Node.js con raíz en `apps/api` | MCP |
 | Supabase | Proyecto PostgreSQL | MCP |
 
