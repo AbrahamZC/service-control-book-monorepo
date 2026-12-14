@@ -12,6 +12,7 @@ coverage/
 /.local/mcp/
 /apps/api/.local/scb-demo/
 /apps/api/.local/certs/
+/apps/api/.local/staff-demo.json
 /apps/api/src/generated/prisma/
 .env
 .env.*

@@ -18,7 +18,7 @@
 | RN-10 | Cada responsable tiene fecha de asignación. Una persona puede asumir varios roles y perfiles en el mismo servicio. |
 | RN-11 | Una celda corresponde a un día, una asignación y una modalidad. La ausencia de fila representa una celda sin llenar. Un día festivo en el calendario no genera una ocupación automáticamente. |
 | RN-12 | El costo por modalidad es la suma de horas por la tarifa fijada al asignar a cada integrante. INC, COM, VAC, AUS y FES aportan cero. El presupuesto de Planificado es independiente del costo calculado. |
-| RN-13 | El acceso requiere una identidad corporativa válida vinculada a una persona de Staff. |
+| RN-13 | El acceso requiere una cuenta de Google Workspace del dominio `grupoasesores.com.mx` vinculada a una persona activa de Staff ([D-05 y P-02](decisions.md)). |
 
 ## Ejemplo verificable
 

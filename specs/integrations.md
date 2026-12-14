@@ -6,9 +6,21 @@
 
 | Servicio | Uso | Pendiente |
 | --- | --- | --- |
-| Google Workspace · SCB-01 | La API comprueba la identidad corporativa y el vínculo con Staff activo. | Dominio exacto, sesión, autologin y experiencia cuando se requiere interacción |
+| Google Workspace · SCB-01 | La API comprobará la pertenencia a `grupoasesores.com.mx` y el vínculo con Staff activo ([D-05](decisions.md)). | Audiencia OAuth, sesión, autologin y experiencia cuando se requiere interacción |
 | Supabase · SCB-03 y SCB-04 | PostgreSQL gestionado. La API accede a la base de datos. | Instalación institucional y verificación de DB-05 aplazadas por D-12 |
 | n8n · SCB-05 | Enviar correo a Genaro y al colaborador tras una creación confirmada. | Destinatarios, contenido, activación del flujo, tratamiento de fallos y duplicados |
+
+## Acceso con Google · Propuesta para la etapa 4
+
+Usar la [audiencia External](https://support.google.com/cloud/answer/15549945?hl=es) con inicio de sesión de Google. La API decidiría el acceso antes de crear una sesión de SCB.
+
+1. [Validar el token de identidad de Google](https://developers.google.com/identity/gsi/web/guides/verify-google-id-token) en la API, incluidas firma, audiencia, emisor y vigencia.
+2. Exigir correo verificado y el dominio exacto `grupoasesores.com.mx` tanto en el correo como en el campo firmado `hd`. Si falta `hd` o difiere, denegar el acceso.
+3. En el primer ingreso, comprobar que el correo corresponde a una persona activa de Staff y vincular su cuenta mediante `sub`. En ingresos posteriores, verificar el vínculo y la actividad de la persona.
+
+Intentar el [inicio automático](https://developers.google.com/identity/gsi/web/guides/automatic-sign-in-sign-out) cuando Google lo permita y ofrecer el botón de acceso cuando requiera interacción. La prueba con una cuenta corporativa sigue pendiente.
+
+Para la prueba, crear un [cliente OAuth web](https://developers.google.com/identity/gsi/web/guides/get-google-api-clientid) en Google Auth Platform con audiencia External en Testing. Solicitar solo `openid`, `email` y `profile`. Registrar como orígenes JavaScript `http://localhost`, `http://localhost:5173` y `https://service-control-book-monorepo-izyx-ebon.vercel.app`. La propuesta usa una respuesta en JavaScript y deja vacías las URI de redirección. La web y la API usarán el mismo ID de cliente. El alta en Staff de DB-07 es independiente de esta configuración.
 
 ## n8n (diferido por D-06)
 

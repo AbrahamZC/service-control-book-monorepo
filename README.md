@@ -31,6 +31,7 @@ Desde la raíz del monorepo se puede ejecutar directamente `npm --prefix apps/ap
 | --- | --- |
 | `npm run db:migrate` | Supabase, esquema `scb_demo`. Aplica las migraciones y los 55 valores del catálogo. |
 | `npm run db:seed` | Supabase, esquema `scb_demo`. Carga y comprueba las muestras después de migrar. |
+| `npm run db:staff` | Agrega solo los colaboradores de prueba configurados en el equipo a `scb_demo.staff`. Conserva las demás tablas y los datos existentes. |
 | `npm run db:status` | Supabase. Compara el historial de `scb_demo` con las migraciones del repositorio. |
 | `npm run db:studio` | Abre Prisma Studio con la cuenta de migración. Seleccionar `scb_demo` antes de editar. |
 | `npm run db:validate` y `npm run db:generate` | Validan el modelo y generan Prisma Client sin credenciales. |
@@ -40,6 +41,12 @@ Desde la raíz del monorepo se puede ejecutar directamente `npm --prefix apps/ap
 | `npm run db:reset -- --confirm-local` | Elimina y reconstruye exclusivamente la demostración local de PGlite. Se pierden sus cambios. |
 | `npm run db:sql` | Exporta SQL para revisar el ensayo local. El historial de Supabase se mantiene con Prisma Migrate. |
 | `npm run build` y `npm start` | Compilan e inician la API de salud. El arranque no aplica migraciones. |
+
+### Staff de prueba
+
+En el equipo de desarrollo, `apps/api/.local/staff-demo.json` puede contener una lista JSON de colaboradores autorizados con los campos `firstNames`, `lastNames` y `email`. El archivo está excluido de Git. Usar correos de `grupoasesores.com.mx` sin repetir. Una copia del repositorio sin este archivo conserva los cuatro colaboradores ficticios.
+
+Para añadirlos a una demo ya instalada en Supabase, ejecutar `npm --prefix apps/api run db:staff` desde la raíz. Revisar `activosDePrueba` e `inactivos`. Los registros existentes conservan su nombre y estado. Las cargas completas con `db:up`, `db:seed` y la demostración local con `db:demo` también incluyen la lista cuando existe. El alta en Staff no genera usuarios, sesiones ni asignaciones.
 
 La [etapa 3](specs/tasks/03-database.md) mantiene pendiente la instalación institucional en `scb`. Los datos de prueba no se muestran todavía en la web.
 

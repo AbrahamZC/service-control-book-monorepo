@@ -37,6 +37,7 @@ async function run() {
   console.log(`Supabase SCB · esquema ${schema}`)
   if (command === 'studio') return prisma(['studio'], url)
   if (command === 'status') return prisma(['migrate', 'status'], url)
+  if (command === 'staff') return prisma(['db', 'seed', '--', '--staff'], url)
   if (command === 'up' || command === 'migrate') await prisma(['migrate', 'deploy'], url)
   if (command === 'up' || command === 'seed') await prisma(['db', 'seed'], url)
 }

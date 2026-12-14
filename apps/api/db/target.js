@@ -51,7 +51,7 @@ export function parseCommand([command, option, ...rest]) {
   if (['migrate', 'status'].includes(command) && option === '--scb' && !rest.length) {
     return { command, schema: 'scb' }
   }
-  if (!['up', 'migrate', 'seed', 'studio', 'status'].includes(command) || option !== undefined || rest.length) {
+  if (!['up', 'migrate', 'seed', 'staff', 'studio', 'status'].includes(command) || option !== undefined || rest.length) {
     throw new Error('Comando de base de datos inválido. La carga de ejemplos solo admite scb_demo.')
   }
   return { command, schema: 'scb_demo' }

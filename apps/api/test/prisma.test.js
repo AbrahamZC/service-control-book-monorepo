@@ -40,7 +40,7 @@ async function install(db) {
 }
 
 
-test('CA-27 · Prisma aplica la carga dos veces sobre las cuatro migraciones de scb_demo', async t => {
+test('CA-27 y CA-29 · Prisma repite la demo y agrega Staff sin modificar servicios ni cuentas', async t => {
   const db = await PGlite.create()
   t.after(() => db.close())
   await db.exec('create schema scb; create table scb.services (id int); insert into scb.services values (17)')
@@ -70,6 +70,22 @@ test('CA-27 · Prisma aplica la carga dos veces sobre las cuatro migraciones de 
     assert.equal(cost('REAL'), 102)
     const draft = await client.service.create({ data: { name: 'Borrador', serviceType: 'PRY' } })
     assert.equal(draft.serviceKind, 'service')
+    const staff = ['Uno', 'Dos'].map(name => ({
+      firstNames: name, lastNames: 'Ejemplo', email: name.toLowerCase() + '@example.invalid',
+    }))
+    const result = { nuevos: 2, activosDePrueba: 2, inactivos: 0, personas: 6 }
+    assert.deepEqual(await seedDemo(client, { staff, staffOnly: true }), result)
+    const first = await client.staff.findFirstOrThrow({ where: { email: staff[0].email } })
+    await client.staff.update({ where: { id: first.id }, data: { firstNames: 'Editado', email: first.email.toUpperCase() } })
+    assert.deepEqual(await seedDemo(client, { staff, staffOnly: true }), { ...result, nuevos: 0 })
+    assert.equal(await client.service.count(), 11)
+    assert.equal(await client.teamAssignment.count(), 54)
+    assert.equal(await client.serviceParticipant.count(), 37)
+    await client.staff.update({ where: { id: first.id }, data: { active: false } })
+    assert.deepEqual(await seedDemo(client, { staff }), {
+      ...expected, ...result, nuevos: 0, activosDePrueba: 1, inactivos: 1,
+    })
+    assert.equal((await client.staff.findUniqueOrThrow({ where: { id: first.id } })).firstNames, 'Editado')
     assert.equal(await client.user.count(), 0)
     assert.equal(await client.session.count(), 0)
   } finally {
@@ -90,6 +106,8 @@ test('CA-28 · solo el esquema demo admite ejemplos y el reinicio exige confirma
   assert.equal(url.searchParams.get('sslaccept'), 'strict')
   assert.equal(url.password, 'clave%40prueba')
   assert.equal(parseCommand(['migrate', '--scb']).schema, 'scb')
+  assert.equal(parseCommand(['staff']).schema, 'scb_demo')
+  assert.throws(() => parseCommand(['staff', '--scb']))
   assert.throws(() => migrationUrl({ DATABASE_URL: address }), /SCB_MIGRATION_URL/)
   for (const invalid of [address.replace('5432', '6543'), address + '?schema=public', address.replace('%40', '%ZZ')]) {
     assert.throws(() => migrationUrl({ SCB_MIGRATION_URL: invalid }), err => !err.message.includes('clave'))

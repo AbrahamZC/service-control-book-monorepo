@@ -1,6 +1,7 @@
 import { mkdirSync, readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { PGlite } from '@electric-sql/pglite'
+import { readDemoStaff } from './staff-demo.js'
 
 // Sin argumentos de conexión. El reinicio solo puede afectar al directorio local de pruebas.
 const directory = fileURLToPath(new URL('../.local/scb-demo', import.meta.url))
@@ -20,6 +21,18 @@ export async function localDemo(reset = false) {
     await db.exec(installationSQL())
     await db.exec("set search_path = scb, pg_catalog, pg_temp; set scb.demo = 'local'")
     await db.exec(readFileSync(new URL('seeds/demo.sql', import.meta.url), 'utf8'))
+    const staff = readDemoStaff()
+    if (staff.length) {
+      await db.transaction(async tx => {
+        for (const person of staff) {
+          await tx.query('insert into scb.staff (first_names, last_names, email) values ($1, $2, $3) on conflict do nothing',
+            [person.firstNames, person.lastNames, person.email])
+        }
+      })
+      const { rows } = await db.query('select active from scb.staff where lower(email) = any($1::text[])',
+        [staff.map(person => person.email)])
+      console.log('Staff de prueba activo:', rows.filter(row => row.active).length, 'de', staff.length)
+    }
     const { rows } = await db.query(`
       select s.business_id as servicio, s.service_type as tipo,
              (select count(*)::int from scb.service_participants where service_id = s.id) as responsables,

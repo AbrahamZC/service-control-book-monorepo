@@ -1,6 +1,6 @@
 # 3 · Base de datos
 
-SCB-01, SCB-03 y SCB-04 · [CA-07, CA-17 y CA-22 a CA-26](../acceptance-criteria.md) · [Modelo](../data-model.md) · [Reglas](../business-rules.md).
+SCB-01, SCB-03 y SCB-04 · [CA-07, CA-17 y CA-22 a CA-29](../acceptance-criteria.md) · [Modelo](../data-model.md) · [Reglas](../business-rules.md).
 
 - [x] DB-01 · Resolver [P-02 a P-08](../decisions.md) en lo que afecta al esquema. Definir sesiones, usuarios, responsables, perfiles, horas, tarifas y evidencias, con sus claves, nulabilidad, unicidad, índices y baja lógica.
 - [x] DB-02 · Preparar [migraciones versionadas](../../apps/api/db/migrations/) para identidad, datos auxiliares, servicios, responsables, hitos, equipo, ocupaciones y bitácora. Restringir permisos y proteger datos personales.
@@ -10,6 +10,7 @@ SCB-01, SCB-03 y SCB-04 · [CA-07, CA-17 y CA-22 a CA-26](../acceptance-criteria
   - [x] Verificación local de la instalación, repetición, integridad, permisos y recuperación.
   - [ ] Instalación y verificación institucional aplazadas por el usuario según [D-12](../decisions.md).
 - [x] DB-06 · [D-13](../decisions.md) y [CA-27 y CA-28](../acceptance-criteria.md). Incorporar Prisma Client, Prisma Migrate, carga de muestras, reconstrucción local y Studio. Ensayar en una base descartable y documentar la conexión a Supabase por separado.
+- [x] DB-07 · SCB-01 y SCB-04, CA-29. Agregar a Staff al desarrollador y al revisor en la demo, conservar los cuatro colaboradores ficticios y verificar la carga local y remota por separado.
 
 ## Evidencia local · 14/12/2026
 
@@ -31,10 +32,16 @@ Comandos desde [apps/api](../../apps/api/) con Node.js 22.18.0 y PostgreSQL 18.3
 - Se aplicaron los cuatro archivos de migración sobre PGlite y se cargó dos veces el esquema de ensayo con Prisma Client. Se comprobaron 55 opciones, 10 servicios, 54 asignaciones y 216 ocupaciones, la integridad de `scb`, los costos y el alta mínima.
 - Se comprobó la reconstrucción de una copia local descartable y el inicio del servidor de Studio. Se rechazaron el destino equivocado, la ausencia de URI, los intentos de cargar en `scb` y el reinicio sin confirmación.
 
-## Pendientes de red
+## Supabase · 14/12/2026
 
-**Seguimiento de DB-06 · P1011 en Windows.** Se configuró la CA de Supabase en el entorno local excluido de Git. Se verificaron el certificado, el parámetro `sslcert`, la validación estricta y la carga de la CA por el proceso Node. El intento de `SELECT 1` desde Prisma devolvió P1001 con DNS ENOTFOUND en la terminal restringida. Falta verificar la conexión desde el equipo con acceso a la red. Ver [integraciones](../integrations.md).
+**DB-06 · Demostración confirmada por el usuario.** Tras configurar la CA de Supabase para resolver P1011 en Windows, el usuario confirmó que la base funciona en Supabase. El comando indicado, `npm --prefix apps/api run db:up`, aplica las migraciones y carga las muestras en `scb_demo`. El código de carga comprueba que existan los diez servicios de ejemplo y al menos 55 opciones de catálogo.
 
-La prueba de `prisma migrate deploy` contra un puerto local quedó bloqueada por la restricción de red de la terminal (P1001). La comprobación del SQL y el cliente en memoria no acredita la ejecución por red. Quedan por confirmar las dos ejecuciones en Supabase de `npm run db:up`, el historial con `npm run db:status` y la inspección de registros en Studio. Se necesita `SCB_MIGRATION_URL` en el entorno privado.
+La repetición sin duplicados se comprobó localmente. La consulta independiente `npm --prefix apps/api run db:status` devolvió P1001 desde la terminal restringida. No se ha confirmado una segunda carga en Supabase, la lectura del historial remoto ni la inspección de las filas en Studio.
 
-La instalación institucional en `scb` continúa pendiente por D-12. Consultar [integraciones](../integrations.md). El login de Google y el CRUD siguen en sus etapas.
+**DB-05 · Pendiente por [D-12](../decisions.md).** Cuando se retome la instalación de `scb`, aplicar las migraciones sin datos ficticios y comprobar el historial, las 13 tablas de aplicación, los permisos, las 55 opciones de catálogo y la ausencia de servicios de prueba. Ver [integraciones](../integrations.md). El desarrollo de la [autenticación](04-authentication.md) puede comenzar con la base de pruebas.
+
+## DB-07 · Staff de prueba · 14/12/2026
+
+- **Local.** Dos cargas de la [demostración](../../README.md#staff-de-prueba) con la lista privada conservaron seis personas activas, diez servicios, 54 asignaciones, 216 ocupaciones y cero usuarios. La suite de la API cubre el alta parcial con Prisma, la repetición con diferencias de mayúsculas y la conservación de nombres y bajas.
+- **Supabase.** La terminal devolvió P1001. En el [editor de Staff](https://supabase.com/dashboard/project/ejpbgsxeyaffcdijrtkz/editor/17706?schema=scb_demo) se importaron solo dos filas en `scb_demo.staff`. Se verificaron los dos correos autorizados con `active = TRUE` y las cuatro personas ficticias activas. El resultado remoto se comprobó en el panel. La ejecución remota de `db:staff` sigue sin verificarse.
+- **Alcance.** El acceso con Google y el selector de colaboradores se probarán en sus respectivas etapas. No se asignaron servicios ni permisos al revisor.

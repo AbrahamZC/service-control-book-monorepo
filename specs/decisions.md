@@ -10,7 +10,7 @@ Las decisiones siguientes guían el [plan estable](implementation-plan.md). Cons
 | D-02 | React, TypeScript y Tailwind CSS con sistema de diseño | Los valores de Figma ya inspeccionados y los ajustes propios se distinguen en [sistema de diseño](design-system.md). |
 | D-03 | Node.js y PostgreSQL | El backend consulta la base alojada en Supabase. |
 | D-04 | Vercel para la web, Render para la API y Supabase para PostgreSQL | La estrategia inicial de MCP se ajustó en D-07. |
-| D-05 | Google Workspace corporativo | Queda por concretar el dominio. |
+| D-05 | Google Workspace corporativo. El 14/12/2026 el usuario confirmó el dominio `grupoasesores.com.mx` para P-02. | La API debe verificar la pertenencia al dominio y el vínculo con Staff activo. La audiencia de OAuth sigue en evaluación. |
 | D-06 | El usuario difiere SCB-05 y excluye el límite de 20 días del Req 01. | La publicación es independiente de n8n y no tiene un plazo impuesto. El mecanismo de notificación queda abierto. |
 | D-07 | El entorno institucional de SCB queda separado del MCP personal de Supabase. | Se comprobó el acceso desde la web mediante la API en Render y PostgreSQL con TLS. Se mantienen los despliegues por Git y las migraciones versionadas. |
 | D-08 | El 14/12/2026 se separó la preparación técnica del desarrollo funcional a solicitud del usuario. | El plan anterior agrupaba acceso y navegación e incluía la publicación al final. La infraestructura ya funciona. El desarrollo comienza con componentes, continúa con navegación y mantiene los datos simulados separados del CRUD real. Cambiar la secuencia únicamente por necesidad justificada. |
@@ -36,10 +36,10 @@ Las decisiones siguientes guían el [plan estable](implementation-plan.md). Cons
 | ID | Pregunta | Documento afectado |
 | --- | --- | --- |
 | P-01 | ¿Basta una web adaptable? ¿Qué IR e instrumentos de GAPSI aplican? | [Alcance](requirements.md) |
-| P-02 | ¿Qué dominio corporativo, permisos y plazos de sesión se usarán para Staff? ¿Qué contenido definitivo tendrá Inicio? | [Funcional](functional-spec.md) |
+| P-02 | ¿Qué permisos y plazos de sesión se usarán para Staff? ¿Qué contenido definitivo tendrá Inicio? | [Funcional](functional-spec.md) |
 | P-03 | ¿Cambian las secciones según el tipo de servicio? ¿Los enlaces deben ser de Drive? | [Funcional](functional-spec.md) |
 | P-05 | ¿Qué rango mostrará el calendario y cómo se indicarán los días festivos? | [Reglas](business-rules.md) |
-| P-08 | ¿Qué datos reales de Staff, partners y perfiles se autorizará cargar? | [Modelo](data-model.md) |
+| P-08 | El usuario autorizó dos personas de Staff para la demostración, desarrollador y revisor. ¿Qué otros datos reales de Staff, partners y perfiles se autorizará cargar? | [Modelo](data-model.md) |
 | P-09 | Diferida por D-06. ¿Quién es el colaborador destinatario? ¿Cómo se configurará y activará n8n? ¿Qué ocurre si falla el envío? | [Integraciones](integrations.md) |
 
 Al resolver una pregunta, conservar su ID, registrar la respuesta y el motivo, y actualizar la especificación y los criterios afectados.

@@ -17,6 +17,7 @@
     "db:validate": "prisma validate",
     "db:migrate": "node db/prisma.js migrate",
     "db:seed": "npm run build && node db/prisma.js seed",
+    "db:staff": "npm run build && node db/prisma.js staff",
     "db:reset": "npm run build && node db/prisma.js reset",
     "db:studio": "node db/prisma.js studio",
     "db:status": "node db/prisma.js status"

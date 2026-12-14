@@ -4,8 +4,8 @@ Los resultados de ejecución se registran en [tareas](tasks.md) y sus fichas. Un
 
 | ID | Requisito | Condición y acción | Resultado observable |
 | --- | --- | --- | --- |
-| CA-01 | SCB-01 | Una persona de Staff con identidad corporativa válida entra al SCB. | Accede al área autenticada y ve su nombre en la cabecera. |
-| CA-02 | SCB-01 | Se intenta acceder con una cuenta de un dominio ajeno o sin registro de Staff. | Se deniega el acceso a los datos de servicios. |
+| CA-01 | SCB-01 | Una persona activa de Staff entra con una cuenta de Google Workspace de `grupoasesores.com.mx` y vuelve con sesión vigente. | Accede al área autenticada, ve su nombre en la cabecera y al volver conserva la sesión. |
+| CA-02 | SCB-01 | Google no acredita la pertenencia al dominio, aunque el correo termine en `@grupoasesores.com.mx`, o la persona no figura en Staff activo. | La API rechaza el inicio de sesión y protege los datos de servicios. |
 | CA-03 | SCB-02 | El usuario contrae y expande el menú y abre Administración. | Ve el logo de GAPSI, puede navegar a Inicio y Gestión de Servicios y reconoce el destino activo. Las cuatro opciones inactivas se muestran sin abrir módulos. |
 | CA-04 | SCB-03 | Se crea un servicio con datos válidos y se vuelve a consultar. | Se encuentra el servicio en el listado y el detalle conserva los datos registrados. |
 | CA-05 | SCB-03 | Se modifica un servicio y se abre de nuevo. | El mismo registro refleja los cambios y mantiene la información no modificada. |
@@ -32,6 +32,7 @@ Los resultados de ejecución se registran en [tareas](tasks.md) y sus fichas. Un
 | CA-26 | SCB-01 y SCB-04 | Se comprueban las altas sin Staff y los catálogos. | Una identidad sin Staff falla. Hay 15 eventos con DEV antes de SOL, 29 valores de ocupación y dos festivos distintos del 04/07/2026 en las muestras. |
 | CA-27 | SCB-01, SCB-03 y SCB-04 | Se genera Prisma Client sin credenciales y se aplican dos veces las migraciones de Prisma en una base de ensayo vacía. Se carga la demostración dos veces y se consulta mediante el cliente generado. | La migración crea la estructura y 55 opciones. Tras la carga se mantienen 10 servicios, sus relaciones y el ejemplo RN-12. Las credenciales de la API por sí solas no habilitan migración, carga ni reinicio remotos. |
 | CA-28 | SCB-03, SCB-04 y SCB-06 | Se solicita un reinicio remoto o sin confirmación, se abre Studio y se ejecutan los ensayos de salud. | Los reinicios inseguros se rechazan antes de conectar. Studio solo se inicia a petición. La API conserva CA-11 y las claves quedan fuera de Git. |
+| CA-29 | SCB-01 y SCB-04 | Sobre la demo con cuatro colaboradores se agregan dos correos corporativos autorizados y se repite la carga. | Quedan seis personas distintas disponibles en Staff. Se conservan los servicios, las asignaciones y los cambios previos. Un correo inactivo se informa sin reactivarlo. No se crean cuentas de Google ni sesiones. |
 
 CA-08 y CA-09 quedan diferidos con SCB-05 según D-06. La edición en CA-05 se verifica por la persistencia de los cambios.
 
