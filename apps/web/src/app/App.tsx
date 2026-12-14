@@ -18,6 +18,14 @@ function PrivateArea() {
   return <PublicLayout><Login /></PublicLayout>
 }
 
+function Services() {
+  const params = new URLSearchParams(useLocation().search)
+  const ids = params.getAll('id')
+  if (!ids.length) return <ServicePage mode="list" />
+  if (ids.length !== 1 || !/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(ids[0])) return <NotFound />
+  return <Navigate replace to={'/services/' + ids[0]} />
+}
+
 function AppRoutes() {
   const { pathname } = useLocation()
   const previousPath = useRef(pathname)
@@ -41,8 +49,8 @@ const router = createBrowserRouter(createRoutesFromElements(
     <Route element={<PrivateArea />}>
       <Route index element={<Home />} />
       <Route path="services">
-        <Route index element={<ServicePage mode="list" />} />
-        <Route path="new" element={<ServicePage mode="new" />} />
+        <Route index element={<Services />} />
+        <Route path="new" element={<ServicePage key="new" mode="new" />} />
         <Route path=":id" element={<ServicePage key="detail" mode="detail" />} />
         <Route path=":id/edit" element={<ServicePage key="edit" mode="edit" />} />
       </Route>

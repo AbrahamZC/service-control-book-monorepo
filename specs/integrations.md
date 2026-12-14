@@ -1,6 +1,6 @@
 # Integraciones y despliegue
 
-**Estado** — Portada, API y conexión a PostgreSQL comprobadas en la etapa 0. Sesión y recarga comprobadas en Vercel. Ver [AUTH-04](tasks/04-authentication.md). n8n diferido.
+**Estado** — Portada, API y conexión a PostgreSQL comprobadas en la etapa 0. Sesión y recarga comprobadas en Vercel. Ver [AUTH-04](tasks/04-authentication.md). n8n en preparación según D-26.
 
 ## Integraciones durante el uso
 
@@ -8,7 +8,7 @@
 | --- | --- | --- |
 | Google Workspace · SCB-01 | La API comprueba la pertenencia a `grupoasesores.com.mx` y el vínculo con Staff activo ([D-14](decisions.md)). | Regresión en la etapa 8 según [AUTH-04](tasks/04-authentication.md) |
 | Supabase · SCB-03 y SCB-04 | PostgreSQL gestionado. La API accede a la base de datos. | Instalación institucional y verificación de DB-05 aplazadas por D-12 |
-| n8n · SCB-05 | Enviar correo a Genaro y al colaborador tras una creación confirmada. | Destinatarios, contenido, activación del flujo, tratamiento de fallos y duplicados |
+| n8n · SCB-05 | Avisar solo al creador por webhook tras una creación confirmada. | Configuración y prueba publicada de extremo a extremo |
 
 ## Acceso con Google · Etapa 4
 
@@ -37,12 +37,9 @@ La web usa `/api/lookups` y `/api/services` bajo el mismo origen de la sesión d
 
 Actualizar la base de prueba existente antes de publicar. Ejecutar `npm --prefix apps/api run db:migrate` seguido de `npm --prefix apps/api run db:status` desde la raíz. La versión `005_service_creator` permite guardar al creador de las nuevas altas. No requiere cargar ejemplos de nuevo. La comprobación de salud no garantiza que esté aplicada la migración. Publicar desde Git y ejecutar la [prueba de integración](tasks/07-integration.md).
 
-## n8n (diferido por D-06)
+## n8n · aviso de alta
 
-Hay dos decisiones independientes.
-
-1. **Cómo crear y mantener el flujo.** MCP, API de administración o configuración manual, según se decida. La carpeta [n8n](../n8n/) queda reservada para exportaciones revisadas y libres de credenciales o datos privados.
-2. **Cómo activar el flujo en ejecución.** Se propone que la API envíe un evento a un webhook de n8n después de confirmar el alta. El mecanismo y los campos del evento siguen en revisión. Un posible criterio es identificar la creación por el ID interno del servicio para evitar correos repetidos.
+Ver [configuración del flujo](../n8n/README.md) y [contrato](api-contracts.md). Render obtiene el destino de `N8N_WEBHOOK_URL`, la credencial opcional de `N8N_WEBHOOK_TOKEN` y la base del enlace de `CORS_ORIGIN`. Sin URL se conserva el CRUD con el envío desactivado. No publicar estos secretos en Vercel, Git ni en registros. Antes de activar, probar la deduplicación por `eventId` y la entrega del proveedor.
 
 ## Gestión de plataformas · SCB-06
 

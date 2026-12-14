@@ -5,6 +5,7 @@ import type { Service } from './model'
 
 const errors: Record<string, string> = {
   duplicate_id: 'El ID ya está registrado, incluso si el servicio se dio de baja.',
+  invalid_code: 'El código debe tener entre 1 y 100 letras o números.',
   invalid_field: 'Revisa los campos y las personas asignadas.',
   not_found: 'No encontramos el servicio. Es posible que se haya dado de baja.',
   access_denied: 'No tienes permiso para realizar esta acción.',

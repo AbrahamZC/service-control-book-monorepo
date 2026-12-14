@@ -51,11 +51,15 @@ function period(from?: Date, to?: Date): Prisma.ServiceWhereInput {
 export async function list(db: Database, params: URLSearchParams, staffId: string) {
   const page = Number(params.get('page') ?? 1)
   if (!Number.isInteger(page) || page < 1 || page > 1_000_000) throw new RequestError(400, 'invalid_page')
-  const staff = params.getAll('staff')
+  const code = params.get('code')?.trim()
+  if (params.has('code') && (!code || !/^[\p{L}\p{N}]{1,100}$/u.test(code))) throw new RequestError(400, 'invalid_code')
+  const staff = code ? [] : params.getAll('staff')
   if (staff.some(value => !/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(value))) {
     throw new RequestError(400, 'invalid_staff')
   }
-  const where = {
+  const where: Prisma.ServiceWhereInput = code ? {
+    deletedAt: null, businessId: { equals: code, mode: 'insensitive' },
+  } : {
     deletedAt: null, AND: [staff.length ? involved(staff) : {}, period(filterDate(params.get('from')), filterDate(params.get('to')))],
   }
   const [total, rows] = await Promise.all([
@@ -127,7 +131,7 @@ export async function detail(db: Database, id: string, staffId: string) {
     team, totals: { Plan: plan.toFixed(2), Real: real.toFixed(2) },
     log: events.map(({ code }) => {
       const item = row.entries.find(entry => entry.eventCode === code)
-      return { code, date: iso(item?.occurredOn ?? null), email: item?.evidenceUrl1 ?? '', video: item?.evidenceUrl2 ?? '' }
+      return { code, at: item?.occurredAt?.getTime() ?? null, date: iso(item?.occurredOn ?? null), email: item?.evidenceUrl1 ?? '', video: item?.evidenceUrl2 ?? '' }
     }),
   }
 }

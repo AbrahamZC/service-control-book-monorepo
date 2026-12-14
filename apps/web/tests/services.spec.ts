@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
-import { existsSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { compile, serve } from './web'
+import { unzip, zip } from '../src/features/services/xlsxZip'
 
 type Response = { status: number; body?: unknown }
 type Person = { id: string; request: (url: string, method?: string, body?: string) => Promise<Response> }
@@ -374,13 +375,135 @@ test('CA-44 · Google Picker opcional, cancelación, permisos y persistencia de 
   await expect(video).toHaveValue('https://drive.google.com/file/d/video/view')
 })
 
-test('CA-37 y CA-40 · alta mínima en mis servicios y caducidad durante edición', async ({ page }) => {
+test('CA-45 a CA-48 · código global, horas, Excel y SCB con revisión de duplicados', async ({ page }, info) => {
+  test.setTimeout(60000)
+  const zone = await page.context().newCDPSession(page)
+  await zone.send('Emulation.setTimezoneOverride', { timezoneId: 'America/Lima' })
+  const code = page.getByLabel('Código del servicio')
+  const file = page.locator('input[type="file"]')
+  await page.goto('/services')
+  await code.fill('scbdemo01')
+  await code.press('Enter')
+  await expect(page.getByText('SCBDEMO01', { exact: true }).first()).toBeVisible()
+  await expect(page.getByRole('link', { name: /^Editar / })).toHaveCount(0)
+  await page.getByRole('link', { name: /^Servicio de prueba/ }).first().click()
+  const download = async (format: string) => {
+    await button(page, 'Exportar').click()
+    const pending = page.waitForEvent('download', { timeout: 8000 })
+    await button(page, format).click()
+    const result = await pending
+    const path = info.outputPath(result.suggestedFilename())
+    await result.saveAs(path)
+    return path
+  }
+  const book = await download('Excel (.xlsx)')
+  const json = await download('SCB (.scbgapsi)')
+  const original = JSON.parse(readFileSync(json, 'utf8'))
+  expect(original.service.log).toHaveLength(1)
+  expect(original.service.team.length).toBeGreaterThan(0)
+  expect(original.service.canManage).toBeUndefined()
+  expect(original.service.id).toBeUndefined()
+  await page.getByRole('link', { name: 'Volver a Servicios' }).click()
+  await button(page, 'Volver a mis filtros').click()
+  await page.screenshot({ path: info.outputPath('busqueda.png') })
+  const input = (data: unknown) => file.setInputFiles({ name: 'import.scbgapsi', mimeType: 'application/json',
+    buffer: Buffer.from(JSON.stringify(data)) })
+  for (const bad of [{}, { ...original, version: 7 },
+    { ...original, service: { ...original.service, folder: 'javascript:alert(1)' } },
+    { ...original, service: { ...original.service, log: [...original.service.log, ...original.service.log] } }]) {
+    await input(bad)
+    await expect(page.getByRole('dialog', { name: 'No se pudo importar' })).toBeVisible()
+    await page.keyboard.press('Escape')
+  }
+  await file.setInputFiles({ name: 'invalido.xlsx', mimeType: 'application/octet-stream', buffer: Buffer.from('abc') })
+  await expect(page.getByRole('dialog', { name: 'No se pudo importar' })).toBeVisible()
+  await page.keyboard.press('Escape')
+  const parts = Object.fromEntries(await unzip(new Blob([readFileSync(book)])))
+  const sheet = 'xl/worksheets/sheet1.xml'
+  const changed = async (xml: string) => {
+    const blob = await zip({ ...parts, [sheet]: xml })
+    await file.setInputFiles({ name: 'editado.xlsx', mimeType: blob.type, buffer: Buffer.from(await blob.arrayBuffer()) })
+  }
+  await changed(parts[sheet].replace('<v>1</v>', '<f>1+1</f><v>2</v>'))
+  await expect(page.getByText(/No se admiten fórmulas/)).toBeVisible()
+  await page.keyboard.press('Escape')
+  await changed(parts[sheet].replace('SCBDEMO01</t>', 'NUEVOID</t>').replace(original.service.name, 'Nombre en celda B7'))
+  await expect(page.getByLabel('Nombre del servicio')).toHaveValue('Nombre en celda B7')
+  await expect(page.getByLabel('ID de negocio')).toHaveValue('NUEVOID')
+  await button(page, 'Cancelar').click()
+  await button(page, 'Descartar').click()
+  await input({ ...original, service: { ...original.service, name: 'Ignorar nombre del archivo' } })
+  await button(page, 'Abrir última versión').click()
+  await expect(page.getByLabel('Nombre del servicio')).toHaveValue(original.service.name)
+  await page.getByRole('link', { name: 'Volver a Servicios' }).click()
+  await file.setInputFiles(book)
+  await expect(button(page, 'Crear copia sin ID')).toBeVisible()
+  await page.screenshot({ path: info.outputPath('import.png'), animations: 'disabled' })
+  await button(page, 'Crear copia sin ID').click()
+  await expect(page.getByLabel('ID de negocio')).toHaveValue('')
+  await expect(page.getByLabel('Nombre del servicio')).toHaveValue(original.service.name)
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  await page.getByLabel('ID de negocio').fill('SCBCOPY')
+  await tab(page, 'Equipo')
+  await expect(page.getByText('$136.00 MXN', { exact: true })).toBeVisible()
+  await tab(page, 'Bitácora')
+  await expect(page.getByLabel('Enlace al correo').first()).toHaveValue(original.service.log[0].email)
+  await button(page, 'Registrar ahora').first().click()
+  const stamp = page.locator('input[type="datetime-local"]').first()
+  await expect(stamp).not.toHaveValue('')
+  await stamp.fill('2026-12-14T16:49:00.123')
+  await expect(stamp).toHaveValue('2026-12-14T16:49:00.123')
+  await page.screenshot({ path: info.outputPath('registro.png'), animations: 'disabled' })
+  await button(page, 'Crear servicio').click()
+  await expect(page.getByRole('heading', { name: 'Detalle del servicio' })).toBeVisible()
+  await tab(page, 'Bitácora')
+  await expect(page.getByText(/16:49:00 GMT-05:00/)).toBeVisible()
+  await zone.send('Emulation.setTimezoneOverride', { timezoneId: 'America/Mexico_City' })
+  await page.reload()
+  await tab(page, 'Bitácora')
+  await expect(page.getByText(/15:49:00 GMT-06:00/)).toBeVisible()
+  const copied = JSON.parse(readFileSync(await download('SCB (.scbgapsi)'), 'utf8'))
+  expect(copied.service.log[1].at).toBe(Date.parse('2026-12-14T21:49:00.123Z'))
+  expect(copied.service.log[0]).toEqual(original.service.log[0])
+  expect(copied.service.milestones).toEqual(original.service.milestones)
+  expect(copied.service.participants).toEqual(original.service.participants)
+  expect(copied.service.team).toEqual(expect.arrayContaining(original.service.team))
+  const second = await download('Excel (.xlsx)')
+  await page.getByRole('link', { name: 'Volver a Servicios' }).click()
+  await file.setInputFiles(second)
+  await button(page, 'Crear copia sin ID').click()
+  await tab(page, 'Bitácora')
+  await expect(stamp).toHaveValue('2026-12-14T15:49:00.123')
+  await button(page, 'Cancelar').click()
+  await button(page, 'Descartar').click()
+  await page.setViewportSize({ width: 360, height: 800 })
+  await fits(page)
+  await input({ ...copied, service: { ...copied.service, businessId: 'LIBRE' } })
+  await expect(page.getByLabel('ID de negocio')).toHaveValue('LIBRE')
+  await tab(page, 'Bitácora')
+  await expect(stamp).toHaveValue('2026-12-14T15:49:00.123')
+  await fits(page)
+  await stamp.scrollIntoViewIfNeeded()
+  await page.screenshot({ path: info.outputPath('hora-movil.png'), animations: 'disabled' })
+})
+
+test('CA-37, CA-40 y CA-47 · alta mínima, libro sin filas de muestra y caducidad durante edición', async ({ page }, info) => {
   await page.goto('/services/new')
   const name = page.getByLabel('Nombre del servicio')
   await name.fill('Servicio sin fechas')
   await page.getByLabel('Tipo de servicio').selectOption('CAP')
   await button(page, 'Crear servicio').click()
   await expect(page.getByRole('heading', { name: 'Detalle del servicio' })).toBeVisible()
+  await button(page, 'Exportar').click()
+  const pending = page.waitForEvent('download')
+  await button(page, 'Excel (.xlsx)').click()
+  const download = await pending
+  const path = info.outputPath('vacio.xlsx')
+  await download.saveAs(path)
+  const xml = (await unzip(new Blob([readFileSync(path)]))).get('xl/worksheets/sheet1.xml')!
+  expect(xml).toContain('r="A3" s="0"><v>0</v>')
+  expect(xml).toContain('r="A4" s="0"><v>0</v>')
+  expect(xml).toMatch(/<c r="F11" s="\d+"\/>/)
   await page.getByRole('link', { name: 'Volver a Servicios' }).click()
   await expect(page.getByRole('link', { name: 'Servicio sin fechas', exact: true })).toBeVisible()
   await page.getByRole('link', { name: 'Editar Servicio sin fechas' }).click()

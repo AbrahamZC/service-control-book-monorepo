@@ -148,3 +148,38 @@ test('CA-31 · error de configuración y carga fallida de Google no abren la zon
   await expect(page.getByRole('alert')).toContainText('cargar el acceso de Google')
   await expect(page.getByRole('navigation')).toHaveCount(0)
 })
+
+test('CA-49 · enlace de n8n, login y retorno al detalle sin otorgar edición', async ({ page }) => {
+  const state = await setup(page)
+  const id = '561300ad-f440-45b9-a44b-98a32a13ffff'
+  const link = '/services?id=' + id
+  let reads = 0
+  await page.route('**/api/lookups', route => route.fulfill({ json: {
+    serviceTypes: [], roles: [], events: [], occupations: [], staff: [], profiles: [], holidays: [],
+  } }))
+  await page.route('**/api/services/' + id, route => {
+    reads++
+    return route.fulfill({ json: {
+      id, name: 'Servicio del correo', businessId: '', canManage: false,
+      type: 'PRY', participants: [], milestones: [], team: [], log: [], annex: '', status: '', folder: '',
+    } })
+  })
+  await page.goto(link)
+  await expect(page).toHaveURL('/login')
+  await page.reload()
+  expect(reads).toBe(0)
+  await page.getByRole('button', { name: 'Iniciar sesión con Google' }).click()
+  await expect(page).toHaveURL('/services/' + id)
+  await expect(page.getByLabel('Nombre del servicio')).toHaveValue('Servicio del correo')
+  await expect(page.getByRole('link', { name: 'Editar servicio' })).toHaveCount(0)
+  await page.goto(link)
+  await expect(page).toHaveURL('/services/' + id)
+  await expect(page.getByLabel('Nombre del servicio')).toHaveValue('Servicio del correo')
+  expect(state.posted).toBe(1)
+  expect(reads).toBe(2)
+  for (const value of ['', 'https%3A%2F%2Fexample.org', id + '&id=' + id]) {
+    await page.goto('/services?id=' + value)
+    await expect(page.getByRole('heading', { name: 'Página no encontrada' })).toBeVisible()
+  }
+  expect(reads).toBe(2)
+})

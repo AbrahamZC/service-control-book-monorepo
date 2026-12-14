@@ -24,7 +24,7 @@ La API exige sesión para las demás rutas de `/api` antes de buscar el recurso.
 | --- | --- | --- |
 | SCB-01 | Establecer y consultar sesión | Identidad corporativa vinculada a Staff activo para la cabecera o respuesta de acceso denegado |
 | SCB-03 | Listar y consultar servicios | Resumen de servicios vigentes y detalle de las cuatro secciones |
-| SCB-03 | Crear servicio | Nombre y tipo obligatorios. ID de negocio opcional y único. Aviso diferido según D-06. |
+| SCB-03 | Crear servicio | Nombre y tipo obligatorios. ID de negocio opcional y único. Tras confirmar se aplica RN-22. |
 | SCB-03 | Actualizar servicio | Cambios persistidos sin emitir un nuevo aviso de alta |
 | SCB-03 | Dar de baja un servicio | Baja lógica que conserva su ID, sus relaciones y sus evidencias |
 | SCB-04 | Consultar datos de apoyo | Opciones que requiere el formulario, sin exponer campos de Staff innecesarios |
@@ -38,6 +38,10 @@ La API exige sesión para las demás rutas de `/api` antes de buscar el recurso.
 | PUT `/api/services/:id` | Reemplazo del formulario con los cuatro arreglos de detalle. 200 con `id`. Las asignaciones que permanecen conservan su tarifa e identidad. |
 | DELETE `/api/services/:id` | 204 tras asignar la fecha de baja. La consulta posterior devuelve 404. |
 
+La variante `GET /api/services?code=SCBDEMO01` busca un ID de negocio completo entre los vigentes, independientemente de persona o fechas. Devuelve el mismo listado con permisos del solicitante. El filtro no distingue mayúsculas. Mantener visibles todas las coincidencias si solo difieren en capitalización.
+
+Para la importación, `GET /api/services/by-code?code=...` devuelve `id` para el ID de negocio exacto vigente, null si no existe o está de baja y `reserved` si está de baja. Exige la misma sesión de Staff. La baja no revela el contenido ni el UUID del servicio.
+
 El listado permite `staff` repetido con UUID de Staff, `from` y `to` en formato ISO de fecha. Los parámetros ausentes dejan el filtro libre. La web envía por defecto el Staff actual y hoy ±3 meses. Aplicar RN-18 antes de paginar. La fecha de creación se interpreta en el calendario de Ciudad de México.
 
 ### Formulario
@@ -45,6 +49,10 @@ El listado permite `staff` repetido con UUID de Staff, `from` y `to` en formato 
 - `name` y `type` son obligatorios. `businessId`, `annex`, `folder`, `status`, `budget` y `effort` son cadenas opcionales. Un vacío representa ausencia. Los importes de presupuesto y costos se transmiten en decimal sin símbolo. El esfuerzo se expresa en horas enteras.
 - `participants` agrupa `staff` (UUID), `role` y `date`. `milestones` contiene `name`, `start` y `end`. Las fechas usan `AAAA-MM-DD`.
 - `team` contiene `staff` y `profile` con `days.Plan` y `days.Real` como mapas de fecha a código de ocupación. Se omiten celdas vacías. Ignorar tarifas y costos recibidos del navegador. La respuesta incorpora `rate` y `costs` por integrante y `totals` para todo el servicio.
-- `log` contiene `code`, `date`, `email` y `video`. Los dos últimos representan las ligas de evidencia. Se completan los cinco hitos y los quince eventos vacíos al consultar.
+- `log` contiene `code`, `at` (milisegundos Unix enteros o null), `date` (día heredado o vacío), `email` y `video`. Los dos últimos representan las ligas de evidencia. Se completan los cinco hitos y los quince eventos vacíos al consultar.
 
-Validar antes de confirmar la transacción según [reglas](business-rules.md). Los errores incluyen `status` y, en validación, el identificador de campo `field` cuando corresponda. Usar 400 para solicitud o página inválida, 401 para sesión vencida, 403 para permiso u origen, 404 para registro ausente o de baja, 409 para ID duplicado, 422 para campos y relaciones inválidos, 503 para indisponibilidad. No devolver excepciones internas. Verificar CA-04 a CA-07, CA-19 y CA-33 a CA-37. La entrega del evento a n8n sigue diferida.
+Validar antes de confirmar la transacción según [reglas](business-rules.md). Los errores incluyen `status` y, en validación, el identificador de campo `field` cuando corresponda. Usar 400 para solicitud o página inválida, 401 para sesión vencida, 403 para permiso u origen, 404 para registro ausente o de baja, 409 para ID duplicado, 422 para campos y relaciones inválidos, 503 para indisponibilidad. No devolver excepciones internas. Verificar CA-04 a CA-07, CA-19 y CA-33 a CA-37. El aviso no modifica la respuesta HTTP del alta.
+
+## Webhook saliente · SCB-05
+
+POST HTTPS a la URL configurada en Render. Enviar JSON con `event` igual a `service.created`, `eventId` igual a `service.created:<UUID>`, `recipient` con el correo del creador de Staff, `serviceId` con el UUID interno y `serviceUrl` con la URL absoluta `/services?id=<UUID>`. Enviar el mismo identificador como `Idempotency-Key`. Si se configura la credencial compartida, usar la cabecera `X-SCB-Token`. El 2xx indica recepción por n8n. La entrega de correo se comprueba aparte.

@@ -7,7 +7,7 @@ import { seedDemo } from '../prisma/seed-demo.js'
 import { install, PgMemoryStream } from './pg-memory.js'
 
 // El navegador y las pruebas HTTP usan el mismo listener y las migraciones, sin un puerto ni credenciales externas.
-export async function createHarness() {
+export async function createHarness(serviceCreated) {
   const pg = await PGlite.create()
   await install(pg)
   await pg.exec('set search_path = public')
@@ -17,7 +17,7 @@ export async function createHarness() {
   await seedDemo(db)
   const origin = 'https://scb.test'
   const server = createApp(async () => true, origin, {
-    database: () => db, schema: 'scb_demo', clientId: 'tests.apps.googleusercontent.com',
+    database: () => db, serviceCreated, schema: 'scb_demo', clientId: 'tests.apps.googleusercontent.com',
   })
 
   async function user(name) {

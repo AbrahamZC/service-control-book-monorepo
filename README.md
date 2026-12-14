@@ -1,6 +1,6 @@
 # Service Control Book · GAPSI
 
-Aplicación web para registrar servicios de GAPSI, asignar responsables y equipos, comparar planificación y ejecución, y conservar evidencias. La notificación por correo mediante n8n queda diferida.
+Aplicación web para registrar servicios de GAPSI, asignar responsables y equipos, comparar planificación y ejecución, y conservar evidencias. El [aviso opcional de alta mediante n8n](n8n/README.md) se configura en Render y se dirige al creador del servicio.
 
 El [plan de implementación](specs/implementation-plan.md) define el orden de las entregas. Consulta [tareas](specs/tasks.md) para ver la etapa activa, las comprobaciones y las decisiones pendientes. Inicio permite abrir Gestión de Servicios y comprobar la API y PostgreSQL.
 
@@ -12,20 +12,27 @@ Inicio y Servicios requieren una cuenta de Google Workspace de `grupoasesores.co
 
 ### Probar Gestión de Servicios sobre la base existente
 
-Las [etapas 5 a 7](specs/implementation-plan.md) usan `scb_demo` y las rutas privadas de la API. Si ya se instaló la base antes de la etapa 5, ejecutar desde la raíz del repositorio con la configuración de migración existente.
+Las [etapas 5 a 7](specs/implementation-plan.md) usan `scb_demo` y las rutas privadas de la API. Antes de publicar la API de la etapa 8, aplicar la migración 006 en ese esquema. Ejecutar desde la raíz del repositorio con la configuración de migración existente.
 
 ```powershell
 npm --prefix apps/api run db:migrate
 npm --prefix apps/api run db:status
 ```
 
-La [migración 005](apps/api/db/migrations/005_service_creator/migration.sql) agrega el creador del servicio. Conserva los registros anteriores y deja su creador vacío. No se necesita ejecutar `db:up`, `db:seed` ni `db:reset` para actualizar la base. Publicar la API en Render con `SCB_SCHEMA=scb_demo` y la web en Vercel desde Git. Se mantienen las variables de la etapa 4.
+La [migración 006](apps/api/db/migrations/006_log_instant/migration.sql) agrega el instante de Bitácora con precisión de milisegundos. Los días históricos no cambian. La [migración 005](apps/api/db/migrations/005_service_creator/migration.sql) agrega el creador del servicio. Conserva los registros anteriores y deja su creador vacío. No se necesita ejecutar `db:up`, `db:seed` ni `db:reset` para actualizar la base. Publicar la API en Render con `SCB_SCHEMA=scb_demo` y la web en Vercel desde Git. Se mantienen las variables de la etapa 4.
 
 1. Abrir [Gestión de Servicios](https://service-control-book-monorepo-izyx-ebon.vercel.app/services). Al ingresar, se filtra por la persona actual y por hoy ±3 meses. Pulsar **Limpiar filtros** para consultar los registros anteriores.
 2. Abrir un registro del listado o usar su enlace directo. Solo pueden editar y dar de baja quienes lo crearon, sus responsables o su equipo.
 3. Elegir **Nuevo servicio**, ingresar nombre y tipo y pulsar **Crear servicio**. Al recargar se deben conservar los datos. Para que otro colaborador pueda editarlo, asignarlo como responsable con fecha o incorporarlo al equipo con un perfil.
-4. En **Equipo** probar 8 horas de Plan, 6 de Real y VAC con perfil Android a 17 MXN/h. Se esperan $136.00 y $102.00 MXN. La matriz muestra tres meses y los totales abarcan el servicio completo.
+4. En **Equipo** probar 8 horas de Plan, 6 de Real y VAC con perfil Android a 17 MXN/h. Se esperan $136.00 y $102.00 MXN. La matriz permite recorrer los meses y los totales abarcan el servicio completo.
 5. Para probar la baja, usar el servicio creado en el paso 3 y confirmar en el listado. El registro y su ID se conservan en la base.
+
+### Buscar, registrar eventos e intercambiar servicios
+
+- En **Gestión de Servicios**, escribir el ID de negocio completo y pulsar **Buscar**. **Volver a mis filtros** recupera la vista por persona y periodo.
+- En **Bitácora**, usar **Registrar ahora** y corregir la hora local si corresponde. Guardar para confirmar. Una primera evidencia sin hora se fecha al guardar. El desfase GMT se calcula al visualizar el instante.
+- En el **Detalle del servicio**, pulsar **Exportar** y elegir archivo SCB o Excel. En el listado, **Importar** abre un borrador para revisar. Con un ID vigente, se puede crear una copia sin ID o abrir la última versión guardada ignorando el archivo. El alta usa las tarifas vigentes.
+- Consultar el [JSON y el mapa de celdas de Excel](specs/intercambio.md). Utilizar la plantilla de SCB y conservar sus filas y columnas. Estos archivos contienen datos de trabajo y deben permanecer fuera del repositorio.
 
 ### Probar el acceso
 

@@ -5,6 +5,7 @@ import { ActionLink, BackLink } from '../../app/Links'
 import { Alert, Button, Card, Spinner } from '../../design-system/components'
 import { message, ServiceError, useQuery } from './api'
 import { emptyService, type Lookups, type Service } from './model'
+import { ExportService, ImportService } from './ServiceFiles'
 import { Listing } from './ServiceList'
 import { ServiceForm } from './ServiceForm'
 
@@ -40,9 +41,13 @@ export function ServicePage({ mode }: { mode: keyof typeof titles }) {
             {service.name}{service.businessId && ' · ' + service.businessId}
           </p>}
         </div>
-        {mode === 'list' && <ActionLink to={'/services/new' + search}><Plus className="size-icon" aria-hidden />Nuevo servicio</ActionLink>}
-        {mode === 'detail' && service?.canManage &&
-          <ActionLink to={detailPath + '/edit' + search} state={{ tab }}><Pencil className="size-icon" aria-hidden />Editar servicio</ActionLink>}
+        <div className="flex flex-wrap items-center gap-2">
+          {mode === 'list' && lookups.data && <ImportService lookups={lookups.data} />}
+          {mode === 'detail' && service && lookups.data && <ExportService data={service} lookups={lookups.data} />}
+          {mode === 'list' && <ActionLink to={'/services/new' + search}><Plus className="size-icon" aria-hidden />Nuevo servicio</ActionLink>}
+          {mode === 'detail' && service?.canManage &&
+            <ActionLink to={detailPath + '/edit' + search} state={{ tab }}><Pencil className="size-icon" aria-hidden />Editar servicio</ActionLink>}
+        </div>
       </div>
       {error ? (
         <Card className="grid gap-4">

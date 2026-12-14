@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react'
 import { Link, useLocation, useSearchParams } from 'react-router'
-import { ChevronDown, ClipboardList, Eye, ListFilter, Pencil, Trash2, Users, X } from 'lucide-react'
+import { ChevronDown, ClipboardList, Eye, ListFilter, Pencil, Search, Trash2, Users, X } from 'lucide-react'
 import { useSession } from '../../app/Session'
 import {
-  Alert, Button, Card, Checkbox, DatePicker, Dialog, EmptyState, IconButton, Pagination, Spinner, Table, Toast,
+  Alert, Button, Card, Checkbox, DatePicker, Dialog, EmptyState, IconButton, Pagination, Spinner, Table, TextField, Toast,
   type Option,
 } from '../../design-system/components'
 import { message, request, ServiceError, useQuery } from './api'
@@ -113,15 +113,30 @@ export function Listing({ lookups }: { lookups: Lookups }) {
   const from = params.get('from') ?? defaults.from
   const to = params.get('to') ?? defaults.to
   const page = Math.max(1, Number(params.get('page')) || 1)
+  const code = params.get('code') ?? ''
+  const [term, setTerm] = useState(code)
+  const [codeError, setCodeError] = useState('')
+  useEffect(() => { setTerm(code); setCodeError('') }, [code])
+  function findCode(value: string) {
+    const next = new URLSearchParams(params)
+    if (value) next.set('code', value)
+    else next.delete('code')
+    next.delete('page')
+    setTerm(value)
+    setCodeError('')
+    setParams(next, { replace: true })
+  }
   const filtered = !!(people.length || from || to)
-  const invalid = !!from && !!to && from > to
+  const invalid = !code && !!from && !!to && from > to
   const query = new URLSearchParams({ page: String(page), from, to })
-  for (const id of people) query.append('staff', id)
+  if (code) query.set('code', code)
+  else for (const id of people) query.append('staff', id)
   const { data, error, reload } = useQuery<ServiceList>(invalid ? '' : 'services?' + query)
   const pages = data ? Math.max(1, Math.ceil(data.total / data.pageSize)) : 1
 
   function update(patch: { from?: string; to?: string; people?: string[]; page?: number }) {
     const next = new URLSearchParams({ from: patch.from ?? from, to: patch.to ?? to, page: String(patch.page ?? 1) })
+    if (code) next.set('code', code)
     const ids = patch.people ?? people
     for (const id of ids.length ? ids : ['']) next.append('staff', id)
     setParams(next, { replace: true })
@@ -151,7 +166,18 @@ export function Listing({ lookups }: { lookups: Lookups }) {
 
   return (
     <Card className="grid gap-5">
-      <div className="grid gap-5 pt-2 sm:grid-cols-2 md:grid-cols-[minmax(0,1fr)_10rem_10rem_auto] md:gap-3">
+      <form role="search" className="flex flex-wrap items-start gap-2 pt-2" onSubmit={event => {
+        event.preventDefault()
+        if (!/^[\p{L}\p{N}]{1,100}$/u.test(term.trim())) return setCodeError('Escribe un código de negocio válido.')
+        findCode(term.trim())
+      }}>
+        <TextField type="search" label="Código del servicio" className="min-w-40 flex-1" value={term}
+          error={codeError} onChange={event => { setTerm(event.target.value); setCodeError('') }}
+          hint="Busca por ID de negocio en todos los servicios vigentes." />
+        <Button type="submit" compact className="px-4!"><Search aria-hidden className="size-icon-sm" />Buscar</Button>
+        {code && <Button compact variant="text" className="px-3!" onClick={() => findCode('')}>Volver a mis filtros</Button>}
+      </form>
+      {!code && <div className="grid gap-5 pt-2 sm:grid-cols-2 md:grid-cols-[minmax(0,1fr)_10rem_10rem_auto] md:gap-3">
         <div className="min-w-0 sm:col-span-2 md:col-auto">
           <People options={lookups.staff} selected={people} onChange={people => update({ people })} />
         </div>
@@ -161,10 +187,10 @@ export function Listing({ lookups }: { lookups: Lookups }) {
           <X aria-hidden className="size-icon-sm" />Limpiar filtros
         </Button> : <Button variant="text" compact className="self-start px-2! text-sm!"
           onClick={() => setParams({}, { replace: true })}>Restablecer mis filtros</Button>}
-      </div>
+      </div>}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="flex items-center gap-2 font-semibold">
-          <ListFilter aria-hidden className="size-icon text-primary" />Servicios vigentes
+          <ListFilter aria-hidden className="size-icon text-primary" />{code ? 'Resultados para ' + code : 'Servicios vigentes'}
           {data && <span className="rounded-control bg-primary-soft px-2 py-0.5 text-sm text-primary">{data.total}</span>}
         </h2>
       </div>
@@ -172,8 +198,8 @@ export function Listing({ lookups }: { lookups: Lookups }) {
         <div className="grid justify-items-start gap-3"><Alert tone="error">{message(error)}</Alert>
           <Button variant="secondary" onClick={reload}>Reintentar</Button></div> :
         !data || page > pages ? <Spinner label="Cargando servicios…" /> :
-        !data.total ? <EmptyState icon={<ClipboardList />} title={filtered ? 'Sin coincidencias' : 'Aún no hay servicios'}>
-          <p className="max-w-sm text-sm">{filtered
+        !data.total ? <EmptyState icon={<ClipboardList />} title={code || filtered ? 'Sin coincidencias' : 'Aún no hay servicios'}>
+          <p className="max-w-sm text-sm">{code ? 'No hay un servicio vigente con ese ID de negocio.' : filtered
             ? 'Prueba con otras personas o fechas. Pulsa Limpiar filtros para ver todos los servicios.'
             : 'Selecciona Nuevo servicio para crear el primero.'}</p>
         </EmptyState> : <>

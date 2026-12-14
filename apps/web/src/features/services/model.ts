@@ -36,7 +36,7 @@ export type Service = {
   effort: string
   milestones: { name: string; start: string; end: string }[]
   team: Assignment[]
-  log: { code: string; date: string; email: string; video: string }[]
+  log: { code: string; date: string; at: number | null; email: string; video: string }[]
 }
 
 export function emptyService(lookups: Lookups): Service {
@@ -44,7 +44,7 @@ export function emptyService(lookups: Lookups): Service {
     id: '', canManage: true, name: '', type: '', businessId: '', annex: '', folder: '', status: '',
     participants: [], budget: '', effort: '', team: [],
     milestones: milestones.map(name => ({ name, start: '', end: '' })),
-    log: lookups.events.map(({ value: code }) => ({ code, date: '', email: '', video: '' })),
+    log: lookups.events.map(({ value: code }) => ({ code, date: '', at: null, email: '', video: '' })),
   }
 }
 

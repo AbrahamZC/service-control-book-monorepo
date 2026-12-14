@@ -37,6 +37,9 @@ export function validate(data: Service) {
     }
   })
   for (const row of data.log) {
+    if (row.at != null && (!Number.isSafeInteger(row.at) || row.at < 0 || row.at >= 253402300800000 || row.date)) {
+      log['date-' + row.code] = 'Revisa la fecha y hora.'
+    }
     if (row.email && !validLink(row.email)) log['email-' + row.code] = https
     if (row.video && !validLink(row.video)) log['video-' + row.code] = https
   }

@@ -38,3 +38,7 @@ En Supabase, Prisma Migrate registra las [migraciones](../apps/api/db/migrations
 La instalación base contiene 55 opciones de referencia. El conjunto de prueba carga 4 partners, 7 perfiles, 4 personas ficticias, 2 festivos y 10 servicios en una base aislada. En Supabase la carga ficticia actúa solo en `scb_demo`, sin dar de alta usuarios de Google ni crear roles de acceso. En `scb` solo se admite la migración de estructura y catálogos.
 
 Para probar SCB-01 y SCB-04, la demostración admite además las dos personas autorizadas en P-08. Sus nombres y correos se leen de un archivo local fuera de Git. Cada correo nuevo se registra en Staff activo. Se conservan los registros existentes, incluidas las bajas. La carga no concede permisos especiales al revisor ni asigna servicios.
+
+## Bitácora · migración 006
+
+Añadir `service_log.occurred_at` como `timestamptz(3)`. Prisma lo representa mediante Date y la API intercambia el número de milisegundos. `occurred_on` conserva las fechas históricas, sin simular una hora de registro. Cada fila admite a lo sumo una de las dos representaciones.

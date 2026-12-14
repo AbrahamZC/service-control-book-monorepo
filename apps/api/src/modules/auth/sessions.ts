@@ -51,7 +51,11 @@ export async function currentSession(db: Database, token: string) {
     await revokeSession(db, token)
     return null
   }
-  return { user: profile(row.user.id, row.user.staff), expiresAt: row.expiresAt }
+  // Mantener el correo fuera de la representación pública de /auth/me.
+  return {
+    email: row.user.staff.email.toLowerCase(),
+    session: { user: profile(row.user.id, row.user.staff), expiresAt: row.expiresAt },
+  }
 }
 
 export async function revokeSession(db: Database, token: string) {

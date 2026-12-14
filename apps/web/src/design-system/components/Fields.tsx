@@ -5,7 +5,7 @@ import { FormField, type FieldProps } from './FormField'
 type NativeField<T extends 'input' | 'textarea' | 'select'> =
   FieldProps & Omit<ComponentProps<T>, keyof FieldProps | 'type' | 'size'>
 
-type TextProps = NativeField<'input'> & { endAction?: ReactNode; type?: 'text' | 'email' | 'url' | 'tel' | 'search' | 'password' }
+type TextProps = NativeField<'input'> & { endAction?: ReactNode; type?: 'text' | 'datetime-local' | 'email' | 'url' | 'tel' | 'search' | 'password' }
 type AreaProps = NativeField<'textarea'>
 
 function useCounter({ value, defaultValue, maxLength }: Pick<TextProps, 'value' | 'defaultValue' | 'maxLength'>) {

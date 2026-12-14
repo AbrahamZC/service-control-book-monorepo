@@ -1,7 +1,8 @@
-import { Plus, Trash2 } from 'lucide-react'
+import { Clock, Plus, Trash2 } from 'lucide-react'
 import {
-  Autocomplete, CurrencyInput, DatePicker, IconButton, Select, TextField,
+  Autocomplete, Button, CurrencyInput, DatePicker, IconButton, Select, TextField,
 } from '../../design-system/components'
+import { formatInstant, localInstant } from './instant'
 import { UrlField } from './UrlField'
 import type { PickDrive } from './drivePicker'
 import { optionLabel, replaceAt, type Lookups } from './model'
@@ -96,8 +97,9 @@ export function Log({ data, change, errors, readOnly, lookups, pickDrive }: With
     <div>
       <h2 className="mb-2 text-lg font-semibold">Eventos y evidencias</h2>
       <div className="divide-y divide-divider">
-        {data.log.map(({ code, date, email, video }, i) => {
+        {data.log.map(({ code, date, at, email, video }, i) => {
           const label = optionLabel(lookups.events, code)
+          const current = at == null ? null : localInstant(at)
           const update = (patch: Partial<typeof data.log[number]>) => change({ log: replaceAt(data.log, i, patch) })
           return (
             <section key={code} aria-label={label} className="grid gap-5 py-5">
@@ -105,9 +107,29 @@ export function Log({ data, change, errors, readOnly, lookups, pickDrive }: With
                 <span className="min-w-10 rounded-control bg-primary-soft px-2 py-1 text-center text-xs text-primary">{code}</span>
                 {label.replace(/^Correo y video (de (la )?)?/, '')}
               </h3>
-              <div className="grid gap-5 sm:grid-cols-[9.5rem_minmax(0,1fr)_minmax(0,1fr)]">
-                <DatePicker id={'date-' + code} label="Fecha" value={date} readOnly={readOnly} error={errors['date-' + code]}
-                  onChange={e => update({ date: e.target.value })} />
+              <div className="grid items-start gap-5 md:grid-cols-[minmax(15rem,1.2fr)_minmax(0,1fr)_minmax(0,1fr)]">
+                <div className="grid min-w-0 gap-2">
+                  {readOnly ? <div className="text-sm tabular-nums">
+                    <div className="mb-1 text-xs text-muted">Fecha y hora</div>
+                    {at != null ? <time dateTime={new Date(at).toISOString()}>{formatInstant(at)}</time>
+                      : date ? date.split('-').reverse().join('/') + ' · Sin hora' : 'Sin registro'}
+                  </div> : <>
+                    {date ? <DatePicker id={'date-' + code} label="Fecha histórica · sin hora" value={date}
+                      onChange={e => update({ date: e.target.value })} /> :
+                      current && <TextField type="datetime-local" step="0.001" id={'date-' + code}
+                        label={'Fecha y hora · ' + current.zone} value={current.local}
+                        min="1970-01-01T00:00" max="9999-12-31T23:59:59.999" error={errors['date-' + code]}
+                        onChange={e => {
+                          const value = e.target.value
+                          if (!value) return update({ at: null })
+                          const instant = Date.parse(value)
+                          if (Number.isFinite(instant) && instant >= 0 && localInstant(instant).local.startsWith(value)) update({ at: instant })
+                        }} />}
+                    {!current && <Button compact variant="secondary" className="px-2! text-sm!"
+                      onClick={() => update({ at: Date.now(), date: '' })}><Clock className="size-icon-sm" aria-hidden />
+                      {date ? 'Usar fecha y hora actuales' : 'Registrar ahora'}</Button>}
+                  </>}
+                </div>
                 <UrlField pickDrive={pickDrive} id={'email-' + code} label="Enlace al correo" value={email} readOnly={readOnly}
                   error={errors['email-' + code]} onChange={email => update({ email })} />
                 <UrlField pickDrive={pickDrive} id={'video-' + code} label="Enlace al video" value={video} readOnly={readOnly}

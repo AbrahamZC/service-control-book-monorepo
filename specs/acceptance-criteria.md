@@ -11,7 +11,7 @@ Los resultados de ejecución se registran en [tareas](tasks.md) y sus fichas. Un
 | CA-05 | SCB-03 | Se modifica un servicio y se abre de nuevo. | El mismo registro refleja los cambios y mantiene la información no modificada. |
 | CA-06 | SCB-03 | Se da de baja un servicio. | Deja de aparecer en los servicios vigentes y conserva sus relaciones e ID. |
 | CA-07 | SCB-04 | Se registra una ocupación de 1, 24 o VAC y después se intenta registrar 25. | Se aceptan los valores permitidos y se rechaza 25. |
-| CA-08 | SCB-05 | Se confirma un alta y luego se edita el servicio. | Genaro y el colaborador reciben el aviso correspondiente al alta. La edición no genera otro aviso. |
+| CA-08 | SCB-05 | Se confirma un alta y luego se edita el servicio. | El creador recibe un único aviso del alta según D-26. La edición no genera otro aviso. |
 | CA-09 | SCB-05 | La creación falla antes de persistir el servicio. | No se envía un aviso de alta. |
 | CA-10 | SCB-06 | Se accede al dominio provisional. | Se puede acceder con una cuenta autorizada y consultar servicios desde la web publicada. |
 | CA-11 | SCB-06 | Se consulta la API con y sin conexión a PostgreSQL. | /health responde 200 incluso sin base. /health/db devuelve 200 solo tras una consulta exitosa y 503 si falta conexión o falla. Ninguna respuesta expone credenciales. |
@@ -53,7 +53,12 @@ Los resultados de ejecución se registran en [tareas](tasks.md) y sus fichas. Un
 | CA-42 | SCB-03 y SCB-04 | Capturar, guardar y consultar COM, VAC, INC, AUS y FES en Equipo. | Se distinguen en verde, violeta, gris, rojo y amarillo respectivamente. Siguen visibles los códigos y los costos solo incluyen horas. |
 | CA-43 | SCB-03 | Entrar en edición desde cualquier pestaña del detalle. | Se mantiene la sección activa y se conservan los filtros de navegación. |
 | CA-44 | SCB-03 | En alta y edición seleccionar carpeta, estatus y evidencias por Drive. Probar cancelación, fallo y captura manual. | Hay 2 accesos en Información básica y 30 en Bitácora, ninguno en consulta. Solo cambia el campo elegido. Se guardan URL HTTPS editables. Sin selección se conserva el valor. Verificar aparte OAuth y Picker reales. |
+| CA-45 | SCB-07 | Registrar un evento, cambiar de zona, editar y recargar. | Mismo instante con GMT local en Lima y Ciudad de México. Vacíos sin hora y días históricos intactos. |
+| CA-46 | SCB-07 | Buscar por código ajeno a la persona y al intervalo actual. | Ver solo el vigente solicitado con permisos intactos. Rechazar sesión ausente y excluir bajas. |
+| CA-47 | SCB-07 | Exportar, importar, revisar y guardar en ambos formatos. | Se conservan los datos de las cuatro secciones y los instantes. Excel recorta Equipo y Bitácora y deja celdas opcionales vacías. |
+| CA-48 | SCB-07 | Probar archivo incorrecto, referencias y datos inválidos, duplicados y fórmulas. | Cero escrituras automáticas. Ante ID vigente ofrecer alta sin ID o última versión de la base. Rechazar archivos inválidos con mensaje. |
+| CA-49 | SCB-05 | Simular fallos HTTP y abrir el enlace con sesión, sin sesión y tras recargar el login. | El alta persiste, los reintentos conservan el ID de evento y el enlace lleva al detalle tras autenticar. La entrada inválida no redirige fuera de SCB. |
 
-CA-08 y CA-09 quedan diferidos con SCB-05 según D-06. La edición en CA-05 se verifica por la persistencia de los cambios.
+La edición en CA-05 se verifica por la persistencia de los cambios.
 
 Completar con ejemplos numéricos de costos, validaciones de cada sección, bitácora, errores de integración y comprobaciones visuales al resolver las [preguntas abiertas](decisions.md).

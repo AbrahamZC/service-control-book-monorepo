@@ -1,4 +1,5 @@
 import type { IncomingMessage, ServerResponse } from 'node:http'
+import type { ServiceCreated } from '../../integrations/n8n.js'
 import type { JWTVerifyGetKey } from 'jose'
 import { readJson, RequestError } from '../../http.js'
 import { serviceRequest } from '../services/routes.js'
@@ -11,6 +12,7 @@ export type AuthConfig = {
   clientId?: string
   allowedDomain?: string
   keys?: JWTVerifyGetKey
+  serviceCreated?: ServiceCreated
 }
 
 async function credential(req: IncomingMessage) {
@@ -77,15 +79,16 @@ export async function apiRequest(req: IncomingMessage, res: ServerResponse, path
     }
 
     // Comprobar el Staff y la sesión antes de buscar cualquier recurso privado.
-    const session = token ? await currentSession(config.database(), token) : null
-    if (!session) {
+    const identity = token ? await currentSession(config.database(), token) : null
+    if (!identity) {
       if (path !== '/api/auth/me') return send(401, { status: 'unauthenticated' })
       const challenge = cookie(req, loginCookie) ?? secret()
       res.setHeader('Set-Cookie', [issue(loginCookie, challenge, 900), issue(sessionCookie, '', 0)])
       return send(401, { status: 'unauthenticated', nonce: hash(challenge).toString('base64url'), clientId })
     }
-    if (path === '/api/auth/me') return send(200, session)
-    await serviceRequest(req, path, config.database(), config.schema, session.user.staffId, send)
+    if (path === '/api/auth/me') return send(200, identity.session)
+    await serviceRequest(req, path, config.database(), config.schema, identity.session.user.staffId, send,
+      id => config.serviceCreated?.(id, identity.email))
   } catch (error) {
     if (error instanceof RequestError) return send(error.code, { status: error.status, field: error.field })
     if (error instanceof AuthError) return send(error.code, { status: error.status })

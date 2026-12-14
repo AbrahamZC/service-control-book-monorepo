@@ -21,7 +21,8 @@ const tabs = [
 type Props = { initial: Service; lookups: Lookups; readOnly: boolean; back: string; tab: number; setTab: (tab: number) => void }
 
 export function ServiceForm({ initial, lookups, readOnly, back, tab, setTab }: Props) {
-  const [data, setData] = useState(initial)
+  const { search, state } = useLocation()
+  const [data, setData] = useState<Service>(() => (!initial.id && state?.draft) || initial)
   const [month, setMonth] = useState('')
   const [submitted, setSubmitted] = useState(false)
   const [touched, setTouched] = useState<Set<string>>(new Set())
@@ -32,19 +33,24 @@ export function ServiceForm({ initial, lookups, readOnly, back, tab, setTab }: P
   const pickDrive = useDrivePicker(!readOnly)
   const { retry } = useSession()
   const navigate = useNavigate()
-  const { search, state } = useLocation()
+  const [imported] = useState(() => !!state?.draft)
   const [notice, setNotice] = useState<string>(state?.saved ?? '')
   const saved = useRef(false)
   const dirty = !readOnly && JSON.stringify(initial) !== JSON.stringify(data)
-  const blocker = useBlocker(() => !saved.current && (busy || dirty))
+  const blocker = useBlocker(({ historyAction, currentLocation, nextLocation }) => {
+    const clearedDraft = historyAction === 'REPLACE' && currentLocation.state?.draft &&
+      currentLocation.pathname === nextLocation.pathname && !nextLocation.state
+    return !clearedDraft && !saved.current && (busy || dirty)
+  })
   const exit = useOutletContext<RefObject<ExitGuard | null>>()
 
   useEffect(() => {
-    if (!notice) return
+    if (!notice && !imported) return
     void navigate({ search }, { replace: true, state: null })
+    if (imported) return
     const timer = window.setTimeout(() => setNotice(''), 4000)
     return () => clearTimeout(timer)
-  }, [notice, navigate, search])
+  }, [notice, imported, navigate, search])
 
   useEffect(() => {
     if (!dirty && !busy) return
@@ -118,6 +124,9 @@ export function ServiceForm({ initial, lookups, readOnly, back, tab, setTab }: P
   const props = { data, lookups, readOnly, change, errors }
   return (
     <Card className="grid grid-cols-1 gap-6">
+      {imported && <p role="status" className="rounded-control bg-primary-soft p-3 text-sm text-primary">
+        Archivo cargado como borrador. Revisa los datos y las tarifas vigentes antes de crear el servicio.
+      </p>}
       <div role="tablist" aria-label="Secciones del servicio" className="grid grid-cols-2 border-b border-divider bg-surface sm:sticky sm:top-header sm:z-10 sm:flex">
         {tabs.map(({ label, icon: Icon }, i) => (
           <button key={label} id={'tab-' + i} type="button" role="tab" aria-selected={i === tab} aria-controls="section"

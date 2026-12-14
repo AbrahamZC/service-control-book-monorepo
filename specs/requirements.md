@@ -18,7 +18,8 @@
 | SCB-02 | Req 01 | Cabecera con logo de GAPSI a la izquierda y usuario a la derecha. Menú lateral contraíble de dos niveles, con Inicio y Gestión de Servicios operativos. |
 | SCB-03 | Req 01 y formulario | Crear, consultar, editar y eliminar servicios. El formulario tiene Información básica, Planificado, Equipo y Bitácora. |
 | SCB-04 | Req 01 y tablas | Consultar datos de apoyo para registrar servicios, incluidas las ocupaciones permitidas y las tarifas por perfil. |
-| SCB-05 | Req 02 | Diferido por D-06. Retomar en otra etapa el correo a Genaro y al colaborador mediante n8n. |
+| SCB-05 | Req 02 | Por D-26, avisar mediante n8n solo al creador del servicio. Otros destinatarios se gestionan en el flujo. |
+| SCB-07 | Ampliación solicitada, D-23 y D-24 | Buscar por código, consultar la hora local de los eventos e intercambiar un servicio por archivo .scbgapsi o Excel. |
 | SCB-06 | Req 01 | Publicar provisionalmente la aplicación, sin restricción de plazo. |
 
 ## Límites de la entrega

@@ -24,6 +24,10 @@
 | RN-16 | Navegar de mes en mes o por desplazamiento continuo y destacar todos los festivos de cada fecha, sin generar ocupaciones. Los totales corresponden al servicio completo. |
 | RN-17 | En `scb_demo`, Staff activo con sesión puede consultar y crear. Solo el creador, los responsables o el equipo actuales pueden editar o dar de baja. El creador se obtiene de la sesión y no cambia al editar. Los filtros de pantalla no conceden privilegios. |
 | RN-18 | Personas coincide con cualquiera de las seleccionadas como creador, responsable o integrante. El intervalo inclusivo debe contener el primer inicio o el último fin de los hitos. Si faltan ambos, usar el día de creación. Ambos filtros se aplican juntos y se pueden quitar. |
+| RN-19 | La búsqueda de ID de negocio exacto ignora filtros y respeta RN-17. Excluir bajas. |
+| RN-20 | El instante de Bitácora se representa en milisegundos Unix. Al consultar, convertir según zona y desfase GMT del navegador para ese instante. Las fechas históricas sin hora y las fechas de planificación conservan el día original. |
+| RN-21 | Importar únicamente el contenido del servicio. Identidad de sesión, permisos, tarifas y totales quedan bajo control de la API. Revisar y guardar explícitamente. |
+| RN-22 | Tras confirmar un alta, avisar solo al correo corporativo del creador obtenido de la sesión. El formulario no determina destinatarios ni URL. No anunciar borradores, importaciones sin guardar, conflictos, errores, ediciones ni bajas. |
 
 ## Ejemplo verificable
 

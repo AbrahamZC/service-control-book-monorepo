@@ -190,6 +190,7 @@ model ServiceLog {
   serviceId    String    @map("service_id") @db.Uuid
   eventKind    String?   @default(dbgenerated()) @map("event_kind")
   eventCode    String    @map("event_code")
+  occurredAt   DateTime? @map("occurred_at") @db.Timestamptz(3)
   occurredOn   DateTime? @map("occurred_on") @db.Date
   evidenceUrl1 String?   @map("evidence_url_1")
   evidenceUrl2 String?   @map("evidence_url_2")

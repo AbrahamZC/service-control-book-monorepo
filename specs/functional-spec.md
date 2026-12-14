@@ -17,6 +17,7 @@ La sesión se restaura al recargar y se vuelve a comprobar al recuperar la pesta
 | `/` | Inicio con bienvenida, enlace a Gestión de Servicios y comprobación manual de API y PostgreSQL. |
 | `/login` | Acceso público sin menú lateral. Con sesión válida, vuelve al destino solicitado o a Inicio. |
 | `/services` | Listado paginado de servicios vigentes. Permite consultar, crear, editar y solicitar una baja. |
+| `/services?id=<UUID>` | Enlace de aviso. Tras validar la sesión abre el detalle del UUID solicitado. Un ID inválido muestra página no encontrada. |
 | `/services/new` | Nuevo servicio con retorno al listado. |
 | `/services/:id` | Consulta en modo de solo lectura, enlace a edición y retorno al listado. El identificador interno es independiente del ID de negocio. |
 | `/services/:id/edit` | Edición con retorno al detalle. Una referencia inexistente o de baja en la demostración ofrece volver al listado. |
@@ -46,17 +47,20 @@ Los permisos de [D-18](decisions.md) se aplican tanto al listado como al detalle
 ### Comportamiento verificable · UI-02 a UI-05
 
 - Mostrar progreso al cargar, una acción de reintento en caso de fallo y una invitación a crear el primer servicio si la lista está vacía. La baja requiere confirmar el nombre y conserva el registro oculto. Paginar en grupos de cinco. Ajustar la página si desaparece el último elemento.
+- En Servicios, buscar por código de negocio completo con sesión activa. Mostrar los vigentes encontrados aunque queden fuera del periodo o de las personas seleccionadas. Al salir de la búsqueda, restituir el listado con sus filtros. No ampliar permisos (RN-17 y RN-19).
+- Exportar desde el detalle e importar en Servicios en los dos [formatos de intercambio](intercambio.md). Validar antes de abrir el borrador y guardar solo por acción expresa. Si hay coincidencia de ID, elegir entre un alta sin ID o consultar la versión de la base descartando el archivo (D-25).
 - Filtrar por personas y periodo. Al ingresar, seleccionar al usuario de Staff y el intervalo inclusivo desde tres meses antes hasta tres meses después de hoy. Admitir varias personas, combinar ambos filtros y permitir quitarlos por separado o juntos. Ofrecer limpiar filtros si no hay coincidencias. El detalle por enlace directo sigue exigiendo sesión y es independiente de estos filtros.
 - Presentar las cuatro secciones como pestañas en todos los tipos de servicio. Aceptar enlaces HTTPS de cualquier sitio. Abrir las evidencias y enlaces del servicio en una pestaña aparte.
 - Compartir el formulario entre alta, edición y consulta. Al pasar del detalle a edición conservar la pestaña elegida. Conservar el borrador al cambiar de sección. Al guardar, validar todas las secciones y enfocar el primer error. Tras un guardado válido, abrir el detalle. La consulta conserva los enlaces y la navegación entre fechas, sin controles de escritura.
 - Al cancelar, navegar o volver atrás con cambios pendientes, permitir seguir editando o descartarlos. Ante una recarga con cambios usar el aviso del navegador.
 - En alta y edición, ofrecer un icono de Google Drive dentro de Folder del servicio, Liga del estatus y los dos enlaces de cada evento. Elegir una carpeta para Folder o un archivo para los demás campos. Rellenar solo el campo de origen con la URL HTTPS, respetando su longitud. Cancelar, denegar permisos o fallar la integración conserva el valor anterior y la captura manual. Guardar sigue siendo explícito.
 - Un responsable necesita persona, rol y fecha de asignación. Evitar repetir persona y rol o persona y perfil. Permitir hitos parciales y exigir fin igual o posterior al inicio si existen ambas fechas. Los eventos admiten fecha y enlaces independientes.
+- Registrar un evento estampa el instante actual y permite modificar fecha, hora y evidencias. Si se guarda una primera evidencia sin marcar la hora, la API registra ese momento. Conservar la hora al editar enlaces posteriores. Al consultar, mostrar el desfase GMT local del instante. Las fechas previas sin hora conservan su día.
 - En Equipo separar las filas diarias de Plan y Real. Permitir corregir y vaciar celdas. Mostrar los códigos especiales con el color definido en D-21 y en el sistema de diseño, tanto en consulta como en captura. Permitir desplazamiento horizontal continuo con festivos destacados. Las flechas desplazan suavemente un mes. Indicar el mes visible o ambos separados por un guion. Hoy centra y enfoca el día de Ciudad de México en el espacio libre junto a la columna fija. Partir de la primera ocupación, del primer inicio planificado o del mes actual. Mostrar tarifa fijada al asignar, costos por integrante y totales de todo el servicio aunque cambie la vista del calendario. La edición previsualiza RN-12 y la consulta muestra los importes calculados por la API.
 - Tras guardar, volver a consultar el servicio desde la API. Si falla, mantener el borrador y permitir reintentar. Los ensayos automatizados se aíslan de Supabase. Conservar el login al navegar y volver al ingreso ante una sesión vencida.
 
 Comprobar [CA-18 y CA-33 a CA-37](acceptance-criteria.md), los límites de [RN-01 a RN-12](business-rules.md) y la integridad de las relaciones del [modelo](data-model.md).
 
-## Aviso de alta · SCB-05 (diferido por D-06)
+## Aviso de alta · SCB-05 · D-26
 
-La creación de un servicio origina el aviso por correo. Consultar, editar o eliminar un servicio quedan fuera de ese evento. Véase [integraciones](integrations.md).
+Un alta confirmada, incluida una copia importada, origina un aviso al creador. El enlace lleva al detalle, conserva el destino al pasar por el login y respeta los permisos de Staff. La indisponibilidad de n8n no modifica el resultado del alta. Consultar, editar o eliminar un servicio quedan fuera de ese evento. Véase [integraciones](integrations.md).

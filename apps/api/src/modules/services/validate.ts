@@ -112,7 +112,10 @@ export function validate(input: unknown, lookups: Lookups, editing: boolean) {
     const occurredOn = date(row.date, 'date-' + eventCode)
     const evidenceUrl1 = link(row.email, 'email-' + eventCode)
     const evidenceUrl2 = link(row.video, 'video-' + eventCode)
-    return occurredOn || evidenceUrl1 || evidenceUrl2 ? [{ eventCode, occurredOn, evidenceUrl1, evidenceUrl2 }] : []
+    const at = row.at
+    check(at == null || (typeof at === 'number' && Number.isSafeInteger(at) && at >= 0 && at < 253402300800000 && !occurredOn), 'date-' + eventCode)
+    const occurredAt = at != null ? new Date(at) : !occurredOn && (evidenceUrl1 || evidenceUrl2) ? new Date() : null
+    return occurredOn || occurredAt ? [{ eventCode, occurredOn, occurredAt, evidenceUrl1, evidenceUrl2 }] : []
   })
   return { service, participants, schedule, team, log }
 }

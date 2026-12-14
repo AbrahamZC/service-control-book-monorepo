@@ -55,6 +55,16 @@ Las decisiones siguientes guían el [plan estable](implementation-plan.md). Cons
 
 **D-22 · Continuidad de edición y vínculos.** Al pulsar Editar servicio se conserva la pestaña. El usuario solicita Google Picker opcional en los enlaces de alta y edición. Para Folder se selecciona una carpeta y para estatus y evidencias un archivo de Drive. Se conserva la captura libre HTTPS de P-03. La web solicita acceso por archivo al elegir y solo envía a SCB la URL. El login y el esquema no cambian.
 
+**D-23 · Ampliación solicitada en etapa 8.** Incorporar búsqueda por código, instantes de Bitácora e intercambio de servicios en JSON y Excel. Requiere migración aditiva 006 y ajustes de API y web. Conservar el día histórico sin inventar una hora. Se interpreta «local» como la zona del navegador que consulta, según el ejemplo Perú y México. Buscar por ID de negocio exacto sin filtros ni ampliación de permisos.
+
+**D-24 · Formato de intercambio.** Versión 1 en [intercambio](intercambio.md). El libro adapta la captura con un calendario horizontal, secciones de tamaño variable y celdas importables. Procesar el archivo en el navegador y validar de nuevo en la API al guardar. Evitar depender de servicios externos para leer archivos del usuario.
+
+**D-25 · Importación y registro confirmados por el usuario.** La carga siempre prepara un alta. Si existe el ID, ofrecer crear sin ID o descartar el archivo y consultar la versión de la base. Si está de baja, solo se puede crear sin ID. Registrar un evento toma la fecha y hora actual. Se puede corregir después.
+
+**D-26 · Reactivación de SCB-05 y resolución de P-09.** El usuario solicita habilitar el aviso de alta mediante un webhook de n8n. Corrección expresa de Req 02 y D-06 para esta entrega. SCB envía exclusivamente el correo del creador según su sesión de Staff. Si hacen falta destinatarios fijos, el usuario los configurará en n8n. Mantener intactas las fuentes y la decisión sobre el plazo de 20 días.
+
+**D-27 · Entrega y retorno.** Para conservar la arquitectura actual, el proceso de la API hace un POST HTTPS después de confirmar la transacción. Los fallos transitorios tienen dos reintentos acotados en memoria con el mismo identificador. No se agrega otra base ni un proceso de colas. La entrega puede quedar pendiente si el proceso se interrumpe. n8n debe deduplicar y gestionar los fallos de correo. Usar el origen configurado de la web con `/services?id=<UUID>` y reutilizar la sesión y el retorno al detalle.
+
 ## Preguntas abiertas
 
 | ID | Pregunta | Documento afectado |
@@ -62,6 +72,5 @@ Las decisiones siguientes guían el [plan estable](implementation-plan.md). Cons
 | P-01 | ¿Basta una web adaptable? ¿Qué IR e instrumentos de GAPSI aplican? | [Alcance](requirements.md) |
 | P-02 | ¿Qué relaciones permitirán consultar, editar y dar de baja cada servicio en la base institucional `scb`? | [Funcional](functional-spec.md) |
 | P-08 | El usuario autorizó dos personas de Staff para la demostración, desarrollador y revisor. ¿Qué otros datos reales de Staff, partners y perfiles se autorizará cargar? | [Modelo](data-model.md) |
-| P-09 | Diferida por D-06. ¿Quién es el colaborador destinatario? ¿Cómo se configurará y activará n8n? ¿Qué ocurre si falla el envío? | [Integraciones](integrations.md) |
 
 Al resolver una pregunta, conservar su ID, registrar la respuesta y el motivo, y actualizar la especificación y los criterios afectados.

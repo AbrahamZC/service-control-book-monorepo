@@ -1,6 +1,6 @@
 # Plan de implementación del SCB
 
-**Etapa activa · 7 — Validación publicada (INT-05).** El CRUD de Servicios ya está implementado. La entrega `cc43a27` reunió las etapas 5 y 6 y la integración local de la 7, según [D-17 a D-19](decisions.md). La última ejecución registrada aprobó 28 pruebas de API y 24 de web. La verificación remota se registra por separado.
+**Etapas activas · 7 — Validación publicada (INT-05), 8 — Refinamiento y 9 — Automatización.** El CRUD de Servicios ya está implementado. La entrega `cc43a27` reunió las etapas 5 y 6 y la integración local de la 7, según [D-17 a D-19](decisions.md). Los resultados de pruebas por entrega están en las [tareas de refinamiento](tasks/08-testing.md). La verificación remota se registra por separado.
 
 ## Entregas realizadas
 
@@ -31,10 +31,15 @@ Seguir [INT-05](tasks/07-integration.md) y la [guía de ejecución](../README.md
 
 Revisar con el usuario la interfaz publicada en escritorio y móvil. Corregir los hallazgos de diseño, teclado, accesibilidad y mensajes. Repetir las pruebas afectadas, comprobar el acceso, el cierre de sesión y la conexión, y consolidar la evidencia de los criterios vigentes en [QA-01 a QA-04](tasks/08-testing.md).
 
+Por [D-23 y D-24](decisions.md), incluir la migración 006 para Bitácora, la búsqueda por código y el [intercambio](intercambio.md) de servicios en la etapa 8. Verificar por separado la instalación y el recorrido publicado.
+
+### [9 · Automatización n8n](tasks/09-n8n.md)
+
+SCB-05 vuelve al alcance por D-26. Implementar el aviso al creador después de confirmar el alta y el retorno autenticado al detalle. Validar CA-08, CA-09 y CA-49 en local y comprobar por separado la entrega real.
+
 ## Decisiones diferidas
 
 - **DB-05.** La instalación institucional en `scb` y sus permisos quedan pendientes de autorización. El CRUD actual se habilita únicamente en `scb_demo` según [D-12 y D-18](decisions.md).
-- **[9. Automatización n8n](tasks/09-n8n.md).** SCB-05 y CA-08 a CA-09 quedan diferidos hasta que el usuario decida retomarlos.
 
 ## Seguimiento SDD
 

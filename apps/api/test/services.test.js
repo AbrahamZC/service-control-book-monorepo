@@ -1,5 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import { serviceWebhook } from '../dist/integrations/n8n.js'
 import { createHarness } from './services-harness.js'
 
 test('Servicios con sesión real, migraciones, Prisma y PostgreSQL en memoria', async t => {
@@ -33,6 +34,8 @@ test('Servicios con sesión real, migraciones, Prisma y PostgreSQL en memoria', 
     assert.equal(example.createdBy, null)
     const detail = (await request(collection + '/' + example.id)).body
     assert.deepEqual(detail.totals, { Plan: '136.00', Real: '102.00' })
+    assert.equal(detail.log[0].at, null)
+    assert.match(detail.log[0].date, /^2026-/)
     assert.equal(detail.log[7].code, 'DEV')
     assert.equal(detail.log[8].code, 'SOL')
     assert.equal(detail.budget, '1000.00')
@@ -71,7 +74,7 @@ test('Servicios con sesión real, migraciones, Prisma y PostgreSQL en memoria', 
     patch.milestones[0].start = '2026-05-01'
     patch.milestones[1].start = '2026-07-01'
     patch.milestones[1].end = '2026-10-31'
-    patch.log[0] = { code: 'AUT', date: '2026-07-03', email: 'https://example.org/a', video: 'https://example.org/b' }
+    patch.log[0] = { code: 'AUT', at: null, date: '2026-07-03', email: 'https://example.org/a', video: 'https://example.org/b' }
     assert.equal((await request(path, 'PUT', patch)).status, 200)
     const saved = (await member.request(path)).body
     assert.equal(saved.canManage, true)
@@ -108,10 +111,44 @@ test('Servicios con sesión real, migraciones, Prisma y PostgreSQL en memoria', 
     assert.equal((await request(path, 'PUT', { ...patch, businessId: 'SCBDEMO01' })).status, 409)
   })
 
+  await t.test('CA-45 y CA-46 · instantes y búsqueda por código sin cambiar permisos', async () => {
+    const result = await reader.request(collection + '?code=t01&staff=' + reader.id + '&from=2030-01-01')
+    assert.equal(result.body.total, 1)
+    assert.deepEqual((await reader.request(collection + '/by-code?code=T01')).body, { id: path.split('/').pop(), reserved: false })
+    assert.deepEqual((await reader.request(collection + '/by-code?code=FREE')).body, { id: null, reserved: false })
+    assert.equal(result.body.items[0].canManage, false)
+    assert.equal((await list('code=T0')).total, 0)
+    assert.equal((await request(collection + '?code=%25')).status, 400)
+    assert.equal((await request(collection + '?code=T01', 'GET', undefined, { cookie: '' })).status, 401)
+    const service = (await request(path)).body
+    const at = Date.parse('2026-12-14T21:49:00.123Z')
+    service.log[1] = { code: 'KIF', date: '', at, email: 'https://example.org/k', video: '' }
+    assert.equal((await request(path, 'PUT', service)).status, 200)
+    assert.equal((await reader.request(path)).body.log[1].at, at)
+    const start = Date.now()
+    service.log[2].email = 'https://example.org/registro'
+    assert.equal((await request(path, 'PUT', service)).status, 200)
+    const loaded = (await request(path)).body
+    const stamp = loaded.log[2].at
+    assert.ok(stamp >= start && stamp <= Date.now())
+    loaded.log[2].email = 'https://example.org/edicion'
+    assert.equal((await request(path, 'PUT', loaded)).status, 200)
+    assert.equal((await request(path)).body.log[2].at, stamp)
+    for (const invalid of ['2026-12-14', 1.5, 9e15, -1]) {
+      service.log[1].at = invalid
+      assert.equal((await request(path, 'PUT', service)).status, 422)
+    }
+    service.log[1].at = at
+    service.log[1].date = '2026-12-14'
+    assert.equal((await request(path, 'PUT', service)).status, 422)
+  })
+
   await t.test('CA-06 y CA-39 · baja lógica con relaciones, ID reservado y sesión revocada', async () => {
     assert.equal((await reader.request(path, 'DELETE')).status, 403)
     assert.equal((await lead.request(path, 'DELETE')).status, 204)
     assert.equal((await request(path)).status, 404)
+    assert.equal((await list('code=T01')).total, 0)
+    assert.deepEqual((await reader.request(collection + '/by-code?code=T01')).body, { id: null, reserved: true })
     assert.equal((await request(path, 'DELETE')).status, 404)
     assert.equal((await list('staff=' + owner.id)).total, 0)
     const previous = await db.service.findUniqueOrThrow({ where: { businessId: 'T01' }, include: { assignments: true } })
@@ -121,4 +158,67 @@ test('Servicios con sesión real, migraciones, Prisma y PostgreSQL en memoria', 
     await request('/api/auth/logout', 'POST')
     assert.equal((await request(collection)).status, 401)
   })
+})
+
+test('CA-08, CA-09 y CA-49 · el aviso usa la identidad del creador y se emite solo tras confirmar el alta', async t => {
+  const requests = []
+  const env = {
+    N8N_WEBHOOK_URL: 'https://automation.example.invalid/webhook/service', N8N_WEBHOOK_TOKEN: 'token-local',
+    CORS_ORIGIN: 'https://scb.test/',
+  }
+  const webhook = serviceWebhook(env, async (endpoint, options) => {
+    requests.push({ endpoint, ...options })
+    return new Response(null, { status: requests.length === 1 ? 503 : 204 })
+  })
+  const harness = await createHarness(webhook.notify)
+  t.after(harness.close)
+  const { request } = await harness.user('Autor')
+  const path = '/api/services'
+  assert.equal((await request(path, 'POST', { type: 'PRY' })).status, 422)
+  assert.equal((await request(path, 'POST', { type: 'PRY', name: 'Otro', businessId: 'SCBDEMO01' })).status, 409)
+  assert.equal((await request(path, 'POST', {}, { cookie: '' })).status, 401)
+  assert.equal(requests.length, 0)
+  const created = await request(path, 'POST', {
+    name: 'Privado', type: 'PRY', recipient: 'intruso@example.invalid', serviceUrl: 'https://example.invalid/',
+  })
+  const id = created.body.id
+  assert.equal(created.status, 201)
+  assert.deepEqual(created.body, { id })
+  assert.equal((await request(path + '/' + id)).body.name, 'Privado')
+  await webhook.drain()
+  assert.equal(requests.length, 2)
+  const eventId = 'service.created:' + id
+  for (const req of requests) {
+    assert.equal(req.endpoint, env.N8N_WEBHOOK_URL)
+    assert.equal(req.method, 'POST')
+    assert.equal(req.redirect, 'manual')
+    assert.equal(req.headers['X-SCB-Token'], 'token-local')
+    assert.equal(req.headers['Idempotency-Key'], eventId)
+    assert.deepEqual(JSON.parse(req.body), {
+      event: 'service.created', eventId, recipient: 'autor@grupoasesores.com.mx',
+      serviceId: id, serviceUrl: 'https://scb.test/services?id=' + id,
+    })
+  }
+  const detail = (await request(path + '/' + id)).body
+  assert.equal((await request(path + '/' + id, 'PUT', detail)).status, 200)
+  assert.equal((await request(path + '/' + id, 'DELETE')).status, 204)
+  assert.equal(requests.length, 2)
+  assert.deepEqual(Object.keys((await request('/api/auth/me')).body).sort(), ['expiresAt', 'user'])
+})
+
+test('CA-49 · sin URL no se activa el webhook y un 401 no se reintenta ni revela secretos', async t => {
+  const calls = []
+  const errors = t.mock.method(console, 'error', () => {})
+  assert.equal(serviceWebhook({}), undefined)
+  const env = { CORS_ORIGIN: 'https://scb.test', N8N_WEBHOOK_URL: 'https://automation.example.invalid/private' }
+  assert.equal(serviceWebhook({ ...env, N8N_WEBHOOK_URL: 'http://inseguro.invalid' }), undefined)
+  const webhook = serviceWebhook(env, async (_, req) => {
+    calls.push(req)
+    return new Response('contenido privado', { status: 401 })
+  })
+  webhook.notify('id', 'staff@grupoasesores.com.mx')
+  await webhook.drain()
+  assert.equal(calls.length, 1)
+  assert.equal(calls[0].headers['X-SCB-Token'], undefined)
+  assert.doesNotMatch(JSON.stringify(errors.mock.calls.map(c => c.arguments)), /private|privado|@|https:/)
 })

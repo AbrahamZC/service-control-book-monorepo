@@ -53,7 +53,7 @@ La etapa 3 incorpora Prisma Client con el adaptador `@prisma/adapter-pg`. El esq
 
 1. La web solicita los datos de apoyo a la API y presenta el formulario.
 2. La API comprueba la sesión, los permisos y los datos, calcula los valores derivados según las reglas acordadas y guarda los registros relacionados en una transacción.
-3. La API devuelve el resultado del alta. El envío a n8n queda diferido por D-06, como se indica en [integraciones](integrations.md).
+3. Una vez confirmada la transacción, la API devuelve el ID del alta y notifica al webhook en segundo plano según [integraciones](integrations.md).
 4. La web muestra el resultado de la operación. Las credenciales de PostgreSQL y de las integraciones privadas permanecen en el servidor.
 
 ## Límites de esta etapa
