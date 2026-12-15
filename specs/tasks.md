@@ -1,6 +1,6 @@
 # Tareas del SCB
 
-**Etapas activas · [9. Automatización](tasks/09-n8n.md), [8. Refinamiento](tasks/08-testing.md) y [7. Validación publicada](tasks/07-integration.md).** CRUD verificado en Vercel con una cuenta. Queda comprobar el cambio de permisos con una segunda cuenta y registrar las versiones publicadas en INT-05. Antes de desplegar las funciones de SCB-07 aplicar la migración 006.
+**Entrega aceptada en producción · 14/12/2026.** El usuario confirmó la creación, modificación y exportación de servicios y el [correo automático con n8n](tasks/09-n8n.md). Las etapas 7 a 9 quedan cerradas funcionalmente. La autorización pendiente de DB-05 para el esquema institucional `scb` se mantiene por separado.
 
 | Etapa | Estado | Requisitos | Decisiones relacionadas |
 | --- | --- | --- | --- |
@@ -11,9 +11,9 @@
 | [4. Autenticación](tasks/04-authentication.md) | Completada y aceptada por el usuario | SCB-01 y SCB-02 | D-05, D-14, D-15 y P-02 |
 | [5. Interfaces](tasks/05-interfaces.md) | Completada localmente | SCB-02 a SCB-04 | D-16 a D-18, P-01 a P-07 |
 | [6. Backend y CRUD](tasks/06-backend-crud.md) | Completada localmente | SCB-01, SCB-03 y SCB-04 | D-17, D-18, P-02 a P-08 |
-| [7. Integración](tasks/07-integration.md) | CRUD publicado verificado · INT-05 parcial | SCB-01 a SCB-04 | D-07, D-17, D-18 |
-| [8. Pruebas](tasks/08-testing.md) | Refinamiento en curso junto a INT-05 | SCB-01 a SCB-04, SCB-06 y SCB-07 | P-01, D-20 a D-25 |
-| [9. n8n](tasks/09-n8n.md) | Verificada localmente · N8N-04 pendiente | SCB-05 | D-26, D-27 |
+| [7. Integración](tasks/07-integration.md) | CRUD aceptado en producción · INT-05 | SCB-01 a SCB-04 | D-07, D-17 a D-19 |
+| [8. Pruebas y refinamiento](tasks/08-testing.md) | Aceptada en producción · exportación confirmada | SCB-01 a SCB-04, SCB-06 y SCB-07 | P-01, D-20 a D-25 |
+| [9. Automatización con n8n](tasks/09-n8n.md) | Envío por Gmail confirmado en producción · N8N-04 | SCB-05 | D-26 a D-28 |
 
 ## Evidencias de la etapa 0
 

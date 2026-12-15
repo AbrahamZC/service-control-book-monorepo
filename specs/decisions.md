@@ -65,6 +65,8 @@ Las decisiones siguientes guían el [plan estable](implementation-plan.md). Cons
 
 **D-27 · Entrega y retorno.** Para conservar la arquitectura actual, el proceso de la API hace un POST HTTPS después de confirmar la transacción. Los fallos transitorios tienen dos reintentos acotados en memoria con el mismo identificador. No se agrega otra base ni un proceso de colas. La entrega puede quedar pendiente si el proceso se interrumpe. n8n debe deduplicar y gestionar los fallos de correo. Usar el origen configurado de la web con `/services?id=<UUID>` y reutilizar la sesión y el retorno al detalle.
 
+**D-28 · Contenido del correo y cierre de la etapa 9.** El primer aviso de D-26 y D-27 identificaba el servicio por su UUID y enlace. Para reconocerlo desde el correo, la API añade el nombre y código guardados, la etiqueta del tipo, el nombre del creador de Staff y el instante de alta de PostgreSQL. Gmail en n8n usa el nombre en el asunto y los datos del alta en la [plantilla HTML](../n8n/servicio-creado.html). Se conservan el evento original y la regla de destinatarios. La ampliación no requiere otra migración. El usuario confirmó el funcionamiento en producción, incluido el envío automático. Se registra el cierre funcional en las etapas 7 a 9, con la [evidencia de correo](tasks/09-n8n.md) separada de las pruebas locales.
+
 ## Preguntas abiertas
 
 | ID | Pregunta | Documento afectado |

@@ -1,14 +1,14 @@
 # Integraciones y despliegue
 
-**Estado** — Portada, API y conexión a PostgreSQL comprobadas en la etapa 0. Sesión y recarga comprobadas en Vercel. Ver [AUTH-04](tasks/04-authentication.md). n8n en preparación según D-26.
+**Estado · 14/12/2026.** Portada, API y conexión a PostgreSQL comprobadas en la etapa 0. Sesión y recarga comprobadas en Vercel. El usuario confirmó el envío automático mediante [n8n y Gmail](tasks/09-n8n.md) en producción.
 
 ## Integraciones durante el uso
 
-| Servicio | Uso | Pendiente |
+| Servicio | Uso | Estado |
 | --- | --- | --- |
-| Google Workspace · SCB-01 | La API comprueba la pertenencia a `grupoasesores.com.mx` y el vínculo con Staff activo ([D-14](decisions.md)). | Regresión en la etapa 8 según [AUTH-04](tasks/04-authentication.md) |
+| Google Workspace · SCB-01 | La API comprueba la pertenencia a `grupoasesores.com.mx` y el vínculo con Staff activo ([D-14](decisions.md)). | [AUTH-04](tasks/04-authentication.md) aceptada y [regresión local](tasks/08-testing.md) completada |
 | Supabase · SCB-03 y SCB-04 | PostgreSQL gestionado. La API accede a la base de datos. | Instalación institucional y verificación de DB-05 aplazadas por D-12 |
-| n8n · SCB-05 | Avisar solo al creador por webhook tras una creación confirmada. | Configuración y prueba publicada de extremo a extremo |
+| n8n · SCB-05 | Avisar al creador por Gmail tras confirmar el alta. | [N8N-04](tasks/09-n8n.md) aceptada en producción |
 
 ## Acceso con Google · Etapa 4
 
@@ -39,7 +39,9 @@ Actualizar la base de prueba existente antes de publicar. Ejecutar `npm --prefix
 
 ## n8n · aviso de alta
 
-Ver [configuración del flujo](../n8n/README.md) y [contrato](api-contracts.md). Render obtiene el destino de `N8N_WEBHOOK_URL`, la credencial opcional de `N8N_WEBHOOK_TOKEN` y la base del enlace de `CORS_ORIGIN`. Sin URL se conserva el CRUD con el envío desactivado. No publicar estos secretos en Vercel, Git ni en registros. Antes de activar, probar la deduplicación por `eventId` y la entrega del proveedor.
+1. **Render.** Una vez confirmada la transacción, la API envía el [evento de alta](api-contracts.md#webhook-saliente--scb-05) mediante POST HTTPS a `N8N_WEBHOOK_URL`. Si existe `N8N_WEBHOOK_TOKEN`, viaja en la cabecera `X-SCB-Token`. La API usa `CORS_ORIGIN` para construir el enlace público. Sin URL se conserva el CRUD con los avisos desactivados.
+2. **n8n y Gmail.** El [flujo](../n8n/README.md) usa `eventId` para identificar reintentos. Gmail recibe la dirección del creador de Staff y los datos de la [plantilla HTML](../n8n/servicio-creado.html). La credencial OAuth de envío se gestiona en n8n, separada del acceso a SCB. Mantener la URL del webhook y los secretos fuera de la web, de Git y de los registros.
+3. **Vercel.** El enlace `/services?id=<UUID>` abre el detalle. Si falta la sesión, la web conserva el destino durante el ingreso con Google y aplica los permisos habituales de Staff.
 
 ## Gestión de plataformas · SCB-06
 

@@ -6,7 +6,7 @@ SCB-01 a SCB-04 · [CA-01 a CA-07](../acceptance-criteria.md) · [Contratos](../
 - [x] INT-02 · Usar la API desde la primera versión del formulario según D-17. Conservar los valores editados ante un error y actualizar el listado al guardar.
 - [x] INT-03 · Probar alta, consulta, edición y baja desde el navegador local, recargando tras cada paso y comparando fechas, ocupaciones, costos, totales y evidencias.
 - [x] INT-04 · Verificar expiración de sesión y recuperación ante errores. Comprobar que producción no incluye datos simulados.
-- [ ] INT-05 · Validación publicada. CRUD comprobado con una cuenta. Falta la prueba cruzada de permisos y confirmar las versiones desplegadas.
+- [x] INT-05 · CRUD aceptado en producción el 14/12/2026. El usuario confirmó expresamente la creación y la modificación de servicios.
 
 ## Evidencia local · 14/12/2026
 
@@ -20,5 +20,7 @@ El usuario informó de la publicación y de sus pruebas de alta y edición. En [
 - [x] Consulta de SCBDEMO01 tras recargar, sin acciones de edición. Cinco hitos, dos festivos coincidentes y 15 eventos con campos de evidencia.
 - [x] Rechazo de un alta vacía. Alta temporal, recarga, edición de nombre y asignación de la persona autenticada con perfil Android. Tras recargar persistieron el cambio y los totales de $136.00 de Plan y $102.00 de Real en meses distintos.
 - [x] Baja lógica del registro temporal. Tras recargar volvieron a aparecer 11 vigentes. Se rechazó reutilizar su ID y se descartó el borrador. Se conservaron los registros previos.
-- [ ] Probar el mismo enlace con otra cuenta de Staff antes y después de incorporarla al equipo o como responsable. Confirmar el cambio de solo lectura a edición. El escenario tiene cobertura local.
-- [ ] Registrar la revisión de Git desplegada y el estado de la migración 005. El CRUD demuestra que la funcionalidad del creador está operativa. El historial de Prisma no se pudo consultar desde el entorno local por P1001. Verificar con `npm --prefix apps/api run db:status` antes de considerar otra migración.
+
+### Alcance de la evidencia de INT-05
+
+La prueba cruzada de lectura y edición con otra cuenta de Staff tiene cobertura local. La aceptación general no detalla ese recorrido en producción ni identifica las revisiones exactas de Render y Vercel. El creador está operativo. La consulta anterior del historial de Prisma falló con P1001, por lo que el estado de la migración 005 no quedó documentado mediante `db:status`.
